@@ -1,4 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/app/(dashboard)/files/actions', () => ({
+  reportUploadFailure: vi.fn(async () => {}),
+}));
+
+import { reportUploadFailure } from '@/app/(dashboard)/files/actions';
 import {
   PRESIGN_TIMEOUT_MS,
   UPLOAD_TIMEOUT_MS,
@@ -126,6 +132,55 @@ describe('saveWithUploads', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('reports a refused PUT to the server log with its status', async () => {
+    vi.mocked(reportUploadFailure).mockClear();
+    fetchMock.mockResolvedValue({ ok: false, status: 403 });
+    const up = uploader(() => okPresign('k/r.pdf'));
+    const placeholder = registerPending(pdf(), () => up);
+    await saveWithUploads({ file: placeholder }, async () => ({ ok: true }));
+    expect(reportUploadFailure).toHaveBeenCalledWith({ kind: 'refused', status: 403 });
+  });
+
+  it('tells a blocked upload apart from a refused one, and reports it', async () => {
+    vi.mocked(reportUploadFailure).mockClear();
+    // What fetch does when CORS, a firewall or antivirus stops the request
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    const up = uploader(() => okPresign('k/b.pdf'));
+    const placeholder = registerPending(pdf(), () => up);
+    const blocked = (await saveWithUploads({ file: placeholder }, async () => ({
+      ok: true,
+    }))) as { error: string };
+
+    fetchMock.mockResolvedValue({ ok: false, status: 403 });
+    const again = registerPending(pdf(), () => up);
+    const refused = (await saveWithUploads({ file: again }, async () => ({
+      ok: true,
+    }))) as { error: string };
+
+    expect(blocked.error).toContain('Нічого не збережено');
+    expect(blocked.error).toContain('інший браузер');
+    expect(blocked.error).not.toBe(refused.error);
+    expect(reportUploadFailure).toHaveBeenCalledWith({ kind: 'blocked' });
+  });
+
+  it('does not report a save the person cancelled', async () => {
+    vi.mocked(reportUploadFailure).mockClear();
+    fetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new DOMException('x', 'AbortError')));
+        })
+    );
+    const up = uploader(() => okPresign('k/n.pdf'));
+    const placeholder = registerPending(pdf(), () => up);
+    const pending = saveWithUploads({ file: placeholder }, async () => ({ ok: true }));
+    await vi.waitFor(() => expect(savePhase()).toBe('uploading'));
+    await Promise.resolve();
+    cancelSaving();
+    await pending;
+    expect(reportUploadFailure).not.toHaveBeenCalled();
+  });
+
   it('deletes the uploads when the save itself is refused', async () => {
     const up = uploader(() => okPresign('k/y.pdf'));
     const placeholder = registerPending(pdf(), () => up);
@@ -199,10 +254,12 @@ describe('saveWithUploads', () => {
     );
     const up = uploader(() => okPresign('k/slow.pdf'));
     const placeholder = registerPending(pdf(), () => up);
+    vi.mocked(reportUploadFailure).mockClear();
     const pending = saveWithUploads({ file: placeholder }, async () => ({ ok: true }));
     await vi.advanceTimersByTimeAsync(UPLOAD_TIMEOUT_MS + 1);
     const result = (await pending) as { error: string };
     expect(result.error).toContain('надто довго');
+    expect(reportUploadFailure).toHaveBeenCalledWith({ kind: 'timeout' });
   });
 
   it('stops on Cancel and saves nothing', async () => {

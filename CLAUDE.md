@@ -1068,6 +1068,13 @@ Easy to get wrong:
   flight and R2 keeps only a finished object. A placeholder that reaches a
   server action is refused (its key is in nobody's folder). **A new caller must
   wrap its save in `saveWithUploads` and its uploader in `withPlaceholders`.**
+  **The picked file is copied into memory at pick time** (`holdInMemory`,
+  2026-11-26): a picker's `File` points at the disk, and one moved, locked or
+  «online only» in OneDrive by Save failed there as a «network» error. An
+  unreadable file is now refused beside the field. **A failed PUT is reported**
+  to the server log (`files.uploadFailed`, `app/(dashboard)/files/actions.ts`)
+  with its kind — `refused` (R2's status), `blocked` (never got through) or
+  `timeout` — because the server never sees the PUT itself.
   The duplicate-file rules (D28, the same-person rule, reuse of a shared file)
   are judged at Save now, and show as the save's error. What follows is what the
   SERVER does with the key it receives, unchanged. `presignUpload` needs no
