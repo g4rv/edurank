@@ -182,7 +182,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     kind: 'SELECT',
     coefficient: 1,
     coefficientNote:
-      'на поточний навчальний рік (за умови реалізації ОП) — 100, на рік акредитації — 1000',
+      'на поточний навчальний рік (за умови реалізації ОП) — 100, на рік акредитації — 1000, акредитація за спрощеною процедурою — 300',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NNCZYAO',
   },
@@ -195,7 +195,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     kind: 'SELECT',
     coefficient: 1,
     coefficientNote:
-      'на поточний навчальний рік (за умови реалізації ОП) — 60, на рік акредитації — 500',
+      'на поточний навчальний рік (за умови реалізації ОП) — 60, на рік акредитації — 500, акредитація за спрощеною процедурою — 200',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NNCZYAO',
   },
@@ -379,7 +379,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficient: 80,
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
-    verifyingDivision: 'NNCZYAO',
+    verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
     entityFirstEntry: true,
   },
   {
@@ -392,7 +392,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficient: 50,
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
-    verifyingDivision: 'NNCZYAO',
+    verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
     entityFirstEntry: true,
   },
   {

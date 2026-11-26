@@ -462,6 +462,11 @@ const INTERNSHIP_FORM_OPTIONS = [opt('in_person', 'очно'), opt('remote', 'д
 const GUARANTOR_PERIOD_OPTIONS = [
   opt('current_year', 'на поточний навчальний рік (за умови реалізації ОП)'),
   opt('accreditation_year', 'на рік акредитації'),
+  // owner, 2026-11-26 — existing databases get it from `pnpm db:rating-1-7-2-6`
+  opt(
+    'simplified_accreditation',
+    'здійснення акредитації освітньої програми за спрощеною процедурою'
+  ),
 ];
 
 /** `2014-09-01` as the document writes it: `01.09.2014` */

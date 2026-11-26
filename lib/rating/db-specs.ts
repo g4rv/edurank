@@ -42,8 +42,12 @@ export const SELECT_OPTION_POINTS = {
     deputy_admission_secretary: 30,
     lab_or_center_head: 30,
   },
-  program_guarantor: { current_year: 100, accreditation_year: 1000 },
-  program_group_member: { current_year: 60, accreditation_year: 500 },
+  program_guarantor: { current_year: 100, accreditation_year: 1000, simplified_accreditation: 300 },
+  program_group_member: {
+    current_year: 60,
+    accreditation_year: 500,
+    simplified_accreditation: 200,
+  },
   university_councils: { head: 100, secretary: 80, member: 50 },
   // Розділ 2
   subject_committee: { head: 50, member: 30 },

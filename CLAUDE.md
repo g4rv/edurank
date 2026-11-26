@@ -426,6 +426,11 @@ pnpm db:scientific-school-circle  # one-off: rating 3.17 «Керівництв�
                       #   points) and an optional «Номер наказу», in every open year
                       #   (owner, 2026-11-25). Saved entries get the «школа» answer, no
                       #   score moves. Both options feed Характеристика п.14. Report first; --apply.
+pnpm db:rating-1-7-2-6  # one-off (owner, 2026-11-26), every open year: rating 1.7 (both rows)
+                      #   gains «здійснення акредитації освітньої програми за спрощеною
+                      #   процедурою» — гарант 300, член групи 200; rating 2.6 (both rows) is
+                      #   entered by the Навчальний відділ instead of ННЦЗЯО. No entry or score
+                      #   moves. Report first; --apply.
 pnpm db:division-page-access-report  # read-only: per division, its editors and which of the
                       #   five pages they keep or lose under the page switches (owner,
                       #   2026-11-25). Run on prod BEFORE deploying that change.
