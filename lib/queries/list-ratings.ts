@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { EXPECTED_IN_RATING } from '@/lib/staff/newcomer';
 import { nameSearch } from './name-search';
 import { ON_ROSTER, REAL_PEOPLE, onDepartment, onFaculty } from './roster';
 
@@ -34,8 +35,9 @@ export async function listRatings(filters: RatingListFilters) {
   // on purpose, and «not an НПП» is a different statement from «not a person».
   const conditions: object[] = [{ isNpp: true }, REAL_PEOPLE];
   // A closed year keeps whoever was in it; an open one leaves out the external
-  // part-timers (owner, 2026-11-10) — their rating data is frozen, not deleted.
-  if (!closed) conditions.push(ON_ROSTER, { isExternalPartTimer: false });
+  // part-timers (owner, 2026-11-10) — their rating data is frozen, not deleted —
+  // and the newcomers, стаж 0 (owner, 2026-11-26), whose points are kept.
+  if (!closed) conditions.push(ON_ROSTER, { isExternalPartTimer: false }, EXPECTED_IN_RATING);
   // Primary or сумісник, exactly like the кафедра filter below — the two are
   // ANDed, so a primary-only faculty filter cancelled out the кафедра one.
   if (filters.facultyId) conditions.push(onFaculty(filters.facultyId));

@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 vi.mock('@/lib/db', () => ({
-  db: { sciencePlan: { findMany: vi.fn() }, stakeAllocation: { findMany: vi.fn() } },
+  db: {
+    sciencePlan: { findMany: vi.fn() },
+    stakeAllocation: { findMany: vi.fn() },
+    staff: { findUnique: vi.fn() },
+  },
 }));
 vi.mock('@/lib/queries/get-science-template', () => ({ getActiveScienceTemplate: vi.fn() }));
 vi.mock('@/lib/queries/get-science-plan', () => ({ planDepartmentsFor: vi.fn() }));
@@ -13,6 +17,7 @@ import { getSciencePlanGate } from './get-science-plan-gate';
 
 const findPlans = db.sciencePlan.findMany as unknown as Mock;
 const findRates = db.stakeAllocation.findMany as unknown as Mock;
+const findStaff = db.staff.findUnique as unknown as Mock;
 const template = getActiveScienceTemplate as unknown as Mock;
 const departments = planDepartmentsFor as unknown as Mock;
 
@@ -24,9 +29,24 @@ beforeEach(() => {
   template.mockResolvedValue({ id: 't1', stakeYear: 2026 });
   departments.mockResolvedValue([ECONOMY, HISTORY]);
   findRates.mockResolvedValue([]);
+  findStaff.mockResolvedValue({ pedagogicalExperience: 12 });
 });
 
 describe('getSciencePlanGate', () => {
+  it('is open for a newcomer (стаж 0) with no saved plan — nothing is required of them', async () => {
+    findPlans.mockResolvedValue([]);
+    findStaff.mockResolvedValue({ pedagogicalExperience: 0 });
+
+    await expect(getSciencePlanGate('s1')).resolves.toEqual({ open: true });
+  });
+
+  it('still holds somebody whose стаж is not filled in', async () => {
+    findPlans.mockResolvedValue([]);
+    findStaff.mockResolvedValue({ pedagogicalExperience: null });
+
+    expect((await getSciencePlanGate('s1')).open).toBe(false);
+  });
+
   it('reads the plans of the OPEN year only', async () => {
     findPlans.mockResolvedValue([]);
 

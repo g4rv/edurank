@@ -11,6 +11,7 @@ import { attachmentHeader, personFileNames } from '@/lib/export/file-names';
 import { ACADEMIC_RANK_LABELS, SCIENTIFIC_DEGREE_LABELS } from '@/lib/labels';
 import { logError } from '@/lib/log';
 import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
+import { expectedInRating } from '@/lib/staff/newcomer';
 
 // GET /api/export/kharakterystyka?year=2026[&staffId=…]
 //
@@ -143,7 +144,8 @@ async function singleDocument(
 
 /**
  * Every НПП on the roster, one workbook each, zipped. ADMIN, and an editor whose
- * division opens «Рейтинг НПП» (owner, 2026-11-25 — every editor before).
+ * division opens «Рейтинг НПП» (owner, 2026-11-25 — every editor before). A
+ * newcomer (стаж 0, `lib/staff/newcomer.ts`) is left out and keeps their own.
  */
 async function archive(
   user: { role: Role; staffId?: string | null },
@@ -152,7 +154,7 @@ async function archive(
   if (!(await pageAccessFor(user)).rating) return new Response('Forbidden', { status: 403 });
 
   const staffList = (await db.staff.findMany({
-    where: { ...ON_ROSTER, isNpp: true },
+    where: expectedInRating({ ...ON_ROSTER, isNpp: true }),
     select: STAFF_SELECT,
     orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
   })) as ExportStaffRow[];

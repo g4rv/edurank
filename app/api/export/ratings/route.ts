@@ -1,4 +1,5 @@
 import { RATED } from '@/lib/staff/external-part-timer';
+import { expectedInRating } from '@/lib/staff/newcomer';
 import JSZip from 'jszip';
 import { blockedStaff } from '@/lib/rating/rating-gate';
 import { auth } from '@/lib/auth';
@@ -82,8 +83,9 @@ export async function GET(request: Request) {
       // One person by id, or the whole roster. An archived person still has a
       // form of their own — their history is intact and downloading it is how
       // somebody answers a question about a year they were here for — but they
-      // are off the roster and out of the archive.
-      where: staffId ? { id: staffId, ...RATED } : { ...ON_ROSTER, ...RATED },
+      // are off the roster and out of the archive. A newcomer (стаж 0) is not in
+      // the archive either, and keeps a form of their own.
+      where: staffId ? { id: staffId, ...RATED } : expectedInRating({ ...ON_ROSTER, ...RATED }),
       select: {
         id: true,
         lastName: true,

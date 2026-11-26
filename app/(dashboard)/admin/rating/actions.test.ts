@@ -73,6 +73,8 @@ function mockTx() {
     auditLog: { create: vi.fn().mockResolvedValue({}) },
     // Disciplines assigned for the year — none unless a test gives some (2026-11-19)
     assignedDiscipline: { findMany: vi.fn().mockResolvedValue([]) },
+    // Newcomers (стаж 0), whom the 5.1 rule never judges — none unless a test says
+    staff: { findMany: vi.fn().mockResolvedValue([]) },
     // Рейтинг кафедри's lines travel with the year (2026-10-20)
     departmentIndicator: {
       findMany: vi.fn().mockResolvedValue([]),
@@ -221,6 +223,22 @@ describe('closeYear', () => {
         where: { year: 2026, staffId: { in: ['staff-1'] } },
         data: expect.objectContaining({ totalScore: 0, section3Score: 0 }),
       });
+    });
+
+    it('never zeroes a newcomer (стаж 0) with no entry', async () => {
+      mockTemplateFind.mockResolvedValue(openTemplate);
+      const tx = mockTx();
+      tx.activityType.findMany.mockResolvedValue([GATING_51]);
+      tx.activity.findMany.mockResolvedValueOnce([row]).mockResolvedValueOnce([]);
+      tx.staff.findMany.mockResolvedValue([{ id: 'staff-1' }]);
+
+      await closeYear(2026);
+
+      const snapshot = tx.ratingEntry.updateMany.mock.calls.find(
+        (c) => c[0].where.staffId === 'staff-1'
+      )![0].data.snapshot;
+      expect(snapshot.total).toBe(300);
+      expect(snapshot).not.toHaveProperty('blocked');
     });
 
     it('closes the year as it stands for a person with an entry', async () => {

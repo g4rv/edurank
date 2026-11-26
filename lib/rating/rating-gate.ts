@@ -34,6 +34,11 @@ import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
  * entry no longer opens it; «Я лектор» off on an entry still answers that
  * discipline. A person with none keeps the one-entry rule. `evaluateGate` is the
  * one place this is decided.
+ *
+ * **A newcomer (стаж 0) is never judged** (owner, 2026-11-26): nothing is
+ * required of them, so `blockedStaff` leaves them out and `loadRatingGate` is
+ * open for them — see `lib/staff/newcomer.ts`. The sidebar's mark still says
+ * whether 5.1 is filled.
  */
 
 export interface GatingType {
@@ -196,17 +201,43 @@ export async function blockedStaff(
   const gating = await loadGatingRows(tx, year);
   if (gating.length === 0) return new Set();
 
-  const inputs = await loadGateInputs(tx, staffIds, year, gating);
+  const [inputs, newcomers] = await Promise.all([
+    loadGateInputs(tx, staffIds, year, gating),
+    newcomersOf(tx, staffIds),
+  ]);
   return new Set(
     staffIds.filter((id) => {
+      if (newcomers.has(id)) return false;
       const input = inputs.get(id)!;
       return !evaluateGate({ gating, ...input }).open;
     })
   );
 }
 
-/** The gate for one person in the year of the given template */
+/** Of these people, the newcomers — стаж 0, of whom nothing is required */
+async function newcomersOf(
+  tx: Prisma.TransactionClient,
+  staffIds: readonly string[]
+): Promise<Set<string>> {
+  const rows = await tx.staff.findMany({
+    where: { id: { in: [...staffIds] }, pedagogicalExperience: 0 },
+    select: { id: true },
+  });
+  return new Set(rows.map((r) => r.id));
+}
+
+/** The gate for one person in the year of the given template — open for a newcomer */
 export async function loadRatingGate(
+  tx: Prisma.TransactionClient,
+  staffId: string,
+  year: number
+): Promise<RatingGate> {
+  if ((await newcomersOf(tx, [staffId])).has(staffId)) return { open: true };
+  return filledGate(tx, staffId, year);
+}
+
+/** Whether the person has filled every gating indicator, whoever they are */
+async function filledGate(
   tx: Prisma.TransactionClient,
   staffId: string,
   year: number
@@ -238,7 +269,7 @@ export async function gatingSectionMarks(
   }
   const gatingOnly = [...sections].filter(([, all]) => all).map(([n]) => n);
   if (gatingOnly.length === 0) return {};
-  const done = (await loadRatingGate(tx, staffId, year)).open;
+  const done = (await filledGate(tx, staffId, year)).open;
   return Object.fromEntries(gatingOnly.map((n) => [n, done]));
 }
 

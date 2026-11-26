@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { getActiveScienceTemplate } from '@/lib/queries/get-science-template';
 import { planDepartmentsFor } from '@/lib/queries/get-science-plan';
 import { planGate, type PlanGate } from '@/lib/science/plan-gate';
+import { isNewcomer } from '@/lib/staff/newcomer';
 
 /**
  * May this НПП fill in their rating yet? See `lib/science/plan-gate.ts` for
@@ -13,6 +14,9 @@ import { planGate, type PlanGate } from '@/lib/science/plan-gate';
  * A closed gate also says which of those кафедри have no ставка for the
  * person (`noRate`, the same розподіл `rateForPlan` reads), because there the
  * person cannot save the plan at all and has to be told whom to ask.
+ *
+ * A newcomer (стаж 0) is never held (owner, 2026-11-26): nothing is required
+ * of them — see `lib/staff/newcomer.ts`. Their plan itself is unchanged.
  */
 export async function getSciencePlanGate(staffId: string): Promise<PlanGate> {
   const template = await getActiveScienceTemplate();
@@ -28,6 +32,12 @@ export async function getSciencePlanGate(staffId: string): Promise<PlanGate> {
 
   const gate = planGate({ hasOpenYear: true, departments, plans });
   if (gate.open) return gate;
+
+  const person = await db.staff.findUnique({
+    where: { id: staffId },
+    select: { pedagogicalExperience: true },
+  });
+  if (person && isNewcomer(person)) return { open: true };
 
   const rated = await db.stakeAllocation.findMany({
     where: {

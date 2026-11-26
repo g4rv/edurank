@@ -1430,6 +1430,26 @@ Everything lives in `lib/staff/external-part-timer.ts`.
   rating column (a frozen figure, if any); the moderation page can still discard or restore
   an old entry of theirs (ADMIN / ННВ).
 
+## Новачок — стаж 0 (built, owner 2026-11-26)
+
+An НПП whose `pedagogicalExperience` is **0** is not expected to have a rating or a
+Характеристика. An EMPTY стаж is not 0 — that person is rated as before. Nothing is
+stored or deleted: the day HR types стаж 1, they are back everywhere. Everything is in
+`lib/staff/newcomer.ts` (`isNewcomer`, `EXPECTED_IN_RATING`, `expectedInRating(where)` —
+wrapped in an AND, because a bare OR spread into a `where` would overwrite
+`onDepartment`'s).
+
+- **Hidden** from the open year's `/rating`, the charts and the PDF report, the «top», the
+  trend, the dashboard, and the bulk ratings and Характеристика Excel archives (their own
+  file still downloads). Left out of `Кнпп` and its п.38 lists, but **kept in both
+  headcounts**: they are in the ставка grid and paid. Closed years keep whoever was in them.
+- **Never blocked**: `blockedStaff` skips them at `closeYear`, `loadRatingGate` is open (no
+  5.1 warning; the sidebar's ✓/empty mark still says what is filled), and
+  `getSciencePlanGate` is open. They may still add entries.
+- **Unlike an external part-timer** (`RATED`), nothing refuses them: the ставка формула
+  reads their real points, divisions enter data for them, and Рейтинг кафедри still counts
+  their works.
+
 ## Перевірка профілів (built, owner 2026-11-04)
 
 ADMIN-only page `/admin/profile-check`: the ORCID, Web of Science, Scopus and
