@@ -963,7 +963,11 @@ fields and the text field. `getDepartmentDerived` computes it on every read —
   НПП enters the кафедра's own topic, and line 5 offered 13 for 3 topics.) **An apostrophe
   is part of the word** (owner, 2026-11-24): `wordsOf` drops it before splitting, because
   «здоров’язбережувальної» typed as «здоровя'збережувальної» left two words unmatched in
-  a 19-word title (0.89, under `COPY_SHARE` 0.9) and one topic counted twice.
+  a 19-word title (0.89, under `COPY_SHARE` 0.9) and one topic counted twice. **Only a
+  DOI, ISBN or number identifies a work; a plain link does not, and nothing — key or
+  text — joins two entries whose DOIs differ** (owner, 2026-11-26, science's rule of
+  11-13): one person pasted a journal issue's page for two articles, and four articles
+  of 7.4 showed as two under other titles (29 works → 35 on a prod copy).
 - **The hint is one tinted box under the line** (owner, 2026-11-17: loose
   buttons read as vague), `components/department-rating/derived-hint.tsx`.
   **FULL** lines say «Автозаповнення з рейтингу НПП: N» with «Використати N» —

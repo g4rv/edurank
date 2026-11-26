@@ -50,10 +50,11 @@ describe('entryKeys', () => {
     ]);
   });
 
-  it('reads a link without its scheme, www or trailing slash', () => {
+  it('gives no key for a link that is not a DOI — one page names many articles', () => {
+    // A journal issue's page, pasted for two different articles (prod, 2026-11-26)
     expect(
-      keysOf(article, { link: 'https://www.Scopus.com/record/display.uri?eid=2-s2.0-1/' })
-    ).toEqual(['link:scopus.com/record/display.uri?eid=2-s2.0-1']);
+      keysOf(article, { link: 'https://perspectives.pp.ua/index.php/pis/issue/view/437' })
+    ).toEqual([]);
   });
 
   it('folds ISBN-10 and ISBN-13 of one book into one key', () => {
@@ -82,11 +83,67 @@ describe('groupWorks', () => {
   it('joins through a chain of keys', () => {
     const works = groupWorks([
       entry('a', ['doi:x']),
-      entry('b', ['doi:x', 'link:y']),
-      entry('c', ['link:y']),
+      entry('b', ['doi:x', 'isbn:y']),
+      entry('c', ['isbn:y']),
     ]);
     expect(works).toHaveLength(1);
-    expect(works[0]).toMatchObject({ entryCount: 3, matchedBy: 'doi' });
+    expect(works[0].entryCount).toBe(3);
+  });
+
+  it('never joins through a shared key two entries whose DOIs differ', () => {
+    // Two articles of one збірник: one ISBN, two DOIs
+    const works = groupWorks([entry('a', ['doi:x', 'isbn:z']), entry('b', ['doi:y', 'isbn:z'])]);
+    expect(works).toHaveLength(2);
+  });
+
+  it('keeps two articles apart when one person pasted the same issue page for both', () => {
+    // Production, 2026-11-26: four articles of «Перспективи та інновації науки»
+    // showed as two, under other articles' titles.
+    const issue = 'https://perspectives.pp.ua/index.php/pis/issue/view/437';
+    const mk = (staffId: string, evidence: Record<string, unknown>, text: string) =>
+      entry(staffId, keysOf(article, { option: 'q1', ...evidence }), text);
+    const works = groupWorks([
+      mk(
+        'bond',
+        { doi: '10.52058/2786-4952-2026-1(59)-2319-2330', link: issue },
+        'Ефективність програми фітнес-гімнастики'
+      ),
+      mk(
+        'bond',
+        { doi: '10.52058/2786-4952-2026-1(59)-2339-2361', link: issue },
+        'Оцінка та відновлення функціональних резервів'
+      ),
+      mk(
+        'grin',
+        { link: 'https://doi.org/10.52058/2786-4952-2026-1(59)-2319-2330' },
+        'Козубенко Ю.Л. та ін. Ефективність програми'
+      ),
+      mk(
+        'grin',
+        { link: 'https://doi.org/10.52058/2786-4952-2026-1(59)-2339-2361' },
+        'Коцур Н.І. та ін. Оцінка та відновлення'
+      ),
+    ]);
+    expect(works).toHaveLength(2);
+    expect(works.map((w) => w.entryCount)).toEqual([2, 2]);
+    expect(works.map((w) => w.matchedBy)).toEqual(['doi', 'doi']);
+  });
+
+  it('keeps apart two articles with no DOI that share an issue page', () => {
+    const issue = 'https://journal.example/issue/12';
+    const works = groupWorks([
+      entry(
+        'a',
+        keysOf(article, { option: 'q1', link: issue }),
+        'Перша стаття про реабілітацію школярів'
+      ),
+      entry(
+        'b',
+        keysOf(article, { option: 'q1', link: issue }),
+        'Друга стаття про безпеку праці на виробництві'
+      ),
+    ]);
+    expect(works).toHaveLength(2);
   });
 
   it('keeps entries with different keys apart', () => {
