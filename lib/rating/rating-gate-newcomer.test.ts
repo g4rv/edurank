@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Prisma } from '@/lib/generated/prisma/client';
-import { blockedStaff, gatingSectionMarks, loadRatingGate } from './rating-gate';
+import { blockedStaff, gatingSectionMarks, loadFilledGate, loadRatingGate } from './rating-gate';
 
 /** A year with one gating indicator (5.1) that nobody has filled */
 function fakeTx(experience: Record<string, number | null>) {
@@ -36,6 +36,10 @@ describe('the 5.1 rule and a newcomer (стаж 0)', () => {
   it('shows a newcomer no warning', async () => {
     expect(await loadRatingGate(fakeTx({ fresh: 0 }), 'fresh', 2026)).toEqual({ open: true });
     expect((await loadRatingGate(fakeTx({ senior: 3 }), 'senior', 2026)).open).toBe(false);
+  });
+
+  it('still answers whether 5.1 is filled — the section header reads that, not the warning', async () => {
+    expect((await loadFilledGate(fakeTx({ fresh: 0 }), 'fresh', 2026)).open).toBe(false);
   });
 
   it('still marks Розділ 5 as not filled — the mark says what is there', async () => {

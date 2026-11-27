@@ -51,7 +51,7 @@ describe('getDepartmentKnpp', () => {
     documents({ senior: 5, fresh: 6, unknown: 4, guest: 7 });
 
     const result = await getDepartmentKnpp('d1', 2026);
-    expect(result).toMatchObject({ knpp: 2, primaryHeadcount: 3, headcount: 4 });
+    expect(result).toMatchObject({ knpp: 2, primaryHeadcount: 3, headcount: 4, newcomerCount: 1 });
     expect(result.staff.map((s) => s.id)).toEqual(['senior', 'unknown']);
     expect(result.partTimeStaff).toEqual([]);
   });

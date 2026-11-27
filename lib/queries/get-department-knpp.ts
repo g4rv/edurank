@@ -59,6 +59,8 @@ export interface DepartmentKnpp {
   headcount: number;
   /** Those meeting ≥4 of 20 — the divisor in the formula. PRIMARY ONLY. */
   knpp: number;
+  /** The кафедра's OWN newcomers (стаж 0): in `primaryHeadcount`, never in `knpp` or `staff` */
+  newcomerCount: number;
   staff: {
     id: string;
     name: string;
@@ -95,6 +97,7 @@ export async function getDepartmentKnpp(
       partTimeHeadcount: 0,
       headcount: 0,
       knpp: 0,
+      newcomerCount: 0,
       staff: [],
       partTimeStaff: [],
     }
@@ -138,6 +141,7 @@ export async function getDepartmentsKnpp(
       partTimeHeadcount: 0,
       headcount: 0,
       knpp: 0,
+      newcomerCount: 0,
       staff: [],
       partTimeStaff: [],
     });
@@ -154,6 +158,7 @@ export async function getDepartmentsKnpp(
     if (primary) {
       primary.primaryHeadcount += 1;
       primary.headcount += 1;
+      if (!expected) primary.newcomerCount += 1;
       if (expected && qualifies) primary.knpp += 1;
       if (expected) {
         primary.staff.push({

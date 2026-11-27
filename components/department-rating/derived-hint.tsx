@@ -21,6 +21,7 @@ import type { DepartmentDerived, DerivedLine } from '@/lib/queries/get-departmen
 const MATCHED_BY: Record<MatchKind, string> = {
   isbn: 'однаковий ISBN',
   doi: 'однаковий DOI',
+  wos: 'однаковий запис Web of Science',
   number: 'однаковий номер',
   title: 'однакова назва',
   similar: 'схожа назва',

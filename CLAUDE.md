@@ -967,7 +967,13 @@ fields and the text field. `getDepartmentDerived` computes it on every read —
   DOI, ISBN or number identifies a work; a plain link does not, and nothing — key or
   text — joins two entries whose DOIs differ** (owner, 2026-11-26, science's rule of
   11-13): one person pasted a journal issue's page for two articles, and four articles
-  of 7.4 showed as two under other titles (29 works → 35 on a prod copy).
+  of 7.4 showed as two under other titles (29 works → 34 on a prod copy). Three
+  refinements from the check on a prod copy, all in `doiKey` / `keyOf`: a DOI with an
+  address glued on («…(60)https://…») gives no key, so the text decides; one DOI typed
+  with a hyphen or a space more or less is one key; and a **Web of Science record link**
+  (`WOS:<15 digits>`) is a key of its own (`wos`, «однаковий запис Web of Science») —
+  one article titled in two languages was split without it. A co-author who pasted
+  ANOTHER article's DOI stays a line of their own; that is the data, not the rule.
 - **The hint is one tinted box under the line** (owner, 2026-11-17: loose
   buttons read as vague), `components/department-rating/derived-hint.tsx`.
   **FULL** lines say «Автозаповнення з рейтингу НПП: N» with «Використати N» —
@@ -1441,11 +1447,15 @@ wrapped in an AND, because a bare OR spread into a `where` would overwrite
 
 - **Hidden** from the open year's `/rating`, the charts and the PDF report, the «top», the
   trend, the dashboard, and the bulk ratings and Характеристика Excel archives (their own
-  file still downloads). Left out of `Кнпп` and its п.38 lists, but **kept in both
-  headcounts**: they are in the ставка grid and paid. Closed years keep whoever was in them.
+  file still downloads). Left out of `Кнпп` and its п.38 lists — in `getDepartmentsKnpp`
+  AND in the ставка grid's own count (`get-stake-distribution.ts`) — but **kept in both
+  headcounts**: they are in the ставка grid and paid. The licence card counts them apart
+  (`newcomerCount`, «Із них N зі стажем 0…»), so they never read as «не досягають». The
+  formula never reads `Кнпп`. Closed years keep whoever was in them.
 - **Never blocked**: `blockedStaff` skips them at `closeYear`, `loadRatingGate` is open (no
-  5.1 warning; the sidebar's ✓/empty mark still says what is filled), and
-  `getSciencePlanGate` is open. They may still add entries.
+  5.1 warning), and `getSciencePlanGate` is open. They may still add entries. A
+  «Виконано» mark (the sidebar, Розділ 5's header) reads `loadFilledGate` — what is
+  really filled — never the open gate.
 - **Unlike an external part-timer** (`RATED`), nothing refuses them: the ставка формула
   reads their real points, divisions enter data for them, and Рейтинг кафедри still counts
   their works.

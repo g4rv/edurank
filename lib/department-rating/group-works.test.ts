@@ -62,6 +62,42 @@ describe('entryKeys', () => {
     expect(keysOf(monograph, { isbn: '978-0-306-40615-7' })).toEqual(['isbn:9780306406157']);
   });
 
+  it('gives no key for a DOI with a link glued onto it', () => {
+    // Production, 2026-11-26: «10.52058/…-2(60)» with the issue's address pasted
+    // straight after it passed as a DOI of its own and kept a co-author's entry
+    // of the same article apart — one article counted twice.
+    expect(
+      keysOf(article, {
+        doi: '10.52058/2786-4952-2026-2(60)https://perspectives.pp.ua/index.php/pis/issue/view/449',
+      })
+    ).toEqual([]);
+  });
+
+  it('reads one DOI typed with or without a hyphen as one', () => {
+    // Production, 2026-11-26: «…-6(64)-895-907» and «…-6(64)895-907», one article
+    expect(keysOf(article, { doi: '10.52058/2786-4952-2026-6(64)895-907' })).toEqual(
+      keysOf(article, { doi: '10.52058/2786-4952-2026-6(64)-895-907' })
+    );
+  });
+
+  it('keeps every letter and digit of a DOI, dropping only hyphens and spaces', () => {
+    expect(keysOf(article, { doi: '10.5281/zenodo.14625032' })).toEqual([
+      'doi:10.5281/zenodo.14625032',
+    ]);
+    expect(keysOf(article, { doi: '10.31392/UDU-nc.series15.2026.04(204).20' })).toEqual([
+      'doi:10.31392/udunc.series15.2026.04(204).20',
+    ]);
+  });
+
+  it('reads a Web of Science record link as that record', () => {
+    // Its accession number names one article, as a DOI does (prod, 2026-11-26)
+    const link = 'https://www.webofscience.com/wos/woscc/full-record/WOS:001698165500011';
+    expect(keysOf(article, { link })).toEqual(['wos:001698165500011']);
+    expect(
+      keysOf(article, { link: 'https://www.webofscience.com/wos/woscc/smart-search' })
+    ).toEqual([]);
+  });
+
   it('gives no key for an identifier that is not valid', () => {
     expect(keysOf(monograph, { isbn: '978-0-306-40615-8' })).toEqual([]);
     expect(keysOf(article, { doi: 'немає' })).toEqual([]);
@@ -144,6 +180,52 @@ describe('groupWorks', () => {
       ),
     ]);
     expect(works).toHaveLength(2);
+  });
+
+  it('joins by text a co-author whose DOI box holds a glued-on link', () => {
+    const issue = 'https://perspectives.pp.ua/index.php/pis/issue/view/449';
+    const text =
+      'Горденко С.І., Єрічева Т.Ю., Бондарчук В.І., Бондарчук А.Г. Фізична реабілітація працівників як інструмент зниження професійних ризиків та виробничого травматизму. № 2(60) 2026. С. 2108-2120';
+    const works = groupWorks([
+      entry(
+        'bond',
+        keysOf(article, {
+          option: 'q1',
+          doi: '10.52058/2786-4952-2026-2(60)-2108-2119',
+          link: issue,
+        }),
+        text
+      ),
+      entry(
+        'yer',
+        keysOf(article, {
+          option: 'q1',
+          doi: `10.52058/2786-4952-2026-2(60)${issue}`,
+          link: issue,
+        }),
+        text
+      ),
+    ]);
+    expect(works).toHaveLength(1);
+    expect(works[0]).toMatchObject({ entryCount: 2, matchedBy: 'title' });
+  });
+
+  it('joins an article whose co-authors gave its title in two languages, by its WoS record', () => {
+    const record = 'https://www.webofscience.com/wos/woscc/full-record/WOS:001698165500011';
+    const works = groupWorks([
+      entry(
+        'a',
+        keysOf(article, { option: 'q1', link: record }),
+        'Pedagogical principles for using ICT'
+      ),
+      entry(
+        'b',
+        keysOf(article, { option: 'q1', link: record }),
+        'Principios pedagógicos para el uso de las TIC'
+      ),
+    ]);
+    expect(works).toHaveLength(1);
+    expect(works[0].matchedBy).toBe('wos');
   });
 
   it('keeps entries with different keys apart', () => {

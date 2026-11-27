@@ -233,11 +233,14 @@ export async function loadRatingGate(
   year: number
 ): Promise<RatingGate> {
   if ((await newcomersOf(tx, [staffId])).has(staffId)) return { open: true };
-  return filledGate(tx, staffId, year);
+  return loadFilledGate(tx, staffId, year);
 }
 
-/** Whether the person has filled every gating indicator, whoever they are */
-async function filledGate(
+/**
+ * Whether the person has filled every gating indicator, whoever they are — what
+ * a «Виконано» mark says. `loadRatingGate` is what WARNS, and never a newcomer.
+ */
+export async function loadFilledGate(
   tx: Prisma.TransactionClient,
   staffId: string,
   year: number
@@ -269,7 +272,7 @@ export async function gatingSectionMarks(
   }
   const gatingOnly = [...sections].filter(([, all]) => all).map(([n]) => n);
   if (gatingOnly.length === 0) return {};
-  const done = (await filledGate(tx, staffId, year)).open;
+  const done = (await loadFilledGate(tx, staffId, year)).open;
   return Object.fromEntries(gatingOnly.map((n) => [n, done]));
 }
 
