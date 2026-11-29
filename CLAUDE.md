@@ -446,7 +446,8 @@ pnpm db:import-disciplines  # the departments' NAME_TOPICS.json into AssignedDis
                       #   Replaces a person's rows from the file; report first, --apply, --year.
 pnpm db:discipline-pick  # marks 5.1 «per assigned discipline» in every year's form. Needs the NEW code
                       #   running (the old strict schema rejects the marker). Report first; --apply.
-pnpm db:discipline-list-edit  # one person's LIST: --email, --replace "<name>", --with "<name>" (repeat).
+pnpm db:discipline-list-edit  # one person's LIST: --email, --replace "<name>", --with "<name>" (repeat),
+                      #   or --remove "<name>" to drop one name.
                       #   Entries untouched. Report first; --apply.
 pnpm db:discipline-fix-names  # one-off, after db:import-disciplines: renames a 5.1 entry typed with a slip
                       #   («органзація», a Latin «i») to the discipline's assigned name, so the per-
