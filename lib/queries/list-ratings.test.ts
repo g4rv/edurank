@@ -5,6 +5,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 import { db } from '@/lib/db';
+import { EXPECTED_IN_RATING } from '@/lib/staff/newcomer';
 import { listRatings } from './list-ratings';
 
 const mockStaff = db.staff.findMany as unknown as Mock;
@@ -62,5 +63,18 @@ describe('filtering by кафедра', () => {
 
     const [row] = await listRatings({ year: 2026 });
     expect(row.partTimeDepartments).toEqual([]);
+  });
+});
+
+describe('newcomers (стаж 0)', () => {
+  it('leaves them out of an open year, an empty стаж kept', async () => {
+    await listRatings({ year: 2026 });
+    expect(conditions()).toContainEqual(EXPECTED_IN_RATING);
+  });
+
+  it('keeps them in a closed year — its ranking is frozen history', async () => {
+    mockTemplate.mockResolvedValue({ status: 'CLOSED' });
+    await listRatings({ year: 2025 });
+    expect(conditions()).not.toContainEqual(EXPECTED_IN_RATING);
   });
 });

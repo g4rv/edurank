@@ -4,6 +4,7 @@ import type { AdminPosition } from '@/lib/generated/prisma/client';
 import { ON_ROSTER, onDepartment } from './roster';
 import { getKharakterystykaMany } from './get-kharakterystyka';
 import { REQUIRED_POSITIONS } from '@/lib/kharakterystyka/positions';
+import { isNewcomer } from '@/lib/staff/newcomer';
 import { DEFAULT_LIMITS, PART_TIME_LIMITS, formulaShares } from '@/lib/stake/formula';
 import { minimumKstHundredths } from '@/lib/stake/units';
 import { getSpecialityOwners } from './get-speciality-departments';
@@ -159,6 +160,8 @@ export async function getStakeDistribution(
       // primary row from a сумісник's, and no extra column is needed for it.
       departmentId: true,
       isExternalPartTimer: true,
+      // A newcomer (стаж 0) is left out of Кнпп — `lib/staff/newcomer.ts`
+      pedagogicalExperience: true,
       lastName: true,
       firstName: true,
       patronymic: true,
@@ -222,8 +225,10 @@ export async function getStakeDistribution(
 
   // Primary кафедра only — Кнпп is the п.38 licence figure and one person
   // cannot be claimed by two кафедри. `headcount` below deliberately differs.
+  // A newcomer is not expected to have a Характеристика (getDepartmentKnpp too).
   const knpp = staff.filter(
-    (s) => !isPartTime(s) && (documents.get(s.id)?.metCount ?? 0) >= REQUIRED_POSITIONS
+    (s) =>
+      !isPartTime(s) && !isNewcomer(s) && (documents.get(s.id)?.metCount ?? 0) >= REQUIRED_POSITIONS
   ).length;
 
   /**

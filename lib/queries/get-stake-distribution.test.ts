@@ -192,3 +192,39 @@ describe('випускова кафедра origin', () => {
     expect(row.bonus.bySpeciality.find((e) => e.speciality === 'Психологія')?.origin).toBe('other');
   });
 });
+
+describe('getStakeDistribution with a newcomer (стаж 0)', () => {
+  function withNewcomer() {
+    mockStaff.mockResolvedValue(
+      ['senior', 'fresh'].map((id) => ({
+        id,
+        departmentId: 'd1',
+        pedagogicalExperience: id === 'fresh' ? 0 : 10,
+        lastName: id,
+        firstName: 'І',
+        patronymic: 'П',
+        adminPosition: null,
+        ratingEntries: [{ totalScore: 1000 }],
+        stakeLimits: [],
+      }))
+    );
+    (getKharakterystykaMany as unknown as Mock).mockResolvedValue(
+      new Map([
+        ['senior', { metCount: 20 }],
+        ['fresh', { metCount: 20 }],
+      ])
+    );
+  }
+
+  it('leaves them out of Кнпп, like getDepartmentKnpp does', async () => {
+    withNewcomer();
+    expect((await getStakeDistribution('d1', 2026))!.knpp).toBe(1);
+  });
+
+  it('keeps their row, their real rating and their place in headcount', async () => {
+    withNewcomer();
+    const view = (await getStakeDistribution('d1', 2026))!;
+    expect(view.headcount).toBe(2);
+    expect(view.rows.find((r) => r.staffId === 'fresh')!.rating).toBe(1000);
+  });
+});

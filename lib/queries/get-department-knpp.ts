@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { ON_ROSTER, onDepartments } from './roster';
 import { getKharakterystykaMany } from './get-kharakterystyka';
 import { REQUIRED_POSITIONS } from '@/lib/kharakterystyka/positions';
+import { isNewcomer } from '@/lib/staff/newcomer';
 
 /**
  * `Кнпп` for the ставка formula — how many of a кафедра's НПП meet at least
@@ -41,6 +42,12 @@ import { REQUIRED_POSITIONS } from '@/lib/kharakterystyka/positions';
  *               toward two кафедри's licence numbers is a claim EduRank's data
  *               does not support, and `Кнпп` sizes nothing in the formula
  *               anyway, so it costs nothing to be strict here.
+ *
+ * ── Newcomers, стаж 0 (owner, 2026-11-26) ──────────────────────────────────
+ *
+ * Not expected to have a Характеристика: never in `knpp`, `staff` or
+ * `partTimeStaff`, whatever their count — but in both headcounts, because they
+ * are in the grid and paid like anybody. See `lib/staff/newcomer.ts`.
  */
 export interface DepartmentKnpp {
   departmentId: string;
@@ -52,6 +59,8 @@ export interface DepartmentKnpp {
   headcount: number;
   /** Those meeting ≥4 of 20 — the divisor in the formula. PRIMARY ONLY. */
   knpp: number;
+  /** The кафедра's OWN newcomers (стаж 0): in `primaryHeadcount`, never in `knpp` or `staff` */
+  newcomerCount: number;
   staff: {
     id: string;
     name: string;
@@ -88,6 +97,7 @@ export async function getDepartmentKnpp(
       partTimeHeadcount: 0,
       headcount: 0,
       knpp: 0,
+      newcomerCount: 0,
       staff: [],
       partTimeStaff: [],
     }
@@ -110,6 +120,7 @@ export async function getDepartmentsKnpp(
       id: true,
       departmentId: true,
       partTimeDepartments: { select: { departmentId: true } },
+      pedagogicalExperience: true,
       lastName: true,
       firstName: true,
       patronymic: true,
@@ -130,6 +141,7 @@ export async function getDepartmentsKnpp(
       partTimeHeadcount: 0,
       headcount: 0,
       knpp: 0,
+      newcomerCount: 0,
       staff: [],
       partTimeStaff: [],
     });
@@ -138,6 +150,7 @@ export async function getDepartmentsKnpp(
   for (const person of staff) {
     const metCount = documents.get(person.id)?.metCount ?? 0;
     const qualifies = metCount >= REQUIRED_POSITIONS;
+    const expected = !isNewcomer(person);
 
     // Their own кафедра: the full treatment — licence figure and п.38 list.
     // `departmentId` is nullable for non-НПП, so TypeScript still asks.
@@ -145,13 +158,16 @@ export async function getDepartmentsKnpp(
     if (primary) {
       primary.primaryHeadcount += 1;
       primary.headcount += 1;
-      if (qualifies) primary.knpp += 1;
-      primary.staff.push({
-        id: person.id,
-        name: `${person.lastName} ${person.firstName} ${person.patronymic}`,
-        metCount,
-        qualifies,
-      });
+      if (!expected) primary.newcomerCount += 1;
+      if (expected && qualifies) primary.knpp += 1;
+      if (expected) {
+        primary.staff.push({
+          id: person.id,
+          name: `${person.lastName} ${person.firstName} ${person.patronymic}`,
+          metCount,
+          qualifies,
+        });
+      }
     }
 
     // Every additional кафедра: headcount only. They are in that grid and get
@@ -164,6 +180,7 @@ export async function getDepartmentsKnpp(
       extra.headcount += 1;
       // Their count, recorded but never added to `knpp` — the licence figure
       // stays primary-only.
+      if (!expected) continue;
       extra.partTimeStaff.push({
         id: person.id,
         name: `${person.lastName} ${person.firstName} ${person.patronymic}`,

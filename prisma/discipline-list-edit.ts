@@ -17,6 +17,8 @@ import {
 //        --with "Практична граматика англійської мови для В11" \
 //        --with "Практична граматика англійської мови для ВА4"           — report only
 //   … --apply                                                              — write
+//   pnpm db:discipline-list-edit --email x@uhsp.edu.ua --remove "Правознавство"
+//                                                                          — drop one name (2026-11-29)
 //   --year N for another рік (default: the open one)
 //
 // Note: `db:import-disciplines` replaces a person's rows from the departments'
@@ -36,10 +38,11 @@ const apply = args.includes('--apply');
 
 async function main() {
   const email = one('--email');
-  const replace = one('--replace');
-  const withNames = uniqueDisciplines(many('--with')).map((n) => n.name);
-  if (!email || !replace || withNames.length === 0) {
-    throw new Error('Потрібні --email, --replace і хоча б один --with');
+  const remove = one('--remove');
+  const replace = remove ?? one('--replace');
+  const withNames = remove ? [] : uniqueDisciplines(many('--with')).map((n) => n.name);
+  if (!email || !replace || (!remove && withNames.length === 0)) {
+    throw new Error('Потрібні --email і або --remove, або --replace з хоча б одним --with');
   }
 
   const template = one('--year')
@@ -92,7 +95,7 @@ async function main() {
   const covered = (names: string[]) => names.filter((n) => have.has(disciplineKey(n))).length;
 
   console.log(`${who}, рік ${year}.\n`);
-  console.log(`Замінити: «${target.name}»`);
+  console.log(`${remove ? 'Прибрати' : 'Замінити'}: «${target.name}»`);
   for (const n of withNames)
     console.log(
       `   на:    «${n}»${have.has(disciplineKey(n)) ? '  (є запис)' : '  (запису немає)'}`

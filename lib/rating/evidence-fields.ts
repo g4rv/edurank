@@ -261,6 +261,16 @@ export const number = (
 export const bookSheetsField = (): EvidenceField =>
   number('sheets', 'Друкованих аркушів', { min: 0.1, decimals: 1 });
 
+/**
+ * A монографія asks the whole book AND the person's own part (owner, 2026-11-29):
+ * a chapter in a collective book typed as the whole book failed Характеристика
+ * п.3's «≥ 5 sheets». The own part is what is scored — see `personalSheets`.
+ */
+export const monographSheetsFields = (): EvidenceField[] => [
+  number('sheets', 'Обсяг усього видання (друк. арк.)', { min: 0.1, decimals: 1 }),
+  number('ownSheets', 'Мій обсяг (друк. арк.)', { min: 0.1, decimals: 1 }),
+];
+
 export const url = (
   name: string,
   label: string,
@@ -462,6 +472,11 @@ const INTERNSHIP_FORM_OPTIONS = [opt('in_person', 'очно'), opt('remote', 'д
 const GUARANTOR_PERIOD_OPTIONS = [
   opt('current_year', 'на поточний навчальний рік (за умови реалізації ОП)'),
   opt('accreditation_year', 'на рік акредитації'),
+  // owner, 2026-11-26 — existing databases get it from `pnpm db:rating-1-7-2-6`
+  opt(
+    'simplified_accreditation',
+    'здійснення акредитації освітньої програми за спрощеною процедурою'
+  ),
 ];
 
 /** `2014-09-01` as the document writes it: `01.09.2014` */
@@ -750,8 +765,7 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
     url('link', 'Посилання', { optional: true }),
   ],
   monograph_ua: [
-    bookSheetsField(),
-    number('coAuthors', 'Кількість співавторів', { min: 1, int: true, optional: true }),
+    ...monographSheetsFields(),
     // Required: the 2026 form marks this item «обов'язково ISBN»
     isbn('isbn', 'ISBN'),
     text('bibliography', 'Бібліографічний опис', {
@@ -760,8 +774,7 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
     }),
   ],
   monograph_eu: [
-    bookSheetsField(),
-    number('coAuthors', 'Кількість співавторів', { min: 1, int: true, optional: true }),
+    ...monographSheetsFields(),
     // Optional: the form does not demand it here, so a missing ISBN must not
     // block a genuine submission — but it is still checked when filled in
     isbn('isbn', 'ISBN', { optional: true }),

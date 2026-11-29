@@ -20,6 +20,8 @@
  * store a wrong file.
  */
 
+import { reportUploadFailure } from '@/app/(dashboard)/files/actions';
+
 export const PENDING_PREFIX = 'pending:';
 /** The server's answer to «may this file go up», including its duplicate rules. */
 export const PRESIGN_TIMEOUT_MS = 20_000;
@@ -171,9 +173,13 @@ class UploadStopped extends Error {}
 const MESSAGES = {
   timeout: `Завантаження файлу тривало надто довго і було зупинено. ${NOTHING_SAVED} — перевірте з’єднання та спробуйте ще раз`,
   cancel: `Збереження скасовано. ${NOTHING_SAVED}`,
-  // The commonest cause by far is the bucket having no CORS rule for this origin,
-  // which no amount of retrying fixes — so the sentence points at somebody who can.
-  network: `Не вдалося завантажити файл. ${NOTHING_SAVED} — спробуйте ще раз або зверніться до адміністратора`,
+  // The storage answered and said no (an expired or wrong signature, a broken
+  // bucket rule) — nothing the person can change, so it points at somebody who can.
+  refused: `Не вдалося завантажити файл. ${NOTHING_SAVED} — спробуйте ще раз або зверніться до адміністратора`,
+  // The request never got through: no CORS rule for this origin, or a firewall,
+  // antivirus or browser extension stopping it on this one computer. Another
+  // browser or network is the test the person can run themselves.
+  blocked: `Не вдалося з’єднатися зі сховищем файлів. ${NOTHING_SAVED} — перевірте інтернет або спробуйте інший браузер; якщо не допоможе, зверніться до адміністратора`,
   lost: `Файл більше не доступний. ${NOTHING_SAVED} — оберіть його ще раз`,
   presign: `Не вдалося перевірити файл. ${NOTHING_SAVED} — спробуйте ще раз`,
 } as const;
@@ -196,6 +202,12 @@ function race<T>(work: Promise<T>, ms: number, signal: AbortSignal): Promise<T> 
   });
 }
 
+/** Tells the server log why a PUT failed — the server never sees the PUT itself.
+ *  Fire-and-forget: a failed report must not change what the person is told. */
+function report(failure: Parameters<typeof reportUploadFailure>[0]): void {
+  reportUploadFailure(failure).catch(() => {});
+}
+
 async function put(url: string, file: File, signal: AbortSignal): Promise<void> {
   const own = new AbortController();
   let timedOut = false;
@@ -213,12 +225,19 @@ async function put(url: string, file: File, signal: AbortSignal): Promise<void> 
       headers: { 'Content-Type': file.type },
       signal: own.signal,
     });
-    if (!res.ok) throw new UploadStopped(MESSAGES.network);
+    if (!res.ok) {
+      report({ kind: 'refused', status: res.status });
+      throw new UploadStopped(MESSAGES.refused);
+    }
   } catch (e) {
     if (e instanceof UploadStopped) throw e;
-    if (timedOut) throw new UploadStopped(MESSAGES.timeout);
-    if (signal.aborted) throw new UploadStopped(MESSAGES.cancel);
-    throw new UploadStopped(MESSAGES.network);
+    if (timedOut) {
+      report({ kind: 'timeout' });
+      throw new UploadStopped(MESSAGES.timeout);
+    }
+    if (signal.aborted) throw new UploadStopped(MESSAGES.cancel); // the person's own choice
+    report({ kind: 'blocked' });
+    throw new UploadStopped(MESSAGES.blocked);
   } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', onAbort);

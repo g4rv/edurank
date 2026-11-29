@@ -42,8 +42,12 @@ export const SELECT_OPTION_POINTS = {
     deputy_admission_secretary: 30,
     lab_or_center_head: 30,
   },
-  program_guarantor: { current_year: 100, accreditation_year: 1000 },
-  program_group_member: { current_year: 60, accreditation_year: 500 },
+  program_guarantor: { current_year: 100, accreditation_year: 1000, simplified_accreditation: 300 },
+  program_group_member: {
+    current_year: 60,
+    accreditation_year: 500,
+    simplified_accreditation: 200,
+  },
   university_councils: { head: 100, secretary: 80, member: 50 },
   // Розділ 2
   subject_committee: { head: 50, member: 30 },
@@ -118,6 +122,9 @@ export const PAGE_BASED_CODES = new Set(['monograph_ua', 'monograph_eu', 'editio
 
 /** The least personal share a save may claim, in аркуші — монографія only (owner, 2026-10-16) */
 export const MIN_SHARE_SHEETS: Record<string, number> = { monograph_ua: 1.5, monograph_eu: 1.5 };
+
+/** Page-based codes whose form asks the own part, not the co-authors (owner, 2026-11-29) */
+export const OWN_SHARE_CODES = new Set(['monograph_ua', 'monograph_eu']);
 
 /**
  * Which п.38 positions of the Характеристика each indicator's entries satisfy
@@ -285,6 +292,7 @@ export function dbSpecs(def: ActivityTypeDef): ActivityTypeSpecs {
       kind: def.kind,
       ...(PAGE_BASED_CODES.has(def.code) ? { pageBased: true } : {}),
       ...(MIN_SHARE_SHEETS[def.code] ? { minShare: MIN_SHARE_SHEETS[def.code] } : {}),
+      ...(OWN_SHARE_CODES.has(def.code) ? { ownShare: true } : {}),
     },
     // Absent = satisfies no licence position, which is the common and correct
     // case. See LICENCE_POSITION_LINKS for the two codes where it is deliberate.

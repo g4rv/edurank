@@ -27,6 +27,8 @@
     "db:patent-kind": "tsx prisma/patent-kind.ts",
     "db:cat-a-quartile": "tsx prisma/cat-a-quartile.ts",
     "db:scientific-school-circle": "tsx prisma/scientific-school-circle.ts",
+    "db:rating-1-7-2-6": "tsx prisma/rating-1-7-2-6.ts",
+    "db:rating-3-7-own-sheets": "tsx prisma/rating-3-7-own-sheets.ts",
     "db:division-page-access-report": "tsx prisma/division-page-access-report.ts",
     "db:doi-publication-isbn": "tsx prisma/doi-publication-isbn.ts",
     "db:doi-publication-issn": "tsx prisma/doi-publication-issn.ts",

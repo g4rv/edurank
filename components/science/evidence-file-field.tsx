@@ -6,6 +6,10 @@ import { discardUpload, presignUpload } from '@/app/(dashboard)/science-plan/fil
 import { registerPending, releaseKey, type FileUploader } from '@/lib/files/pending-upload';
 import { ACCEPT_FILE_TYPES, fileProblem } from '@/lib/science/file-limits';
 import { compressImage, convertToJpeg, looksLikeImage } from '@/lib/files/compress-image';
+import { holdInMemory } from '@/lib/files/hold-in-memory';
+
+const UNREADABLE_FILE_MESSAGE =
+  'Не вдалося прочитати файл. Збережіть його у звичайну папку на комп’ютері й оберіть ще раз';
 
 /** An object already sitting in R2, waiting for something to point at it.
  *  `saveRecord` and `attachFile` both take exactly this. */
@@ -186,7 +190,18 @@ export function EvidenceFileField({
       return;
     }
 
-    onChange(registerPending(chosen, () => uploaderRef.current));
+    // A copy in memory: the upload happens on Save, and a file moved, locked or
+    // left «online only» on disk by then would fail there with a misleading
+    // message. Unreadable now, it is refused here, beside the field.
+    const held = await holdInMemory(chosen);
+    if (pick !== pickRef.current) return;
+    if (!held) {
+      setProblem(UNREADABLE_FILE_MESSAGE);
+      setStatus('error');
+      return;
+    }
+
+    onChange(registerPending(held, () => uploaderRef.current));
     setStatus('ready');
   }
 

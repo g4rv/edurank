@@ -50,15 +50,52 @@ describe('entryKeys', () => {
     ]);
   });
 
-  it('reads a link without its scheme, www or trailing slash', () => {
+  it('gives no key for a link that is not a DOI — one page names many articles', () => {
+    // A journal issue's page, pasted for two different articles (prod, 2026-11-26)
     expect(
-      keysOf(article, { link: 'https://www.Scopus.com/record/display.uri?eid=2-s2.0-1/' })
-    ).toEqual(['link:scopus.com/record/display.uri?eid=2-s2.0-1']);
+      keysOf(article, { link: 'https://perspectives.pp.ua/index.php/pis/issue/view/437' })
+    ).toEqual([]);
   });
 
   it('folds ISBN-10 and ISBN-13 of one book into one key', () => {
     expect(keysOf(monograph, { isbn: '0-306-40615-2' })).toEqual(['isbn:9780306406157']);
     expect(keysOf(monograph, { isbn: '978-0-306-40615-7' })).toEqual(['isbn:9780306406157']);
+  });
+
+  it('gives no key for a DOI with a link glued onto it', () => {
+    // Production, 2026-11-26: «10.52058/…-2(60)» with the issue's address pasted
+    // straight after it passed as a DOI of its own and kept a co-author's entry
+    // of the same article apart — one article counted twice.
+    expect(
+      keysOf(article, {
+        doi: '10.52058/2786-4952-2026-2(60)https://perspectives.pp.ua/index.php/pis/issue/view/449',
+      })
+    ).toEqual([]);
+  });
+
+  it('reads one DOI typed with or without a hyphen as one', () => {
+    // Production, 2026-11-26: «…-6(64)-895-907» and «…-6(64)895-907», one article
+    expect(keysOf(article, { doi: '10.52058/2786-4952-2026-6(64)895-907' })).toEqual(
+      keysOf(article, { doi: '10.52058/2786-4952-2026-6(64)-895-907' })
+    );
+  });
+
+  it('keeps every letter and digit of a DOI, dropping only hyphens and spaces', () => {
+    expect(keysOf(article, { doi: '10.5281/zenodo.14625032' })).toEqual([
+      'doi:10.5281/zenodo.14625032',
+    ]);
+    expect(keysOf(article, { doi: '10.31392/UDU-nc.series15.2026.04(204).20' })).toEqual([
+      'doi:10.31392/udunc.series15.2026.04(204).20',
+    ]);
+  });
+
+  it('reads a Web of Science record link as that record', () => {
+    // Its accession number names one article, as a DOI does (prod, 2026-11-26)
+    const link = 'https://www.webofscience.com/wos/woscc/full-record/WOS:001698165500011';
+    expect(keysOf(article, { link })).toEqual(['wos:001698165500011']);
+    expect(
+      keysOf(article, { link: 'https://www.webofscience.com/wos/woscc/smart-search' })
+    ).toEqual([]);
   });
 
   it('gives no key for an identifier that is not valid', () => {
@@ -82,11 +119,113 @@ describe('groupWorks', () => {
   it('joins through a chain of keys', () => {
     const works = groupWorks([
       entry('a', ['doi:x']),
-      entry('b', ['doi:x', 'link:y']),
-      entry('c', ['link:y']),
+      entry('b', ['doi:x', 'isbn:y']),
+      entry('c', ['isbn:y']),
     ]);
     expect(works).toHaveLength(1);
-    expect(works[0]).toMatchObject({ entryCount: 3, matchedBy: 'doi' });
+    expect(works[0].entryCount).toBe(3);
+  });
+
+  it('never joins through a shared key two entries whose DOIs differ', () => {
+    // Two articles of one збірник: one ISBN, two DOIs
+    const works = groupWorks([entry('a', ['doi:x', 'isbn:z']), entry('b', ['doi:y', 'isbn:z'])]);
+    expect(works).toHaveLength(2);
+  });
+
+  it('keeps two articles apart when one person pasted the same issue page for both', () => {
+    // Production, 2026-11-26: four articles of «Перспективи та інновації науки»
+    // showed as two, under other articles' titles.
+    const issue = 'https://perspectives.pp.ua/index.php/pis/issue/view/437';
+    const mk = (staffId: string, evidence: Record<string, unknown>, text: string) =>
+      entry(staffId, keysOf(article, { option: 'q1', ...evidence }), text);
+    const works = groupWorks([
+      mk(
+        'bond',
+        { doi: '10.52058/2786-4952-2026-1(59)-2319-2330', link: issue },
+        'Ефективність програми фітнес-гімнастики'
+      ),
+      mk(
+        'bond',
+        { doi: '10.52058/2786-4952-2026-1(59)-2339-2361', link: issue },
+        'Оцінка та відновлення функціональних резервів'
+      ),
+      mk(
+        'grin',
+        { link: 'https://doi.org/10.52058/2786-4952-2026-1(59)-2319-2330' },
+        'Козубенко Ю.Л. та ін. Ефективність програми'
+      ),
+      mk(
+        'grin',
+        { link: 'https://doi.org/10.52058/2786-4952-2026-1(59)-2339-2361' },
+        'Коцур Н.І. та ін. Оцінка та відновлення'
+      ),
+    ]);
+    expect(works).toHaveLength(2);
+    expect(works.map((w) => w.entryCount)).toEqual([2, 2]);
+    expect(works.map((w) => w.matchedBy)).toEqual(['doi', 'doi']);
+  });
+
+  it('keeps apart two articles with no DOI that share an issue page', () => {
+    const issue = 'https://journal.example/issue/12';
+    const works = groupWorks([
+      entry(
+        'a',
+        keysOf(article, { option: 'q1', link: issue }),
+        'Перша стаття про реабілітацію школярів'
+      ),
+      entry(
+        'b',
+        keysOf(article, { option: 'q1', link: issue }),
+        'Друга стаття про безпеку праці на виробництві'
+      ),
+    ]);
+    expect(works).toHaveLength(2);
+  });
+
+  it('joins by text a co-author whose DOI box holds a glued-on link', () => {
+    const issue = 'https://perspectives.pp.ua/index.php/pis/issue/view/449';
+    const text =
+      'Горденко С.І., Єрічева Т.Ю., Бондарчук В.І., Бондарчук А.Г. Фізична реабілітація працівників як інструмент зниження професійних ризиків та виробничого травматизму. № 2(60) 2026. С. 2108-2120';
+    const works = groupWorks([
+      entry(
+        'bond',
+        keysOf(article, {
+          option: 'q1',
+          doi: '10.52058/2786-4952-2026-2(60)-2108-2119',
+          link: issue,
+        }),
+        text
+      ),
+      entry(
+        'yer',
+        keysOf(article, {
+          option: 'q1',
+          doi: `10.52058/2786-4952-2026-2(60)${issue}`,
+          link: issue,
+        }),
+        text
+      ),
+    ]);
+    expect(works).toHaveLength(1);
+    expect(works[0]).toMatchObject({ entryCount: 2, matchedBy: 'title' });
+  });
+
+  it('joins an article whose co-authors gave its title in two languages, by its WoS record', () => {
+    const record = 'https://www.webofscience.com/wos/woscc/full-record/WOS:001698165500011';
+    const works = groupWorks([
+      entry(
+        'a',
+        keysOf(article, { option: 'q1', link: record }),
+        'Pedagogical principles for using ICT'
+      ),
+      entry(
+        'b',
+        keysOf(article, { option: 'q1', link: record }),
+        'Principios pedagógicos para el uso de las TIC'
+      ),
+    ]);
+    expect(works).toHaveLength(1);
+    expect(works[0].matchedBy).toBe('wos');
   });
 
   it('keeps entries with different keys apart', () => {

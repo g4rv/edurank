@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { ON_ROSTER } from '@/lib/queries/roster';
+import { expectedInRating } from '@/lib/staff/newcomer';
 import { topPerMetric, type StaffScores, type TopByMetric } from '@/lib/dashboard/top-staff';
 
 /**
@@ -8,7 +9,8 @@ import { topPerMetric, type StaffScores, type TopByMetric } from '@/lib/dashboar
  * memory (`topPerMetric`), so the card's select never asks the server again.
  *
  * An OPEN year counts the current roster; a CLOSED one is frozen history and
- * keeps whoever scored in it (the split `getYearTrend` makes too).
+ * keeps whoever scored in it (the split `getYearTrend` makes too). An open year
+ * also leaves out the newcomers, стаж 0 (`lib/staff/newcomer.ts`).
  */
 export async function getTopStaff(year: number): Promise<TopByMetric> {
   const template = await db.ratingTemplate.findUnique({
@@ -22,7 +24,9 @@ export async function getTopStaff(year: number): Promise<TopByMetric> {
     where: {
       year,
       totalScore: { gt: 0 },
-      staff: { isNpp: true, ...(closed ? {} : { ...ON_ROSTER, isExternalPartTimer: false }) },
+      staff: closed
+        ? { isNpp: true }
+        : expectedInRating({ isNpp: true, ...ON_ROSTER, isExternalPartTimer: false }),
     },
     select: {
       section1Score: true,

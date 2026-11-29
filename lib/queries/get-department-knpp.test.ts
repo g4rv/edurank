@@ -17,11 +17,19 @@ function documents(byId: Record<string, number>) {
   );
 }
 
-function staffRows(rows: { id: string; departmentId: string | null; partTimeIn?: string[] }[]) {
+function staffRows(
+  rows: {
+    id: string;
+    departmentId: string | null;
+    partTimeIn?: string[];
+    experience?: number | null;
+  }[]
+) {
   mockStaff.mockResolvedValue(
     rows.map((r) => ({
       id: r.id,
       departmentId: r.departmentId,
+      pedagogicalExperience: r.experience === undefined ? 10 : r.experience,
       partTimeDepartments: (r.partTimeIn ?? []).map((departmentId) => ({ departmentId })),
       lastName: r.id,
       firstName: 'І',
@@ -33,6 +41,21 @@ function staffRows(rows: { id: string; departmentId: string | null; partTimeIn?:
 beforeEach(() => vi.clearAllMocks());
 
 describe('getDepartmentKnpp', () => {
+  it('leaves a newcomer (стаж 0) out of Кнпп and the п.38 list, never out of headcount', async () => {
+    staffRows([
+      { id: 'senior', departmentId: 'd1' },
+      { id: 'fresh', departmentId: 'd1', experience: 0 },
+      { id: 'unknown', departmentId: 'd1', experience: null },
+      { id: 'guest', departmentId: 'd2', partTimeIn: ['d1'], experience: 0 },
+    ]);
+    documents({ senior: 5, fresh: 6, unknown: 4, guest: 7 });
+
+    const result = await getDepartmentKnpp('d1', 2026);
+    expect(result).toMatchObject({ knpp: 2, primaryHeadcount: 3, headcount: 4, newcomerCount: 1 });
+    expect(result.staff.map((s) => s.id)).toEqual(['senior', 'unknown']);
+    expect(result.partTimeStaff).toEqual([]);
+  });
+
   it('counts only those meeting four of twenty', async () => {
     staffRows([
       { id: 'a', departmentId: 'd1' },

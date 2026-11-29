@@ -14,13 +14,14 @@ import type { DerivationSource } from './derivation';
  * One work is shown once, with everybody who entered it (owner, 2026-11-16,
  * after the browser test: every НПП enters the кафедра's own topic, and line 5
  * offered 13 for 3 topics). Entries join when they share:
- *  1. a strong key — ISBN, DOI, link, a registration number — whoever entered
- *     it and in whichever box the DOI sits;
+ *  1. a strong key — ISBN, DOI, a Web of Science record, a registration number —
+ *     whoever entered it and in whichever box the DOI sits (a link counts only
+ *     when it IS a DOI or a WoS record);
  *  2. the same text once case, quotes and punctuation are ignored;
  *  3. texts `sameWorkByText` calls one work — JOINED but marked `needsCheck`,
  *     with every spelling kept in `variants`, so the head sees what was joined.
- * Text never joins two entries whose strong keys of one kind differ: two DOIs
- * are two articles, whatever the titles say.
+ * Nothing joins two entries whose strong keys of one kind differ — no shared
+ * key, no text: two DOIs are two articles, whatever else they share.
  */
 
 export interface WorkEntry {
@@ -32,7 +33,7 @@ export interface WorkEntry {
   text: string;
 }
 
-export type MatchKind = 'isbn' | 'doi' | 'link' | 'number' | 'title' | 'similar';
+export type MatchKind = 'isbn' | 'doi' | 'wos' | 'number' | 'title' | 'similar';
 
 export interface GroupedWork {
   title: string;
@@ -81,26 +82,40 @@ function keyOf(kind: string | undefined, raw: string): string | null {
     const isbn = isbn13(raw);
     return isbn ? `isbn:${isbn}` : null;
   }
-  if (kind === 'doi') {
-    return isValidDoi(raw) ? `doi:${normalizeDoi(raw).toLowerCase()}` : null;
-  }
+  if (kind === 'doi') return doiKey(raw);
   if (kind === 'url') {
-    // A link that IS a DOI (https://doi.org/…) is that DOI
+    // A link that IS a DOI (https://doi.org/…) is that DOI. Any other link names
+    // no work (owner, 2026-11-26 — science's rule of 2026-11-13): a journal
+    // issue's page, pasted for two different articles, joined them and two more
+    // whose authors had the DOIs, so four articles showed as two under other
+    // titles. Without a DOI the text decides.
     const [doi] = doisIn(raw);
-    if (doi && isValidDoi(doi)) return `doi:${normalizeDoi(doi).toLowerCase()}`;
-    const link = raw
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/^www\./, '')
-      .replace(/#.*$/, '')
-      .replace(/\/+$/, '');
-    return link ? `link:${link}` : null;
+    if (doi) return doiKey(doi);
+    // A Web of Science record's accession number names one article, as a DOI
+    // does: three co-authors pasted it for one article they titled in English and
+    // in Spanish (prod, 2026-11-26). A search page carries none and names nothing.
+    const wos = raw.match(/WOS:(\d{15})/i);
+    return wos ? `wos:${wos[1]}` : null;
   }
   // A registration / certificate number: letters and digits only, so «№ 123-45»
   // and «12345» are one number
   const number = raw.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
   return number ? `number:${number}` : null;
+}
+
+/**
+ * A DOI as a key, or null. A DOI with an address glued onto it
+ * («10.52058/…(60)https://…», production 2026-11-26) passes `isValidDoi` but
+ * names nothing: as a key it kept a co-author's entry of the same article
+ * apart, so it gives none and the text decides.
+ */
+function doiKey(raw: string): string | null {
+  if (!isValidDoi(raw)) return null;
+  const doi = normalizeDoi(raw).toLowerCase();
+  if (doi.includes('://')) return null;
+  // One DOI typed with a hyphen or a space more or less is one DOI («…(64)-895-907»
+  // and «…(64)895-907», one person's two entries of one article, prod 2026-11-26)
+  return `doi:${doi.replace(/[\s\-‐-―]/g, '')}`;
 }
 
 /** An ISBN as its 13-digit form, or null when it is not a valid ISBN */
@@ -119,8 +134,8 @@ function plainText(raw: string): string {
   return (raw.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
 }
 
-/** Key kinds that name ONE work — two different values are two works. A link does not: one work has many addresses. */
-const IDENTIFYING = ['isbn', 'doi', 'number'] as const;
+/** Key kinds that name ONE work — two different values are two works */
+const IDENTIFYING = ['isbn', 'doi', 'wos', 'number'] as const;
 
 /** Do two sets of keys name different works? */
 function keysConflict(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
@@ -143,13 +158,14 @@ export function groupWorks(entries: readonly WorkEntry[]): GroupedWork[] {
     for (const k of keysOf.get(b)!) keysOf.get(a)!.add(k);
   };
 
-  // Tier 1: a shared strong key
+  // Tier 1: a shared strong key — never across differing ones either: one
+  // збірник's ISBN is shared by articles whose DOIs differ
   const owner = new Map<string, number>();
   entries.forEach((entry, i) => {
     for (const key of entry.keys) {
       const seen = owner.get(key);
       if (seen === undefined) owner.set(key, i);
-      else union(seen, i);
+      else if (!keysConflict(keysOf.get(find(seen))!, keysOf.get(find(i))!)) union(seen, i);
     }
   });
 
@@ -220,7 +236,7 @@ function sharedKeyKind(members: readonly WorkEntry[]): MatchKind | null {
   const shared = new Set(
     [...count.entries()].filter(([, n]) => n > 1).map(([k]) => k.split(':')[0])
   );
-  for (const kind of ['isbn', 'doi', 'number', 'link'] as const) {
+  for (const kind of ['isbn', 'doi', 'wos', 'number'] as const) {
     if (shared.has(kind)) return kind;
   }
   return null;

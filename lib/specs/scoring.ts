@@ -33,6 +33,13 @@ export interface ScoringSpec {
    * so an indicator an admin builds can carry it too.
    */
   minShare?: number;
+  /**
+   * `pageBased` only: the form asks the whole book (`sheets`) AND the person's own
+   * part (`ownSheets`), and the own part is scored — no co-authors box (owner,
+   * 2026-11-29: a chapter in a collective monograph typed as the whole book failed
+   * Характеристика п.3). An entry saved before keeps sheets ÷ co-authors.
+   */
+  ownShare?: boolean;
 }
 
 /** Everything the engine needs, selected straight off an ActivityType row */
@@ -135,8 +142,13 @@ export function bookSheets(evidence: Record<string, unknown>): number | null {
   return pages === null ? null : pages / PAGES_PER_AUTHOR_SHEET;
 }
 
-/** This person's share: the book divided between its authors (none = sole), rounded to 0,1 */
+/**
+ * This person's share, rounded to 0,1: the own part they typed (`ownSheets`), or —
+ * on an entry without one — the book divided between its authors (none = sole).
+ */
 export function personalSheets(evidence: Record<string, unknown>): number | null {
+  const own = positive(evidence.ownSheets);
+  if (own !== null) return roundSheets(own);
   const total = bookSheets(evidence);
   if (total === null) return null;
   const coAuthors = positive(evidence.coAuthors);
@@ -148,6 +160,13 @@ function authorSheets(evidence: unknown, code: string): number {
   const e = asRecord(evidence, code);
   if (e.sheets !== undefined) requireNumber(e.sheets, 'sheets', code, { min: 0.1 });
   else requireNumber(e.pages, 'pages', code, { min: 1 });
+  if (e.ownSheets !== undefined) {
+    requireNumber(e.ownSheets, 'ownSheets', code, { min: 0.1 });
+    if ((e.ownSheets as number) > (bookSheets(e) as number)) {
+      throw new Error(`${code}: "ownSheets" must not exceed the whole book`);
+    }
+    return personalSheets(e) as number;
+  }
   const coAuthors = e.coAuthors === undefined ? 1 : e.coAuthors;
   if (typeof coAuthors !== 'number' || !Number.isInteger(coAuthors) || coAuthors < 1) {
     throw new Error(`${code}: "coAuthors" must be an integer >= 1`);

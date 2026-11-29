@@ -15,6 +15,7 @@ import { PlanGateNote } from '@/components/rating/plan-gate-note';
 import { RatingGateNote } from '@/components/rating/rating-gate-note';
 import {
   loadDisciplineProgress,
+  loadFilledGate,
   loadRatingGate,
   type DisciplineItem,
   type RatingGate,
@@ -184,6 +185,12 @@ export default async function AchievementsSectionPage({
         })
     : [];
 
+  // A section made only of 5.1 has nothing to add up (2026-10-16): its header
+  // says whether it is FILLED. Not `ratingGate` — that one is open for a newcomer
+  // (стаж 0), of whom nothing is required, and «Виконано» would be untrue.
+  const gatingOnly = submittableTypes.length > 0 && submittableTypes.every((t) => t.gatesRating);
+  const done = gatingOnly ? (await loadFilledGate(db, staffId, template.year)).open : undefined;
+
   // Not «section 5»: whichever section holds the indicator that asks for them
   const holdsDisciplines = template.activityTypes.some(
     (t) => t.section.number === section && hasDisciplineField(fieldsOf(t))
@@ -205,12 +212,7 @@ export default async function AchievementsSectionPage({
       <SectionHeader
         section={section}
         score={totals?.sections[section - 1] ?? 0}
-        // A section made only of 5.1 has nothing to add up (2026-10-16)
-        done={
-          submittableTypes.length > 0 && submittableTypes.every((t) => t.gatesRating)
-            ? ratingGate.open
-            : undefined
-        }
+        done={done}
         action={
           <AddAchievementForm
             types={submittableTypes}

@@ -182,7 +182,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     kind: 'SELECT',
     coefficient: 1,
     coefficientNote:
-      'на поточний навчальний рік (за умови реалізації ОП) — 100, на рік акредитації — 1000',
+      'на поточний навчальний рік (за умови реалізації ОП) — 100, на рік акредитації — 1000, акредитація за спрощеною процедурою — 300',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NNCZYAO',
   },
@@ -195,7 +195,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     kind: 'SELECT',
     coefficient: 1,
     coefficientNote:
-      'на поточний навчальний рік (за умови реалізації ОП) — 60, на рік акредитації — 500',
+      'на поточний навчальний рік (за умови реалізації ОП) — 60, на рік акредитації — 500, акредитація за спрощеною процедурою — 200',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NNCZYAO',
   },
@@ -379,7 +379,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficient: 80,
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
-    verifyingDivision: 'NNCZYAO',
+    verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
     entityFirstEntry: true,
   },
   {
@@ -392,7 +392,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficient: 50,
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
-    verifyingDivision: 'NNCZYAO',
+    verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
     entityFirstEntry: true,
   },
   {
@@ -551,7 +551,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     label: 'Видання монографії (українською мовою)',
     kind: 'MULT',
     coefficient: 200,
-    coefficientNote: "балів × друковані аркуші / співавтори; обов'язково ISBN",
+    coefficientNote: "балів × мій обсяг (друк. арк.); обов'язково ISBN",
     inputSource: 'NPP_SUBMISSION',
   },
   {
@@ -562,7 +562,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     label: 'Видання монографії (мовою країн Європейського союзу)',
     kind: 'MULT',
     coefficient: 300,
-    coefficientNote: 'балів × друковані аркуші / співавтори',
+    coefficientNote: 'балів × мій обсяг (друк. арк.)',
     inputSource: 'NPP_SUBMISSION',
   },
   {

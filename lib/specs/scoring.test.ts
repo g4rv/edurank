@@ -208,6 +208,25 @@ describe('monographs (personal sheets: sheets / coAuthors, to 0,1)', () => {
   });
 });
 
+describe('monographs with the own part typed (ownSheets, owner 2026-11-29)', () => {
+  it('scores the own part, not the whole book', () => {
+    // a 1,7-sheet chapter in a 12,5-sheet collective book, ×200
+    expect(score('monograph_ua', { sheets: 12.5, ownSheets: 1.7 }, 200)).toEqual({
+      computedValue: 1.7,
+      score: 340,
+    });
+  });
+
+  it('still scores an old entry by sheets ÷ co-authors', () => {
+    expect(score('monograph_ua', { sheets: 3.3, coAuthors: 2 }, 300).computedValue).toBe(1.7);
+  });
+
+  it('rejects an own part of zero or above the whole book', () => {
+    expect(() => score('monograph_ua', { sheets: 5, ownSheets: 0 }, 200)).toThrow('"ownSheets"');
+    expect(() => score('monograph_ua', { sheets: 5, ownSheets: 6 }, 200)).toThrow('"ownSheets"');
+  });
+});
+
 describe('personalSheets / bookSheets', () => {
   it('reads sheets first, pages as the fallback', () => {
     expect(bookSheets({ sheets: 3.5, pages: 999 })).toBe(3.5);
@@ -219,6 +238,12 @@ describe('personalSheets / bookSheets', () => {
     expect(personalSheets({ sheets: 3 })).toBe(3);
     expect(personalSheets({ sheets: 3, coAuthors: 1 })).toBe(3);
     expect(personalSheets({ sheets: 3, coAuthors: 2 })).toBe(1.5);
+  });
+
+  it('takes the typed own part over any division', () => {
+    expect(personalSheets({ sheets: 12.5, ownSheets: 1.7 })).toBe(1.7);
+    expect(personalSheets({ sheets: 12.5, ownSheets: 1.7, coAuthors: 3 })).toBe(1.7);
+    expect(personalSheets({ sheets: 12.5, ownSheets: '' })).toBe(12.5);
   });
 
   it('rounds half up to 0,1 and is not fooled by binary floats', () => {

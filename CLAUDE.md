@@ -426,6 +426,16 @@ pnpm db:scientific-school-circle  # one-off: rating 3.17 «Керівництв�
                       #   points) and an optional «Номер наказу», in every open year
                       #   (owner, 2026-11-25). Saved entries get the «школа» answer, no
                       #   score moves. Both options feed Характеристика п.14. Report first; --apply.
+pnpm db:rating-1-7-2-6  # one-off (owner, 2026-11-26), every open year: rating 1.7 (both rows)
+                      #   gains «здійснення акредитації освітньої програми за спрощеною
+                      #   процедурою» — гарант 300, член групи 200; rating 2.6 (both rows) is
+                      #   entered by the Навчальний відділ instead of ННЦЗЯО. No entry or score
+                      #   moves. Report first; --apply.
+pnpm db:rating-3-7-own-sheets  # one-off (owner, 2026-11-29), every open year: rating 3.7 asks «Обсяг усього
+                      #   видання» + «Мій обсяг» instead of the co-authors; the 8 chapters the owner
+                      #   accepted get their whole book's size (ids in the plan file); every other entry
+                      #   gets its old share as «Мій обсяг». No score or п.3 answer moves —
+                      #   checked, a mismatch stops it. Report first; --apply.
 pnpm db:division-page-access-report  # read-only: per division, its editors and which of the
                       #   five pages they keep or lose under the page switches (owner,
                       #   2026-11-25). Run on prod BEFORE deploying that change.
@@ -441,7 +451,8 @@ pnpm db:import-disciplines  # the departments' NAME_TOPICS.json into AssignedDis
                       #   Replaces a person's rows from the file; report first, --apply, --year.
 pnpm db:discipline-pick  # marks 5.1 «per assigned discipline» in every year's form. Needs the NEW code
                       #   running (the old strict schema rejects the marker). Report first; --apply.
-pnpm db:discipline-list-edit  # one person's LIST: --email, --replace "<name>", --with "<name>" (repeat).
+pnpm db:discipline-list-edit  # one person's LIST: --email, --replace "<name>", --with "<name>" (repeat),
+                      #   or --remove "<name>" to drop one name.
                       #   Entries untouched. Report first; --apply.
 pnpm db:discipline-fix-names  # one-off, after db:import-disciplines: renames a 5.1 entry typed with a slip
                       #   («органзація», a Latin «i») to the discipline's assigned name, so the per-
@@ -754,6 +765,15 @@ Rules that are easy to get wrong:
   scored and what Характеристика п.3 judges. A монографія's share must reach
   `scoring.minShare` (1,5); 2.2 has no floor. A row saved before carries
   `pages` and is read as pages ÷ 24 until `pnpm db:book-sheets` converts it.
+- **3.7 asks the whole book AND the person's own part** (owner, 2026-11-29): «Обсяг
+  усього видання» (`sheets`) and «Мій обсяг» (`ownSheets`, never more than the whole),
+  no co-authors box — a chapter in a collective monograph typed as the whole book
+  failed п.3's «≥ 5 sheets». The rule's `scoring.ownShare` says so (a switch on
+  `/admin/rating/[year]`); `personalSheets` reads `ownSheets` when an entry has one,
+  else divides by the co-authors (closed years, typed п.3 rows). 2.2 keeps the old
+  two boxes. Existing databases: `pnpm db:rating-3-7-own-sheets`, which also moves
+  every open-year 3.7 entry into the two boxes (own = the old share) — otherwise an
+  old entry printed the book alone, its co-authors count gone with the box.
 - **One DOI once per person per POINT, in every year** (owner, 2026-10-27).
   `createActivity` refuses a DOI the person already holds in the same indicator
   — matched by `code` across years, case and prefix ignored. Another point may
@@ -958,7 +978,17 @@ fields and the text field. `getDepartmentDerived` computes it on every read —
   НПП enters the кафедра's own topic, and line 5 offered 13 for 3 topics.) **An apostrophe
   is part of the word** (owner, 2026-11-24): `wordsOf` drops it before splitting, because
   «здоров’язбережувальної» typed as «здоровя'збережувальної» left two words unmatched in
-  a 19-word title (0.89, under `COPY_SHARE` 0.9) and one topic counted twice.
+  a 19-word title (0.89, under `COPY_SHARE` 0.9) and one topic counted twice. **Only a
+  DOI, ISBN or number identifies a work; a plain link does not, and nothing — key or
+  text — joins two entries whose DOIs differ** (owner, 2026-11-26, science's rule of
+  11-13): one person pasted a journal issue's page for two articles, and four articles
+  of 7.4 showed as two under other titles (29 works → 34 on a prod copy). Three
+  refinements from the check on a prod copy, all in `doiKey` / `keyOf`: a DOI with an
+  address glued on («…(60)https://…») gives no key, so the text decides; one DOI typed
+  with a hyphen or a space more or less is one key; and a **Web of Science record link**
+  (`WOS:<15 digits>`) is a key of its own (`wos`, «однаковий запис Web of Science») —
+  one article titled in two languages was split without it. A co-author who pasted
+  ANOTHER article's DOI stays a line of their own; that is the data, not the rule.
 - **The hint is one tinted box under the line** (owner, 2026-11-17: loose
   buttons read as vague), `components/department-rating/derived-hint.tsx`.
   **FULL** lines say «Автозаповнення з рейтингу НПП: N» with «Використати N» —
@@ -1068,6 +1098,13 @@ Easy to get wrong:
   flight and R2 keeps only a finished object. A placeholder that reaches a
   server action is refused (its key is in nobody's folder). **A new caller must
   wrap its save in `saveWithUploads` and its uploader in `withPlaceholders`.**
+  **The picked file is copied into memory at pick time** (`holdInMemory`,
+  2026-11-26): a picker's `File` points at the disk, and one moved, locked or
+  «online only» in OneDrive by Save failed there as a «network» error. An
+  unreadable file is now refused beside the field. **A failed PUT is reported**
+  to the server log (`files.uploadFailed`, `app/(dashboard)/files/actions.ts`)
+  with its kind — `refused` (R2's status), `blocked` (never got through) or
+  `timeout` — because the server never sees the PUT itself.
   The duplicate-file rules (D28, the same-person rule, reuse of a shared file)
   are judged at Save now, and show as the save's error. What follows is what the
   SERVER does with the key it receives, unchanged. `presignUpload` needs no
@@ -1413,6 +1450,30 @@ Everything lives in `lib/staff/external-part-timer.ts`.
 - **Known, not done:** «Моя кафедра» (`list-my-department`) still lists them with their
   rating column (a frozen figure, if any); the moderation page can still discard or restore
   an old entry of theirs (ADMIN / ННВ).
+
+## Новачок — стаж 0 (built, owner 2026-11-26)
+
+An НПП whose `pedagogicalExperience` is **0** is not expected to have a rating or a
+Характеристика. An EMPTY стаж is not 0 — that person is rated as before. Nothing is
+stored or deleted: the day HR types стаж 1, they are back everywhere. Everything is in
+`lib/staff/newcomer.ts` (`isNewcomer`, `EXPECTED_IN_RATING`, `expectedInRating(where)` —
+wrapped in an AND, because a bare OR spread into a `where` would overwrite
+`onDepartment`'s).
+
+- **Hidden** from the open year's `/rating`, the charts and the PDF report, the «top», the
+  trend, the dashboard, and the bulk ratings and Характеристика Excel archives (their own
+  file still downloads). Left out of `Кнпп` and its п.38 lists — in `getDepartmentsKnpp`
+  AND in the ставка grid's own count (`get-stake-distribution.ts`) — but **kept in both
+  headcounts**: they are in the ставка grid and paid. The licence card counts them apart
+  (`newcomerCount`, «Із них N зі стажем 0…»), so they never read as «не досягають». The
+  formula never reads `Кнпп`. Closed years keep whoever was in them.
+- **Never blocked**: `blockedStaff` skips them at `closeYear`, `loadRatingGate` is open (no
+  5.1 warning), and `getSciencePlanGate` is open. They may still add entries. A
+  «Виконано» mark (the sidebar, Розділ 5's header) reads `loadFilledGate` — what is
+  really filled — never the open gate.
+- **Unlike an external part-timer** (`RATED`), nothing refuses them: the ставка формула
+  reads their real points, divisions enter data for them, and Рейтинг кафедри still counts
+  their works.
 
 ## Перевірка профілів (built, owner 2026-11-04)
 
