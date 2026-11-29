@@ -49,7 +49,7 @@ function sampleEvidence(fields: readonly EvidenceField[]): Record<string, unknow
         break;
       case 'number':
         // A monograph's share must reach 1,5 sheets — 2 clears every floor here
-        out[f.name] = f.name === 'sheets' ? 2 : Math.max(f.min ?? 0, 1);
+        out[f.name] = f.name === 'sheets' || f.name === 'ownSheets' ? 2 : Math.max(f.min ?? 0, 1);
         break;
       case 'url':
         // Host-restricted fields need a link on that service, not a placeholder
@@ -260,18 +260,18 @@ describe('schema validation behavior', () => {
   it('coerces numeric strings from form inputs', () => {
     const schema = schemaFor('monograph_ua');
     const parsed = schema.parse({
-      sheets: '5',
-      coAuthors: '2',
+      sheets: '12',
+      ownSheets: '2.5',
       isbn: '978-3-16-148410-0',
       bibliography: 'Опис',
     });
-    expect(parsed).toMatchObject({ sheets: 5, coAuthors: 2 });
+    expect(parsed).toMatchObject({ sheets: 12, ownSheets: 2.5 });
     expect(score('monograph_ua', parsed, 200)).toEqual({ computedValue: 2.5, score: 500 });
   });
 
   it('rejects an ISBN whose check digit does not match', () => {
     const schema = schemaFor('monograph_ua');
-    const base = { sheets: 5, coAuthors: 2, bibliography: 'Опис' };
+    const base = { sheets: 5, ownSheets: 2.5, bibliography: 'Опис' };
 
     expect(schema.safeParse({ ...base, isbn: '978-3-16-148410-0' }).success).toBe(true);
     expect(schema.safeParse({ ...base, isbn: '9783161484100' }).success).toBe(true);
@@ -284,7 +284,7 @@ describe('schema validation behavior', () => {
 
   it('leaves the ISBN optional on monograph_eu but still checks it when filled', () => {
     const schema = schemaFor('monograph_eu');
-    const base = { sheets: 8.3, coAuthors: 1, bibliography: 'Beschreibung' };
+    const base = { sheets: 8.3, ownSheets: 8.3, bibliography: 'Beschreibung' };
 
     expect(schema.safeParse(base).success).toBe(true);
     expect(schema.safeParse({ ...base, isbn: '' }).success).toBe(true);
@@ -723,41 +723,65 @@ describe('the монографія personal share (minShare)', () => {
   const issue = (r: { success: boolean; error?: { issues: unknown[] } }) =>
     JSON.stringify(r.error?.issues ?? []);
 
-  it('accepts a sole author from 1,5 sheets and refuses less', () => {
-    expect(schema.safeParse({ ...base, sheets: 1.5 }).success).toBe(true);
-    const r = schema.safeParse({ ...base, sheets: 1.4 });
+  it('takes a chapter: the whole book and the own part (owner, 2026-11-29)', () => {
+    expect(schema.safeParse({ ...base, sheets: 12.5, ownSheets: 1.7 }).success).toBe(true);
+    expect(schema.safeParse({ ...base, sheets: 1.5, ownSheets: 1.5 }).success).toBe(true);
+  });
+
+  it('asks the own part — the co-authors box is gone', () => {
+    const r = schema.safeParse({ ...base, sheets: 12.5, coAuthors: 2 });
     expect(r.success).toBe(false);
-    expect(issue(r)).toContain('не менше 1,5 друкованого аркуша');
-    expect(issue(r)).toContain('"sheets"');
+    expect(issue(r)).toContain('"ownSheets"');
   });
 
-  it('judges the share when there are co-authors, on the co-authors box', () => {
-    // 4 / 2 = 2 — fine; 4 / 3 = 1,33 → 1,3 — refused
-    expect(schema.safeParse({ ...base, sheets: 4, coAuthors: 2 }).success).toBe(true);
-    const r = schema.safeParse({ ...base, sheets: 4, coAuthors: 3 });
+  it('refuses an own part under 1,5, on the own-part box', () => {
+    const r = schema.safeParse({ ...base, sheets: 12.5, ownSheets: 1.4 });
     expect(r.success).toBe(false);
-    expect(issue(r)).toContain('зараз — 1,3');
-    expect(issue(r)).toContain('"coAuthors"');
+    expect(issue(r)).toContain('Власний внесок має бути не менше 1,5 друкованого аркуша');
+    expect(issue(r)).toContain('"ownSheets"');
   });
 
-  it('measures the ROUNDED share — 1,46 counts as 1,5', () => {
-    // 4,4 / 3 = 1,4666… → 1,5
-    expect(schema.safeParse({ ...base, sheets: 4.4, coAuthors: 3 }).success).toBe(true);
+  it('refuses an own part bigger than the whole book', () => {
+    const r = schema.safeParse({ ...base, sheets: 2, ownSheets: 2.5 });
+    expect(r.success).toBe(false);
+    expect(issue(r)).toContain('Власний внесок не може бути більшим за обсяг усього видання');
+    expect(issue(r)).toContain('"ownSheets"');
   });
 
-  it('refuses two decimals in the sheets box', () => {
-    expect(schema.safeParse({ ...base, sheets: 2.25 }).success).toBe(false);
+  it('refuses two decimals in the sheets boxes', () => {
+    expect(schema.safeParse({ ...base, sheets: 12.25, ownSheets: 2 }).success).toBe(false);
+    expect(schema.safeParse({ ...base, sheets: 12, ownSheets: 2.25 }).success).toBe(false);
   });
 
-  it('does not re-judge an entry whose two numbers are as saved', () => {
-    const stored = { ...base, sheets: 1.1, coAuthors: 1 };
-    const s = schemaForFields(
-      catalogueType('monograph_ua').evidenceFields,
-      catalogueType('monograph_ua').scoring,
-      { stored }
-    );
+  it('does not re-judge an entry whose numbers are as saved', () => {
+    const stored = { ...base, sheets: 1.1, ownSheets: 1.1 };
+    const t = catalogueType('monograph_ua');
+    const s = schemaForFields(t.evidenceFields, t.scoring, { stored });
     expect(s.safeParse(stored).success).toBe(true);
-    expect(s.safeParse({ ...stored, sheets: 1.2 }).success).toBe(false);
+    expect(s.safeParse({ ...stored, ownSheets: 1.2, sheets: 1.2 }).success).toBe(false);
+  });
+
+  describe('a form of the old shape (sheets + co-authors)', () => {
+    const fields: EvidenceField[] = [
+      number('sheets', 'Друкованих аркушів', { min: 0.1, decimals: 1 }),
+      number('coAuthors', 'Кількість співавторів', { min: 1, int: true, optional: true }),
+    ];
+    const old = schemaForFields(fields, { kind: 'MULT', pageBased: true, minShare: 1.5 });
+
+    it('accepts a sole author from 1,5 sheets and refuses less', () => {
+      expect(old.safeParse({ sheets: 1.5 }).success).toBe(true);
+      const r = old.safeParse({ sheets: 1.4 });
+      expect(r.success).toBe(false);
+      expect(issue(r)).toContain('"sheets"');
+    });
+
+    it('judges the ROUNDED share on the co-authors box', () => {
+      expect(old.safeParse({ sheets: 4.4, coAuthors: 3 }).success).toBe(true);
+      const r = old.safeParse({ sheets: 4, coAuthors: 3 });
+      expect(r.success).toBe(false);
+      expect(issue(r)).toContain('зараз — 1,3');
+      expect(issue(r)).toContain('"coAuthors"');
+    });
   });
 
   it('has no floor on 2.2 — a small методичка still saves', () => {
@@ -873,7 +897,7 @@ describe('a decimal typed with a comma', () => {
   it('is read as a number — the box keeps the comma the person typed', () => {
     const r = schemaFor('monograph_ua').safeParse({
       sheets: '4,2',
-      coAuthors: '2',
+      ownSheets: '2,1',
       isbn: '978-3-16-148410-0',
       bibliography: 'Опис',
     });

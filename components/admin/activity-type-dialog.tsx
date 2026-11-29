@@ -399,13 +399,37 @@ function ActivityTypeForm({
                   <Switch
                     checked={scoring.pageBased === true}
                     onCheckedChange={(v) =>
-                      onScoringChange({ ...scoring, pageBased: v || undefined })
+                      // The own part is a page-based question only
+                      onScoringChange({
+                        ...scoring,
+                        pageBased: v || undefined,
+                        ...(v ? {} : { ownShare: undefined }),
+                      })
                     }
                   />
                   <span>
                     Рахувати друковані аркуші
                     <span className="block text-xs text-muted-foreground">
-                      аркуші ÷ кількість співавторів, до 0,1
+                      {scoring.ownShare
+                        ? 'мій обсяг, до 0,1'
+                        : 'аркуші ÷ кількість співавторів, до 0,1'}
+                    </span>
+                  </span>
+                </label>
+              )}
+
+              {scoring.pageBased === true && (
+                <label className="flex cursor-pointer items-center gap-2 text-sm">
+                  <Switch
+                    checked={scoring.ownShare === true}
+                    onCheckedChange={(v) =>
+                      onScoringChange({ ...scoring, ownShare: v || undefined })
+                    }
+                  />
+                  <span>
+                    Питати обсяг усього видання і мій обсяг
+                    <span className="block text-xs text-muted-foreground">
+                      замість кількості співавторів — для розділу в колективній монографії
                     </span>
                   </span>
                 </label>

@@ -431,6 +431,11 @@ pnpm db:rating-1-7-2-6  # one-off (owner, 2026-11-26), every open year: rating 1
                       #   процедурою» — гарант 300, член групи 200; rating 2.6 (both rows) is
                       #   entered by the Навчальний відділ instead of ННЦЗЯО. No entry or score
                       #   moves. Report first; --apply.
+pnpm db:rating-3-7-own-sheets  # one-off (owner, 2026-11-29), every open year: rating 3.7 asks «Обсяг усього
+                      #   видання» + «Мій обсяг» instead of the co-authors; the 8 chapters the owner
+                      #   accepted get their whole book's size (ids in the plan file); every other entry
+                      #   gets its old share as «Мій обсяг». No score or п.3 answer moves —
+                      #   checked, a mismatch stops it. Report first; --apply.
 pnpm db:division-page-access-report  # read-only: per division, its editors and which of the
                       #   five pages they keep or lose under the page switches (owner,
                       #   2026-11-25). Run on prod BEFORE deploying that change.
@@ -760,6 +765,15 @@ Rules that are easy to get wrong:
   scored and what Характеристика п.3 judges. A монографія's share must reach
   `scoring.minShare` (1,5); 2.2 has no floor. A row saved before carries
   `pages` and is read as pages ÷ 24 until `pnpm db:book-sheets` converts it.
+- **3.7 asks the whole book AND the person's own part** (owner, 2026-11-29): «Обсяг
+  усього видання» (`sheets`) and «Мій обсяг» (`ownSheets`, never more than the whole),
+  no co-authors box — a chapter in a collective monograph typed as the whole book
+  failed п.3's «≥ 5 sheets». The rule's `scoring.ownShare` says so (a switch on
+  `/admin/rating/[year]`); `personalSheets` reads `ownSheets` when an entry has one,
+  else divides by the co-authors (closed years, typed п.3 rows). 2.2 keeps the old
+  two boxes. Existing databases: `pnpm db:rating-3-7-own-sheets`, which also moves
+  every open-year 3.7 entry into the two boxes (own = the old share) — otherwise an
+  old entry printed the book alone, its co-authors count gone with the box.
 - **One DOI once per person per POINT, in every year** (owner, 2026-10-27).
   `createActivity` refuses a DOI the person already holds in the same indicator
   — matched by `code` across years, case and prefix ignored. Another point may

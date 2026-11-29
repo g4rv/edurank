@@ -133,6 +133,7 @@ export const scoringSpecSchema: z.ZodType<ScoringSpec> = z.strictObject({
   kind: z.enum(['FIXED', 'MULT', 'SELECT', 'SELECT_MULT', 'CHECK_SUM']),
   pageBased: z.boolean().optional(),
   minShare: z.number().positive().optional(),
+  ownShare: z.boolean().optional(),
 });
 
 export interface ParsedTypeSpecs {
@@ -166,7 +167,8 @@ export function parseTypeSpecs(row: {
 export function scoringFieldNames(scoring: ScoringSpec): string[] {
   const names: string[] = [];
   const pageBased = scoring.pageBased === true;
-  if (pageBased) names.push('sheets', 'coAuthors');
+  // The own part replaces the co-authors box: the person types their share (2026-11-29)
+  if (pageBased) names.push('sheets', scoring.ownShare ? 'ownSheets' : 'coAuthors');
 
   switch (scoring.kind) {
     case 'FIXED':
@@ -192,6 +194,13 @@ const SCORING_FIELD_TEMPLATES: Record<string, EvidenceField> = {
   value: { kind: 'number', name: 'value', label: 'Значення', min: 0 },
   credits: { kind: 'number', name: 'credits', label: 'Кількість кредитів', min: 1 },
   sheets: { kind: 'number', name: 'sheets', label: 'Друкованих аркушів', min: 0.1, decimals: 1 },
+  ownSheets: {
+    kind: 'number',
+    name: 'ownSheets',
+    label: 'Мій обсяг (друк. арк.)',
+    min: 0.1,
+    decimals: 1,
+  },
   coAuthors: {
     kind: 'number',
     name: 'coAuthors',
@@ -232,7 +241,14 @@ export function withScoringFields(
   const added = needed.filter((n) => !present.has(n)).map((n) => SCORING_FIELD_TEMPLATES[n]);
 
   // Scoring fields lead the form — they are what the points come from
-  return [...added, ...kept];
+  const result = [...added, ...kept];
+  // The own part reads under the whole book it is a part of, wherever it was added
+  const own = result.findIndex((f) => f.name === 'ownSheets');
+  if (own !== -1 && result.some((f) => f.name === 'sheets')) {
+    const [moved] = result.splice(own, 1);
+    result.splice(result.findIndex((f) => f.name === 'sheets') + 1, 0, moved);
+  }
+  return result;
 }
 
 // ─── Layer 2: the cross-field contract ───────────────────────────────────────
@@ -335,6 +351,10 @@ export function specProblems(fields: readonly EvidenceField[], scoring: ScoringS
     problems.push('Розрахунок за друкованими аркушами можливий лише для правил з множенням');
   }
 
+  if (scoring.ownShare && !scoring.pageBased) {
+    problems.push('Власний обсяг можливий лише з розрахунком за аркушами');
+  }
+
   if (scoring.minShare !== undefined && !scoring.pageBased) {
     problems.push('Мінімальний особистий внесок можливий лише з розрахунком за аркушами');
   }
@@ -345,6 +365,11 @@ export function specProblems(fields: readonly EvidenceField[], scoring: ScoringS
       ...findRequired(fields, 'number', 'sheets', 'числове поле друкованих аркушів').problems
     );
     // coAuthors is optional by design (absent = sole author), no check needed
+    if (scoring.ownShare) {
+      problems.push(
+        ...findRequired(fields, 'number', 'ownSheets', 'числове поле власного обсягу').problems
+      );
+    }
   }
 
   switch (scoring.kind) {

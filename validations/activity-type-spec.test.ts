@@ -35,6 +35,38 @@ describe('scoringFieldNames', () => {
       'option',
     ]);
   });
+
+  it('asks the whole book and the own part, no co-authors, when the rule says ownShare', () => {
+    expect(scoringFieldNames({ kind: 'MULT', pageBased: true, ownShare: true })).toEqual([
+      'sheets',
+      'ownSheets',
+    ]);
+  });
+});
+
+describe('the own-part rule (ownShare)', () => {
+  const scoring = { kind: 'MULT' as const, pageBased: true, ownShare: true, minShare: 1.5 };
+
+  it('builds a coherent form and drops a co-authors box left from before', () => {
+    const before = withScoringFields([], { kind: 'MULT', pageBased: true });
+    const fields = withScoringFields(before, scoring);
+    // The own part sits right under the whole book, however the rule got there
+    expect(fields.map((f) => f.name)).toEqual(['sheets', 'ownSheets']);
+    const back = withScoringFields(
+      withScoringFields(fields, { kind: 'MULT', pageBased: true }),
+      scoring
+    );
+    expect(back.map((f) => f.name)).toEqual(['sheets', 'ownSheets']);
+    expect(specProblems(fields, scoring)).toEqual([]);
+  });
+
+  it('refuses it without page-based scoring, and without the own-part box', () => {
+    expect(
+      specProblems(withScoringFields([], { kind: 'MULT' }), { kind: 'MULT', ownShare: true })
+    ).toContain('Власний обсяг можливий лише з розрахунком за аркушами');
+    const noOwn = withScoringFields([], { kind: 'MULT', pageBased: true });
+    expect(specProblems(noOwn, scoring).join()).toContain('ownSheets');
+  });
 });
 
 describe('withScoringFields', () => {

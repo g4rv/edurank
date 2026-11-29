@@ -404,22 +404,43 @@ export function schemaForFields(
   // A монографія's personal share has a floor (owner, 2026-10-16): the book
   // divided between its authors, rounded to 0,1, must reach `minShare`. A row
   // whose two numbers are as they were saved is not re-judged.
+  // With `ownShare` the person types their own part (owner, 2026-11-29), which can
+  // never be more than the whole book, and the floor is judged on that box.
   const minShare = scoring?.pageBased ? scoring.minShare : undefined;
-  if (minShare !== undefined) {
+  const ownShare = scoring?.pageBased === true && scoring.ownShare === true;
+  if (minShare !== undefined || ownShare) {
     return object.superRefine((v, ctx) => {
       const e = v as Record<string, unknown>;
       const stored = opts?.stored;
-      if (stored && e.sheets === stored.sheets && e.coAuthors === stored.coAuthors) return;
+      if (
+        stored &&
+        e.sheets === stored.sheets &&
+        e.coAuthors === stored.coAuthors &&
+        e.ownSheets === stored.ownSheets
+      ) {
+        return;
+      }
+      const own = typeof e.ownSheets === 'number' ? e.ownSheets : null;
+      const whole = typeof e.sheets === 'number' ? e.sheets : null;
+      if (own !== null && whole !== null && own > whole) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['ownSheets'],
+          message: 'Власний внесок не може бути більшим за обсяг усього видання',
+        });
+        return;
+      }
+      if (minShare === undefined) return;
       const share = personalSheets(e);
       if (share === null || share >= minShare) return;
-      const coAuthored = Number(e.coAuthors) > 1;
+      const coAuthored = own === null && Number(e.coAuthors) > 1;
       const min = String(minShare).replace('.', ',');
       ctx.addIssue({
         code: 'custom',
-        path: [coAuthored ? 'coAuthors' : 'sheets'],
+        path: [own !== null ? 'ownSheets' : coAuthored ? 'coAuthors' : 'sheets'],
         message: coAuthored
           ? `На кожного співавтора має припадати не менше ${min} аркуша (зараз — ${String(share).replace('.', ',')})`
-          : `Обсяг має бути не менше ${min} друкованого аркуша`,
+          : `${own !== null ? 'Власний внесок' : 'Обсяг'} має бути не менше ${min} друкованого аркуша`,
       });
     }) as unknown as z.ZodType<Record<string, unknown>>;
   }

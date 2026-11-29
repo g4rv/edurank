@@ -130,3 +130,20 @@ function defOf(code: string) {
   if (!def) throw new Error(`no catalogue def for ${code}`);
   return def;
 }
+
+describe('3.7 asks the whole book and the own part (owner, 2026-11-29)', () => {
+  it.each(['monograph_ua', 'monograph_eu'])('%s', (code) => {
+    const t = catalogueType(code);
+    const names = t.evidenceFields.map((f) => f.name);
+    expect(names).toContain('sheets');
+    expect(names).toContain('ownSheets');
+    expect(names).not.toContain('coAuthors');
+    expect(t.scoring).toMatchObject({ pageBased: true, ownShare: true, minShare: 1.5 });
+  });
+
+  it('leaves 2.2 with its co-authors box', () => {
+    const names = catalogueType('edition_publication').evidenceFields.map((f) => f.name);
+    expect(names).toContain('coAuthors');
+    expect(names).not.toContain('ownSheets');
+  });
+});
