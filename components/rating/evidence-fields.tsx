@@ -37,6 +37,18 @@ import {
 } from '@/components/aurora/ui/select';
 import { conditionMet, fieldShown, type EvidenceField } from '@/lib/rating/evidence-fields';
 import {
+  EvidenceFileField,
+  type FileUploader,
+  type StagedValue,
+} from '@/components/science/evidence-file-field';
+
+/** A rating `file` box takes a PDF only (3.20, owner 2026-11-30) */
+const PDF_ONLY = {
+  type: 'application/pdf',
+  accept: 'application/pdf',
+  message: 'Потрібен файл PDF',
+};
+import {
   academicYearBounds,
   MIN_EVIDENCE_YEAR,
   ratingYearBounds,
@@ -92,6 +104,14 @@ interface EvidenceFieldsProps {
    * science forms, which share this renderer, pass nothing and stay as they are.
    */
   doiHints?: UseFormSetValue<FieldValues>;
+  /**
+   * How a `file` box uploads (3.20's PDF, owner 2026-11-30) — the add form binds
+   * it to its indicator. Without one the box is drawn disabled: no other form here
+   * can store a rating file.
+   */
+  fileUploader?: FileUploader;
+  /** A file is being prepared — the form holds its Save until it is done */
+  onFileBusy?: (busy: boolean) => void;
 }
 
 export type RenderItem =
@@ -166,6 +186,8 @@ export function EvidenceFields({
   ratingYear,
   academicYear,
   doiHints,
+  fileUploader,
+  onFileBusy,
 }: EvidenceFieldsProps) {
   // The page provides the lists once (`PickListsProvider`); a prop overrides it
   const fromPage = usePickLists();
@@ -286,6 +308,39 @@ export function EvidenceFields({
                 {...register(f.name, { deps: depsOf(f.name) })}
               />
             )}
+          </FormField>
+        );
+
+      case 'file':
+        return (
+          <FormField
+            key={f.name}
+            htmlFor={f.name}
+            label={f.label}
+            error={error}
+            required={req(f)}
+            span={2}
+            description="PDF до 10 МБ"
+          >
+            <Controller
+              name={f.name}
+              control={control}
+              render={({ field }) => (
+                <EvidenceFileField
+                  id={f.name}
+                  value={
+                    field.value && typeof field.value === 'object'
+                      ? (field.value as StagedValue)
+                      : null
+                  }
+                  onChange={(v) => field.onChange(v ?? '')}
+                  onBusyChange={onFileBusy}
+                  disabled={disabled || !fileUploader}
+                  uploader={fileUploader}
+                  only={PDF_ONLY}
+                />
+              )}
+            />
           </FormField>
         );
 
@@ -452,6 +507,7 @@ export function EvidenceFields({
             error={error}
             required={req(f)}
             span={f.span}
+            description={f.hint}
           >
             <Controller
               name={f.name}

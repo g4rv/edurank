@@ -147,3 +147,30 @@ describe('3.7 asks the whole book and the own part (owner, 2026-11-29)', () => {
     expect(names).not.toContain('ownSheets');
   });
 });
+
+describe('3.12: supervisor or defender (owner, 2026-11-30)', () => {
+  const t = catalogueType('defense_supervision');
+
+  it('asks the role first, required, with a note under it', () => {
+    const role = t.evidenceFields[0];
+    expect(role).toMatchObject({ kind: 'select', name: 'role' });
+    expect(role.kind === 'select' && role.options.map((o) => o.value)).toEqual([
+      'supervisor',
+      'defender',
+    ]);
+    expect(role.kind === 'select' && role.hint).toContain('Характеристик');
+    expect(
+      t.schema.safeParse({ option: 'phd', candidate: 'Іваненко І. І.', topic: 'Тема' }).success
+    ).toBe(false);
+  });
+
+  it('scores both roles the same, by the degree', () => {
+    expect(t.scoring).toEqual({ kind: 'SELECT' });
+  });
+
+  it('links п.6 for the supervisor only', () => {
+    expect(
+      dbSpecs(ACTIVITY_TYPES_2026.find((d) => d.code === 'defense_supervision')!).licencePositions
+    ).toEqual([{ position: 6, when: { field: 'role', in: ['supervisor'] } }]);
+  });
+});

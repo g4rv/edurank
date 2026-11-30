@@ -6,6 +6,12 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { createActivity } from '@/app/(dashboard)/achievements/actions';
+import {
+  discardRatingUpload,
+  presignRatingUpload,
+} from '@/app/(dashboard)/achievements/file-actions';
+import { hashFile, type FileUploader } from '@/components/science/evidence-file-field';
+import { saveWithUploads, withPlaceholders } from '@/lib/files/pending-upload';
 import { Button } from '@/components/aurora/ui/button';
 import { Label } from '@/components/aurora/ui/label';
 import {
@@ -186,9 +192,27 @@ function EvidenceForm({
     defaultValues: evidenceDefaults(type.fields),
   });
 
+  // A PDF box (3.20, owner 2026-11-30) uploads on Save, bound to this indicator.
+  // The hash lets the server answer «already stored — reuse it» before any bytes move.
+  const [fileBusy, setFileBusy] = useState(false);
+  const [fileUploader] = useState<FileUploader>(() =>
+    withPlaceholders({
+      presign: async (file) =>
+        presignRatingUpload({
+          fileName: file.name,
+          contentType: file.type,
+          sizeBytes: file.size,
+          sha256: await hashFile(file),
+          activityTypeId: type.id,
+        }),
+      discard: (objectKey) => void discardRatingUpload(objectKey),
+    })
+  );
+
   function onSubmit(data: FieldValues) {
     startTransition(async () => {
-      const result = await createActivity(type.id, data);
+      // A form with no file waiting goes straight through
+      const result = await saveWithUploads(data, (resolved) => createActivity(type.id, resolved));
       if ('error' in result) {
         toast.error(result.error);
       } else {
@@ -230,13 +254,15 @@ function EvidenceForm({
             errors={errors}
             ratingYear={ratingYear}
             doiHints={setValue}
+            fileUploader={fileUploader}
+            onFileBusy={setFileBusy}
           />
         </DialogBody>
         {/* Pinned below the body, not placed after the last field: a form is as
             long as its indicator needs — two fields for one, eight for another —
             and «Подати» should never have to be found by scrolling. */}
         <DialogFooter>
-          <Button type="submit" disabled={isPending} loading={isPending}>
+          <Button type="submit" disabled={isPending || fileBusy} loading={isPending}>
             {isPending ? 'Подання…' : 'Подати'}
           </Button>
         </DialogFooter>

@@ -436,6 +436,13 @@ pnpm db:rating-3-7-own-sheets  # one-off (owner, 2026-11-29), every open year: r
                       #   accepted get their whole book's size (ids in the plan file); every other entry
                       #   gets its old share as «Мій обсяг». No score or п.3 answer moves —
                       #   checked, a mismatch stops it. Report first; --apply.
+pnpm db:rating-3-12-role  # one-off (owner, 2026-11-30), every open year: 3.12 gains «Моя роль» (керівник /
+                      #   здобувач, a note under it) and п.6 counts the supervisor only; old entries get
+                      #   their role (own surname as «ПІБ здобувача» = здобувач). No score moves.
+                      #   Report first; --apply.
+pnpm db:rating-3-20-file  # one-off (owner, 2026-11-30), AFTER migrate deploy (RatingFile): every open
+                      #   year's 3.20 asks a PDF; its link box stays as `legacy` (kept, not drawn).
+                      #   No entry or score moves. Report first; --apply.
 pnpm db:division-page-access-report  # read-only: per division, its editors and which of the
                       #   five pages they keep or lose under the page switches (owner,
                       #   2026-11-25). Run on prod BEFORE deploying that change.
@@ -774,6 +781,29 @@ Rules that are easy to get wrong:
   two boxes. Existing databases: `pnpm db:rating-3-7-own-sheets`, which also moves
   every open-year 3.7 entry into the two boxes (own = the old share) — otherwise an
   old entry printed the book alone, its co-authors count gone with the box.
+- **3.20 is proved by a PDF, not a link** (owner, 2026-11-30) — the first rating
+  field that uploads, kind `file` (PDF only, 10 MB). Stored in the evidence as
+  `{ fileId, fileName }`; the bytes are a `RatingFile` (sha256 UNIQUE, many-to-many
+  with `Activity`, key `rating/<year>/<uuid>.pdf`). **One document is stored once**:
+  `presignRatingUpload` answers «reuse» for a hash already stored and the save connects
+  the entry to it; an upload that raced past is folded in (`lib/rating/rating-files.ts`).
+  Refused only: one person putting the same document on two entries of one indicator
+  row (`ratingFileProblem`). Upload on Save via `saveWithUploads`, checked from the
+  stored bytes (`verifyUploadedObject`). **Opened by the owner, ADMIN and a moderating
+  division only** (`mayOpenRatingFile`, `ratingFileUrl`); others see the name. A file
+  goes with the LAST entry that holds it (`dropOrphanRatingFiles` — НПП delete, a
+  Характеристика line removal, the close-year purge), its R2 object after the commit.
+  **The link box is kept as `legacy`** (owner: «dont drop URL col for now, maybe we
+  will revert»): not drawn, not asked, dropped on save, still PRINTED — the old entries
+  keep showing their link; reverting is the flag. Existing databases: `pnpm
+db:rating-3-20-file`, after the migration.
+- **3.12 asks who is entering it** (owner, 2026-11-30): «Моя роль» — науковий
+  керівник (консультант) or здобувач (their own defence), with a note under the box
+  (`hint` on a select, drawn as the field's description). Both score the same (by the
+  degree); only the SUPERVISOR feeds Характеристика п.6 (`licencePositions` with
+  `when: { field: 'role', in: ['supervisor'] }`). Existing databases: `pnpm
+db:rating-3-12-role` — the role of old entries by the owner's rule: whoever entered
+  their OWN surname as «ПІБ здобувача» is the defender (3 of 26 on a prod copy).
 - **One DOI once per person per POINT, in every year** (owner, 2026-10-27).
   `createActivity` refuses a DOI the person already holds in the same indicator
   — matched by `code` across years, case and prefix ignored. Another point may

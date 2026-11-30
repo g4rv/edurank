@@ -121,6 +121,18 @@ export function diplomaKeyFor(input: { staffId: string; extension?: 'jpg' | 'png
   return `diplomas/${input.staffId}/${randomUUID()}.${input.extension ?? 'jpg'}`;
 }
 
+/** `rating/<year>/<uuid>.pdf` — a rating evidence document (3.20's PDF, owner
+ *  2026-11-30). No person in the path: one document may back several colleagues'
+ *  entries, and `RatingFile` says whose. Pure string building. */
+export function ratingFileKeyFor(input: { year: number }): string {
+  return `rating/${input.year}/${randomUUID()}.pdf`;
+}
+
+/** Is this a key `ratingFileKeyFor` could have minted? */
+export function isRatingFileKey(objectKey: string): boolean {
+  return /^rating\/\d{4}\/[0-9a-f-]{36}\.pdf$/.test(objectKey);
+}
+
 /** Does this key sit in this person's diploma folder? */
 export function isDiplomaKeyOf(staffId: string, objectKey: string): boolean {
   return /^[A-Za-z0-9_-]+$/.test(staffId) && objectKey.startsWith(`diplomas/${staffId}/`);

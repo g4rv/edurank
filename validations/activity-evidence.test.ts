@@ -67,6 +67,9 @@ function sampleEvidence(fields: readonly EvidenceField[]): Record<string, unknow
       case 'issn':
         out[f.name] = '0028-0836';
         break;
+      case 'file':
+        out[f.name] = { existingFileId: 'file-1', fileName: 'document.pdf' };
+        break;
       case 'checkbox':
         out[f.name] = true;
         break;
@@ -903,5 +906,51 @@ describe('a decimal typed with a comma', () => {
     });
     expect(r.success).toBe(true);
     expect(r.data?.sheets).toBe(4.2);
+  });
+});
+
+describe('a file field (3.20, owner 2026-11-30)', () => {
+  const fields: EvidenceField[] = [
+    { kind: 'text', name: 'organization', label: 'Установа' },
+    { kind: 'url', name: 'mentionLink', label: 'Посилання', legacy: true },
+    { kind: 'file', name: 'proofFile', label: 'PDF' },
+  ];
+  const schema = schemaForFields(fields);
+
+  it('takes an uploaded object or a stored file, and asks for one', () => {
+    expect(
+      schema.safeParse({
+        organization: 'Ліцей',
+        proofFile: { objectKey: 'rating/2026/a.pdf', fileName: 'a.pdf' },
+      }).success
+    ).toBe(true);
+    expect(
+      schema.safeParse({
+        organization: 'Ліцей',
+        proofFile: { existingFileId: 'f1', fileName: 'a.pdf' },
+      }).success
+    ).toBe(true);
+    const none = schema.safeParse({ organization: 'Ліцей', proofFile: '' });
+    expect(none.success).toBe(false);
+    expect(JSON.stringify(none.error?.issues)).toContain('"proofFile"');
+  });
+
+  it('refuses a value naming two sources at once', () => {
+    expect(
+      schema.safeParse({
+        organization: 'Ліцей',
+        proofFile: { objectKey: 'rating/2026/a.pdf', existingFileId: 'f1', fileName: 'a.pdf' },
+      }).success
+    ).toBe(false);
+  });
+
+  it('needs no link — the legacy box is not asked, and a typed one is dropped', () => {
+    const r = schema.safeParse({
+      organization: 'Ліцей',
+      mentionLink: 'https://e.ua/1',
+      proofFile: { existingFileId: 'f1', fileName: 'a.pdf' },
+    });
+    expect(r.success).toBe(true);
+    expect(r.data).not.toHaveProperty('mentionLink');
   });
 });

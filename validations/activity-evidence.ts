@@ -176,7 +176,31 @@ export function fieldSchema(
         const message = f.hostsError ?? 'Посилання на інший сайт';
         base = base.refine((v) => hostMatches(v, hosts), { error: message });
       }
-      return f.optional || f.requiredWhen ? z.preprocess(emptyToUndefined, base.optional()) : base;
+      // A legacy box is never asked (3.20's link, owner 2026-11-30)
+      return f.optional || f.requiredWhen || f.legacy
+        ? z.preprocess(emptyToUndefined, base.optional())
+        : base;
+    }
+    case 'file': {
+      // Before the save: what was just uploaded ({ objectKey }) or a file already
+      // stored ({ existingFileId }); after it: { fileId }. Exactly one of the three —
+      // the server turns the first two into the third (`lib/rating/rating-files.ts`).
+      const base = z
+        .object(
+          {
+            fileName: z.string().trim().min(1).max(200),
+            objectKey: z.string().min(1).max(300).optional(),
+            existingFileId: z.string().min(1).max(64).optional(),
+            fileId: z.string().min(1).max(64).optional(),
+          },
+          { error: 'Додайте файл PDF' }
+        )
+        .refine(
+          (v) =>
+            [v.objectKey, v.existingFileId, v.fileId].filter((x) => x !== undefined).length === 1,
+          { error: 'Додайте файл PDF' }
+        );
+      return f.optional ? z.preprocess(emptyToUndefined, base.optional()) : base;
     }
     case 'date': {
       const maxYear = new Date().getFullYear() + 1;
@@ -351,8 +375,10 @@ export function schemaForFields(
           .map((n) => `«${labelOf(n)}»`)
           .join(' і ')}`
       : "Обов'язкове поле";
+  // A legacy box is never drawn, so it goes through the same drop as a hidden one
+  const hasLegacy = fields.some((f) => f.kind === 'url' && f.legacy);
   const object =
-    conditional.length === 0
+    conditional.length === 0 && !hasLegacy
       ? baseObject
       : baseObject
           .superRefine(

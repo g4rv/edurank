@@ -72,7 +72,9 @@ export const evidenceFieldSpecSchema: z.ZodType<EvidenceField> = z.discriminated
     hosts: z.array(z.string().min(1)).readonly().optional(),
     hostsError: z.string().max(500).optional(),
     requiredWhen,
+    legacy: z.boolean().optional(),
   }),
+  z.strictObject({ kind: z.literal('file'), ...common, optional: z.boolean().optional() }),
   z.strictObject({
     kind: z.literal('date'),
     ...common,
@@ -121,6 +123,7 @@ export const evidenceFieldSpecSchema: z.ZodType<EvidenceField> = z.discriminated
       )
       .min(1, { error: 'Додайте хоча б один варіант' })
       .readonly(),
+    hint: z.string().max(500).optional(),
     optional: z.boolean().optional(),
     span: z.union([z.literal(1), z.literal(2)]).optional(),
     requiredWhen,

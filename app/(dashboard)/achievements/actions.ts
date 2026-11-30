@@ -10,6 +10,13 @@ import { diffChanges } from '@/lib/audit';
 import { parseDbError } from '@/lib/db-error';
 import { summarizeEvidence } from '@/lib/rating/evidence-fields';
 import { reusedDoi } from '@/lib/rating/reused-doi';
+import {
+  deleteRatingObjects,
+  discardNewObjects,
+  dropOrphanRatingFiles,
+  prepareRatingFiles,
+  writeRatingFiles,
+} from '@/lib/rating/rating-files';
 import { parseTypeSpecs } from '@/validations/activity-type-spec';
 import { schemaForFields } from '@/validations/activity-evidence';
 import { recomputeRatingEntry } from '@/lib/rating/recompute';
@@ -167,6 +174,20 @@ export async function createActivity(
 
   const reused = await reusedDoi(staffId, type.code, specs.fields, parsed.data);
   if (reused) return { error: reused };
+
+  // An uploaded PDF (3.20, owner 2026-11-30): checked from the stored bytes, and
+  // the same document already stored is reused, not stored twice
+  const fileScope = 'achievements.createActivity';
+  const files = await prepareRatingFiles({
+    fields: specs.fields,
+    evidence: parsed.data,
+    staffId,
+    activityTypeId: type.id,
+    scope: fileScope,
+    context: { userId: session.user.id },
+  });
+  if ('error' in files) return { error: files.error };
+
   const { computedValue, score } = computeScore(
     {
       code: type.code,
@@ -177,6 +198,7 @@ export async function createActivity(
     parsed.data
   );
 
+  let savedEvidence: Record<string, unknown> = parsed.data;
   try {
     await db.$transaction(async (tx) => {
       const cap = type.maxPerYear;
@@ -187,12 +209,18 @@ export async function createActivity(
         if (existing >= cap) throw new CapExceededError(cap);
       }
 
+      const written = await writeRatingFiles(tx, files.ops, staffId);
+      savedEvidence = { ...parsed.data, ...written.values };
+
       const activity = await tx.activity.create({
         data: {
           staffId,
           activityTypeId: type.id,
           year,
-          evidence: parsed.data as Prisma.InputJsonValue,
+          evidence: savedEvidence as Prisma.InputJsonValue,
+          ...(written.fileIds.length > 0 && {
+            files: { connect: written.fileIds.map((id) => ({ id })) },
+          }),
           computedValue,
           score,
           status: 'APPROVED', // auto-approved on submit; ННВ/ADMIN can discard later
@@ -214,7 +242,7 @@ export async function createActivity(
               year,
               score,
               status: 'APPROVED',
-              evidence: summarizeEvidence(specs.fields, parsed.data),
+              evidence: summarizeEvidence(specs.fields, savedEvidence),
             }
           ),
         },
@@ -223,6 +251,8 @@ export async function createActivity(
       await recomputeRatingEntry(tx, staffId, year);
     });
   } catch (e) {
+    // Nothing points at what was uploaded for this save any more
+    await discardNewObjects(files.ops, fileScope, { userId: session.user.id });
     if (e instanceof CapExceededError) {
       return { error: `Не більше ${e.cap} подань цього показника на рік` };
     }
@@ -290,6 +320,7 @@ export async function deleteActivity(activityId: string): Promise<DeleteActivity
       score: true,
       status: true,
       submittedByRole: true,
+      files: { select: { id: true } },
       activityType: {
         select: {
           code: true,
@@ -314,9 +345,15 @@ export async function deleteActivity(activityId: string): Promise<DeleteActivity
     return { error: 'Рейтинговий рік закрито' };
   }
 
+  let orphanKeys: string[] = [];
   try {
     await db.$transaction(async (tx) => {
       await tx.activity.delete({ where: { id: activity.id } });
+      // Its PDF goes too — unless a colleague's entry still holds it
+      orphanKeys = await dropOrphanRatingFiles(
+        tx,
+        activity.files.map((f) => f.id)
+      );
 
       await tx.auditLog.create({
         data: {
@@ -343,6 +380,7 @@ export async function deleteActivity(activityId: string): Promise<DeleteActivity
       ),
     };
   }
+  await deleteRatingObjects(orphanKeys, 'achievements.deleteActivity', { userId: session.user.id });
 
   revalidatePath('/profile/rating');
   return { success: true };

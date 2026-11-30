@@ -19,6 +19,7 @@ import { RestoreActivityButton } from '@/components/rating/restore-activity-butt
 import { VerifyActivityButton } from '@/components/rating/verify-activity-button';
 import { getSubmissionDetail, type SubmissionDetail } from '@/app/(dashboard)/moderation/actions';
 import type { ModerationRow } from '@/components/rating/moderation-list';
+import { RatingFileButton } from '@/components/rating/rating-file-button';
 
 /**
  * One submission, in full, beside the list it came from.
@@ -173,7 +174,9 @@ export function SubmissionPanel({
                           {item.label}
                         </dt>
                         <dd className="min-w-0 flex-1 break-words">
-                          {item.href ? (
+                          {item.fileId ? (
+                            <RatingFileButton fileId={item.fileId} fileName={item.value} />
+                          ) : item.href ? (
                             <a
                               href={item.href}
                               target="_blank"

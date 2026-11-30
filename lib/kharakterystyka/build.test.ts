@@ -118,11 +118,35 @@ describe('thresholds', () => {
     expect(position(none, 6).progress).toBeNull();
 
     const one = buildKharakterystyka(
-      [activity('defense_supervision', { option: 'phd', candidate: 'Петренко О.', topic: 'Тема' })],
+      [
+        activity('defense_supervision', {
+          role: 'supervisor',
+          option: 'phd',
+          candidate: 'Петренко О.',
+          topic: 'Тема',
+        }),
+      ],
       NO_PROFILE,
       YEAR
     );
     expect(position(one, 6).met).toBe(true);
+  });
+
+  it('п.6 is the supervisor’s: a defender entering their own defence does not meet it (owner, 2026-11-30)', () => {
+    const defender = buildKharakterystyka(
+      [
+        activity('defense_supervision', {
+          role: 'defender',
+          option: 'phd',
+          candidate: 'Петренко О.',
+          topic: 'Тема',
+        }),
+      ],
+      NO_PROFILE,
+      YEAR
+    );
+    expect(position(defender, 6).met).toBe(false);
+    expect(position(defender, 6).entries).toEqual([]);
   });
 });
 
@@ -416,7 +440,7 @@ describe('Кнпп — «at least four of twenty»', () => {
   it('three positions do not qualify, four do', () => {
     const three = [
       activity('patent_granted', { patentKind: 'invention', title: 'Патент' }), // п.2
-      activity('defense_supervision', { option: 'phd', student: 'П.' }), // п.6
+      activity('defense_supervision', { role: 'supervisor', option: 'phd', student: 'П.' }), // п.6
       activity('org_consulting', { organization: 'Ліцей', mentionLink: 'https://e.ua/1' }), // п.11
     ];
     const result3 = buildKharakterystyka(three, NO_PROFILE, YEAR);

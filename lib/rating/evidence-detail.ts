@@ -1,4 +1,4 @@
-import type { EvidenceField } from '@/lib/rating/evidence-fields';
+import { fileIdOf, fileNameOf, type EvidenceField } from '@/lib/rating/evidence-fields';
 import { decimalText } from '@/lib/decimal-input';
 
 /**
@@ -25,6 +25,8 @@ export interface EvidenceItem {
   href?: string;
   /** Long free text gets its own block rather than sitting on the label's line */
   multiline?: boolean;
+  /** A stored file (3.20's PDF): opened through `ratingFileUrl`, never a bare link */
+  fileId?: string;
 }
 
 /** A DOI is only useful to a moderator as something they can open */
@@ -88,6 +90,12 @@ export function evidenceItems(fields: readonly EvidenceField[], evidence: unknow
           href: externalUrl(String(raw)),
         });
         break;
+      case 'file': {
+        const name = fileNameOf(raw);
+        const fileId = fileIdOf(raw);
+        if (name) items.push({ ...base, value: name, ...(fileId ? { fileId } : {}) });
+        break;
+      }
       default:
         items.push({ ...base, value: String(raw) });
     }
