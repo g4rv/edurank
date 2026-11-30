@@ -39,6 +39,10 @@ import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
  * required of them, so `blockedStaff` leaves them out and `loadRatingGate` is
  * open for them — see `lib/staff/newcomer.ts`. The sidebar's mark still says
  * whether 5.1 is filled.
+ *
+ * **Nor is a «не лектор»** (owner, 2026-11-30): ADMIN marks a person who teaches
+ * nothing, for ONE rating year (`NonLecturer`, set on «Дисципліни 5.1»). Same
+ * treatment as a newcomer, that year only.
  */
 
 export interface GatingType {
@@ -201,44 +205,55 @@ export async function blockedStaff(
   const gating = await loadGatingRows(tx, year);
   if (gating.length === 0) return new Set();
 
-  const [inputs, newcomers] = await Promise.all([
+  const [inputs, exempt] = await Promise.all([
     loadGateInputs(tx, staffIds, year, gating),
-    newcomersOf(tx, staffIds),
+    exemptFromGate(tx, staffIds, year),
   ]);
   return new Set(
     staffIds.filter((id) => {
-      if (newcomers.has(id)) return false;
+      if (exempt.has(id)) return false;
       const input = inputs.get(id)!;
       return !evaluateGate({ gating, ...input }).open;
     })
   );
 }
 
-/** Of these people, the newcomers — стаж 0, of whom nothing is required */
-async function newcomersOf(
+/**
+ * Of these people, those of whom nothing is required in `year`: the newcomers
+ * (стаж 0) and whoever ADMIN marked «не лектор» for that year (owner, 2026-11-30).
+ */
+async function exemptFromGate(
   tx: Prisma.TransactionClient,
-  staffIds: readonly string[]
+  staffIds: readonly string[],
+  year: number
 ): Promise<Set<string>> {
-  const rows = await tx.staff.findMany({
-    where: { id: { in: [...staffIds] }, pedagogicalExperience: 0 },
-    select: { id: true },
-  });
-  return new Set(rows.map((r) => r.id));
+  const [newcomers, nonLecturers] = await Promise.all([
+    tx.staff.findMany({
+      where: { id: { in: [...staffIds] }, pedagogicalExperience: 0 },
+      select: { id: true },
+    }),
+    tx.nonLecturer.findMany({
+      where: { staffId: { in: [...staffIds] }, year },
+      select: { staffId: true },
+    }),
+  ]);
+  return new Set([...newcomers.map((r) => r.id), ...nonLecturers.map((r) => r.staffId)]);
 }
 
-/** The gate for one person in the year of the given template — open for a newcomer */
+/** The gate for one person in the year of the given template — open for the exempt */
 export async function loadRatingGate(
   tx: Prisma.TransactionClient,
   staffId: string,
   year: number
 ): Promise<RatingGate> {
-  if ((await newcomersOf(tx, [staffId])).has(staffId)) return { open: true };
+  if ((await exemptFromGate(tx, [staffId], year)).has(staffId)) return { open: true };
   return loadFilledGate(tx, staffId, year);
 }
 
 /**
  * Whether the person has filled every gating indicator, whoever they are — what
- * a «Виконано» mark says. `loadRatingGate` is what WARNS, and never a newcomer.
+ * a «Виконано» mark says. `loadRatingGate` is what WARNS, and never a newcomer or a
+ * «не лектор».
  */
 export async function loadFilledGate(
   tx: Prisma.TransactionClient,
@@ -290,6 +305,8 @@ export interface DisciplineStanding {
   unmatched: UnmatchedEntry[];
   /** Disciplines a moderator counted without an entry — shown, and may be taken back */
   accepted: string[];
+  /** ADMIN marked them «не лектор» for the year: nothing is required of them */
+  nonLecturer: boolean;
 }
 
 /**
@@ -304,14 +321,20 @@ export async function listDisciplineStandings(
   const gating = (await loadGatingRows(tx, year)).filter((g) => g.byDiscipline);
   if (gating.length === 0) return [];
 
-  const assigned = await tx.assignedDiscipline.findMany({
-    // Only people who can fill 5.1: not archived, an НПП, not outside the rating
-    // (зовнішній сумісник, 2026-11-10)
-    where: { year, staff: { archivedAt: null, isNpp: true, isExternalPartTimer: false } },
-    select: { staffId: true, name: true, nameNormalised: true, acceptedAt: true },
-    orderBy: { name: 'asc' },
-  });
-  const staffIds = [...new Set(assigned.map((a) => a.staffId))];
+  // Only people who can fill 5.1: not archived, an НПП, not outside the rating
+  // (зовнішній сумісник, 2026-11-10)
+  const canFill = { archivedAt: null, isNpp: true, isExternalPartTimer: false };
+  const [assigned, marked] = await Promise.all([
+    tx.assignedDiscipline.findMany({
+      where: { year, staff: canFill },
+      select: { staffId: true, name: true, nameNormalised: true, acceptedAt: true },
+      orderBy: { name: 'asc' },
+    }),
+    // A «не лектор» is listed even with no disciplines — that is where the mark is taken back
+    tx.nonLecturer.findMany({ where: { year, staff: canFill }, select: { staffId: true } }),
+  ]);
+  const nonLecturers = new Set(marked.map((m) => m.staffId));
+  const staffIds = [...new Set([...assigned.map((a) => a.staffId), ...nonLecturers])];
   const activities = await tx.activity.findMany({
     where: {
       staffId: { in: staffIds },
@@ -361,6 +384,7 @@ export async function listDisciplineStandings(
       // Only worth carrying for somebody who is missing something
       unmatched: missing.length > 0 ? unmatchedEntries(names, entriesBy.get(staffId) ?? []) : [],
       accepted: names.filter((n) => n.accepted).map((n) => n.name),
+      nonLecturer: nonLecturers.has(staffId),
     };
   });
 }

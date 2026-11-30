@@ -80,6 +80,8 @@ function mockTx() {
     assignedDiscipline: { findMany: vi.fn().mockResolvedValue([]) },
     // Newcomers (стаж 0), whom the 5.1 rule never judges — none unless a test says
     staff: { findMany: vi.fn().mockResolvedValue([]) },
+    // «Не лектор» for the year (2026-11-30) — none unless a test says
+    nonLecturer: { findMany: vi.fn().mockResolvedValue([]) },
     // Рейтинг кафедри's lines travel with the year (2026-10-20)
     departmentIndicator: {
       findMany: vi.fn().mockResolvedValue([]),

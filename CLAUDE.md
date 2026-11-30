@@ -461,7 +461,8 @@ pnpm db:discipline-pick  # marks 5.1 «per assigned discipline» in every year's
                       #   running (the old strict schema rejects the marker). Report first; --apply.
 pnpm db:discipline-list-edit  # one person's LIST: --email, --replace "<name>", --with "<name>" (repeat),
                       #   or --remove "<name>" to drop one name.
-                      #   Entries untouched. Report first; --apply.
+                      #   Entries untouched. Report first; --apply. ADMIN now does the same on
+                      #   «Дисципліни 5.1» («Налаштувати»), no shell needed (2026-11-30).
 pnpm db:discipline-fix-names  # one-off, after db:import-disciplines: renames a 5.1 entry typed with a slip
                       #   («органзація», a Latin «i») to the discipline's assigned name, so the per-
                       #   discipline rule sees it. Open year, ≥ 0.9 similar (--min), one entry ↔ one
@@ -759,6 +760,20 @@ Rules that are easy to get wrong:
   (`revokeAcceptance`) takes it back. Both are audited. `db:import-disciplines` replaces a
   person's rows from the file, so re-importing undoes a list edit AND an acceptance. The
   science plan still comes first — that gate is unchanged.
+- **ADMIN edits a person's 5.1 list and marks a «не лектор» from the UI** (owner,
+  2026-11-30: «so to not redeploy every time»). On «Дисципліни 5.1», «Налаштувати» on a
+  row and «Додати» (a name search, for somebody not on the page) open one dialog
+  (`DisciplineSetupDialog`) with one Save (`saveDisciplineSetup`, ADMIN only, open year,
+  audited): the list — rename IN PLACE (an acceptance stays with its row), remove, add;
+  `planListEdit`, `lib/disciplines/list-edit.ts` — and the switch «Не лектор у {year}».
+  **«Не лектор» is a per-year row, `NonLecturer`** (staffId + year UNIQUE): nothing of
+  5.1 is required of them that year — `blockedStaff` skips them at the close and
+  `loadRatingGate` gives no warning, exactly like a newcomer (`exemptFromGate` in
+  `lib/rating/rating-gate.ts`). Their list and entries are kept; the next year starts
+  clean. The page lists them under «Не лектори (без 5.1)» even with no list, and leaves
+  them out of «Не вистачає записів». Not to be confused with an ENTRY saved with «Я
+  лектор» off (the «Є «не лектор»» tab). Re-running `db:import-disciplines` replaces
+  an edited list from the file; the mark is untouched.
 - **A box can be required only in some state of the form** — `requiredWhen` on
   any kind: `{ field, in }` (a select's answer), `{ field, checked }` (a switch;
   the box is also hidden and dropped while it is off) or `{ field, empty }`

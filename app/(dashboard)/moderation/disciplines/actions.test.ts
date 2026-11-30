@@ -21,7 +21,12 @@ import { revalidatePath } from 'next/cache';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { catalogueType } from '@/lib/rating/db-specs';
-import { acceptDiscipline, countEntryForDiscipline, revokeAcceptance } from './actions';
+import {
+  acceptDiscipline,
+  countEntryForDiscipline,
+  revokeAcceptance,
+  saveDisciplineSetup,
+} from './actions';
 
 const mockAuth = auth as unknown as Mock;
 const mockStaffFind = db.staff.findUnique as unknown as Mock;
@@ -310,5 +315,138 @@ describe('counting an entry for a discipline already accepted', () => {
       })
     ).toEqual({ error: 'Цю дисципліну вже зараховано без запису' });
     expect(tx.activity.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('saveDisciplineSetup — ADMIN edits a list and the «не лектор» mark (owner, 2026-11-30)', () => {
+  const who = {
+    lastName: 'Каменська',
+    firstName: 'Ірина',
+    patronymic: 'Степанівна',
+    isNpp: true,
+    archivedAt: null,
+    isExternalPartTimer: false,
+  };
+  const rows = [
+    { id: 'ad-1', name: 'Педагогіка', nameNormalised: 'педагогіка' },
+    { id: 'ad-2', name: 'Психологія', nameNormalised: 'психологія' },
+  ];
+
+  function mockSetupTx(opts: { marked?: boolean } = {}) {
+    const tx = {
+      assignedDiscipline: {
+        findMany: vi.fn().mockResolvedValue(rows),
+        deleteMany: vi.fn().mockResolvedValue({}),
+        update: vi.fn().mockResolvedValue({}),
+        create: vi.fn().mockResolvedValue({}),
+      },
+      nonLecturer: {
+        findUnique: vi.fn().mockResolvedValue(opts.marked ? { id: 'nl-1' } : null),
+        create: vi.fn().mockResolvedValue({}),
+        delete: vi.fn().mockResolvedValue({}),
+      },
+      auditLog: { create: vi.fn().mockResolvedValue({}) },
+    };
+    mockTransaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => fn(tx));
+    return tx;
+  }
+
+  const same = rows.map((r) => ({ id: r.id, name: r.name }));
+
+  beforeEach(() => {
+    mockTemplateFind.mockResolvedValue({ year: 2026 });
+    mockStaffFind.mockResolvedValue(who);
+  });
+
+  it('is ADMIN only — ННВ is refused', async () => {
+    mockAuth.mockResolvedValue(nnv);
+    const tx = mockSetupTx();
+    expect(
+      await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: true, items: same })
+    ).toEqual({ error: 'Недостатньо прав' });
+    expect(tx.nonLecturer.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses when no year is open', async () => {
+    mockTemplateFind.mockResolvedValue(null);
+    expect(
+      await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: false, items: [] })
+    ).toEqual({ error: 'Рейтинговий рік закрито' });
+  });
+
+  it('refuses somebody outside the rating', async () => {
+    mockStaffFind.mockResolvedValue({ ...who, isExternalPartTimer: true });
+    expect(await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: true, items: [] })).toEqual(
+      { error: 'Ця людина не заповнює рейтинг' }
+    );
+  });
+
+  it('renames in place, removes, creates, and audits the list once', async () => {
+    const tx = mockSetupTx();
+    const r = await saveDisciplineSetup({
+      staffId: 'staff-1',
+      nonLecturer: false,
+      items: [{ id: 'ad-1', name: 'Педагогіка вищої школи' }, { name: 'Етика' }],
+    });
+    expect(r).toEqual({ success: true });
+    expect(tx.assignedDiscipline.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ['ad-2'] }, staffId: 'staff-1', year: 2026 },
+    });
+    expect(tx.assignedDiscipline.update).toHaveBeenCalledWith({
+      where: { id: 'ad-1' },
+      data: { name: 'Педагогіка вищої школи', nameNormalised: 'педагогіка вищої школи' },
+    });
+    expect(tx.assignedDiscipline.create).toHaveBeenCalledWith({
+      data: { staffId: 'staff-1', year: 2026, name: 'Етика', nameNormalised: 'етика' },
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledTimes(1);
+    expect(tx.auditLog.create.mock.calls[0][0].data).toMatchObject({
+      entity: 'AssignedDiscipline',
+      entityId: 'staff-1',
+      userId: 'admin-1',
+      changes: {
+        list: { from: 'Педагогіка; Психологія', to: 'Етика; Педагогіка вищої школи' },
+      },
+    });
+  });
+
+  it('marks «не лектор» for the open year and audits it', async () => {
+    const tx = mockSetupTx();
+    expect(
+      await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: true, items: same })
+    ).toEqual({ success: true });
+    expect(tx.nonLecturer.create).toHaveBeenCalledWith({
+      data: { staffId: 'staff-1', year: 2026, createdById: 'admin-1' },
+    });
+    expect(tx.assignedDiscipline.update).not.toHaveBeenCalled();
+    expect(tx.auditLog.create.mock.calls[0][0].data).toMatchObject({
+      entity: 'NonLecturer',
+      changes: { nonLecturer: { from: false, to: true } },
+    });
+  });
+
+  it('takes the mark back', async () => {
+    const tx = mockSetupTx({ marked: true });
+    await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: false, items: same });
+    expect(tx.nonLecturer.delete).toHaveBeenCalledWith({ where: { id: 'nl-1' } });
+  });
+
+  it('writes nothing when nothing changed', async () => {
+    const tx = mockSetupTx({ marked: true });
+    expect(
+      await saveDisciplineSetup({ staffId: 'staff-1', nonLecturer: true, items: same })
+    ).toEqual({ success: true });
+    expect(tx.auditLog.create).not.toHaveBeenCalled();
+  });
+
+  it('passes a list problem through', async () => {
+    mockSetupTx();
+    expect(
+      await saveDisciplineSetup({
+        staffId: 'staff-1',
+        nonLecturer: false,
+        items: [{ name: 'Етика' }, { name: 'етика' }],
+      })
+    ).toEqual({ error: '«етика» уже є у списку' });
   });
 });

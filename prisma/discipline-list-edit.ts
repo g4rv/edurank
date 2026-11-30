@@ -21,6 +21,8 @@ import {
 //                                                                          — drop one name (2026-11-29)
 //   --year N for another рік (default: the open one)
 //
+// ADMIN does the same on «Дисципліни 5.1» since 2026-11-30 («Налаштувати»).
+//
 // Note: `db:import-disciplines` replaces a person's rows from the departments'
 // file, so importing again would put the old name back.
 
