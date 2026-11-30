@@ -33,6 +33,14 @@ for science execution»).
 - `pnpm db:rating-3-20-file`: every open year's 3.20 gains the PDF box; the link
   becomes `legacy`. No entry or score moves. Report first; `--apply`.
 
+## Changed the same day (owner, 2026-11-30)
+
+«we should make 3.20 file not mandatory / lets also add link field, also optional».
+The form is now: the link box (optional, drawn again) and the PDF box (optional).
+An entry may have either, both or neither. The `legacy` flag stays in the code,
+unused by the catalogue. `db:rating-3-20-file` brings both the original form and
+the one its first version wrote to this shape.
+
 ## Not now
 
 - Other indicators with a PDF (the field kind allows it; the builder offers no

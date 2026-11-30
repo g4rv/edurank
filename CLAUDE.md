@@ -441,7 +441,8 @@ pnpm db:rating-3-12-role  # one-off (owner, 2026-11-30), every open year: 3.12 g
                       #   their role (own surname as «ПІБ здобувача» = здобувач). No score moves.
                       #   Report first; --apply.
 pnpm db:rating-3-20-file  # one-off (owner, 2026-11-30), AFTER migrate deploy (RatingFile): every open
-                      #   year's 3.20 asks a PDF; its link box stays as `legacy` (kept, not drawn).
+                      #   year's 3.20 asks a link and a PDF, BOTH optional. Also fixes a form its first
+                      #   version changed (link hidden, PDF required).
                       #   No entry or score moves. Report first; --apply.
 pnpm db:division-page-access-report  # read-only: per division, its editors and which of the
                       #   five pages they keep or lose under the page switches (owner,
@@ -781,7 +782,8 @@ Rules that are easy to get wrong:
   two boxes. Existing databases: `pnpm db:rating-3-7-own-sheets`, which also moves
   every open-year 3.7 entry into the two boxes (own = the old share) — otherwise an
   old entry printed the book alone, its co-authors count gone with the box.
-- **3.20 is proved by a PDF, not a link** (owner, 2026-11-30) — the first rating
+- **3.20 takes a link AND a PDF, both optional** (owner, 2026-11-30; it was «PDF
+  required, link hidden» for a few hours the same day) — the PDF is the first rating
   field that uploads, kind `file` (PDF only, 10 MB). Stored in the evidence as
   `{ fileId, fileName }`; the bytes are a `RatingFile` (sha256 UNIQUE, many-to-many
   with `Activity`, key `rating/<year>/<uuid>.pdf`). **One document is stored once**:
@@ -793,9 +795,8 @@ Rules that are easy to get wrong:
   division only** (`mayOpenRatingFile`, `ratingFileUrl`); others see the name. A file
   goes with the LAST entry that holds it (`dropOrphanRatingFiles` — НПП delete, a
   Характеристика line removal, the close-year purge), its R2 object after the commit.
-  **The link box is kept as `legacy`** (owner: «dont drop URL col for now, maybe we
-  will revert»): not drawn, not asked, dropped on save, still PRINTED — the old entries
-  keep showing their link; reverting is the flag. Existing databases: `pnpm
+  The url kind's `legacy` flag (not drawn, dropped on save, still printed) stays in the
+  code but no catalogue form uses it now. Existing databases: `pnpm
 db:rating-3-20-file`, after the migration.
 - **3.12 asks who is entering it** (owner, 2026-11-30): «Моя роль» — науковий
   керівник (консультант) or здобувач (their own defence), with a note under the box

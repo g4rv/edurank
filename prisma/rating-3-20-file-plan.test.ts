@@ -10,13 +10,27 @@ const before = [
   { kind: 'url', name: 'mentionLink', label: 'Посилання на підтвердження' },
 ];
 
-describe('planForm (3.20, owner 2026-11-30)', () => {
-  it('keeps the link as a legacy box and adds the PDF — the catalogue form', () => {
+// The form after the first version of this script (link hidden, PDF required)
+const firstRun = [
+  before[0],
+  before[1],
+  { kind: 'url', name: 'mentionLink', label: 'Посилання на підтвердження', legacy: true },
+  { kind: 'file', name: 'proofFile', label: 'Підтвердний документ (PDF)' },
+];
+
+describe('planForm (3.20: link and PDF, both optional — owner 2026-11-30)', () => {
+  it('turns the old form into the catalogue form', () => {
     const plan = planForm(before);
     if (plan.kind !== 'change') throw new Error(plan.kind);
     expect(plan.evidenceFields).toEqual(catalogueType('org_consulting').evidenceFields);
     expect(evidenceFieldSpecSchema.array().safeParse(plan.evidenceFields).success).toBe(true);
     expect(specProblems(plan.evidenceFields, { kind: 'FIXED' })).toEqual([]);
+  });
+
+  it('turns a form the first version already changed into the catalogue form', () => {
+    const plan = planForm(firstRun);
+    if (plan.kind !== 'change') throw new Error(plan.kind);
+    expect(plan.evidenceFields).toEqual(catalogueType('org_consulting').evidenceFields);
   });
 
   it('does nothing the second time', () => {

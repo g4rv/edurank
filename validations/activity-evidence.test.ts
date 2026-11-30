@@ -954,3 +954,25 @@ describe('a file field (3.20, owner 2026-11-30)', () => {
     expect(r.data).not.toHaveProperty('mentionLink');
   });
 });
+
+describe('3.20 in the catalogue: link and PDF, both optional (owner, 2026-11-30)', () => {
+  const schema = schemaForFields(catalogueType('org_consulting').evidenceFields);
+  const pdf = { existingFileId: 'f1', fileName: 'a.pdf' };
+
+  it('saves with neither, either or both', () => {
+    for (const extra of [
+      {},
+      { mentionLink: '', proofFile: '' },
+      { mentionLink: 'https://e.ua/1' },
+      { proofFile: pdf },
+      { mentionLink: 'https://e.ua/1', proofFile: pdf },
+    ]) {
+      expect(schema.safeParse({ organization: 'Ліцей', ...extra }).success).toBe(true);
+    }
+  });
+
+  it('keeps a typed link', () => {
+    const r = schema.safeParse({ organization: 'Ліцей', mentionLink: 'https://e.ua/1' });
+    expect(r.data).toHaveProperty('mentionLink', 'https://e.ua/1');
+  });
+});
