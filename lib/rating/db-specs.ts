@@ -183,7 +183,8 @@ export const LICENCE_POSITION_LINKS: Record<string, LicencePositionLink[]> = {
   // п.5 is the defence date on the profile, not an indicator — see PositionFill.
 
   // п.6 — наукове керівництво здобувачем, який захистився
-  defense_supervision: [{ position: 6 }],
+  // The supervisor only — a defender entering their own defence is not п.6 (owner, 2026-11-30)
+  defense_supervision: [{ position: 6, when: { field: 'role', in: ['supervisor'] } }],
 
   // п.7 — офіційний опонент або член спеціалізованої вченої ради
   specialized_council: [{ position: 7 }],

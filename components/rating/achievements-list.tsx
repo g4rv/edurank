@@ -3,12 +3,15 @@ import { GateMark, rowDone } from '@/components/rating/gate-mark';
 import { Badge } from '@/components/aurora/ui/badge';
 import { Card, EmptyState } from '@/components/aurora/ui/card';
 import { DeleteActivityButton } from '@/components/rating/delete-activity-button';
+import { RatingFileButton } from '@/components/rating/rating-file-button';
 
 export interface AchievementRow {
   id: string;
   itemNumber: string;
   label: string;
   summary: string;
+  /** Stored PDFs this entry names — opened by the owner, ADMIN and ННВ (3.20) */
+  files?: { fileId: string; fileName: string }[];
   score: number;
   status: 'PENDING' | 'APPROVED' | 'REMOVED';
   statusLabel: string;
@@ -118,6 +121,11 @@ export function AchievementsList({ groups }: { groups: AchievementGroup[] }) {
                       // too small and a step too faint for what it carries.
                       <p className="mt-0.5 text-sm text-foreground-soft">{item.summary}</p>
                     )}
+                    {item.files?.map((f) => (
+                      <p key={f.fileId} className="mt-0.5 text-sm">
+                        <RatingFileButton fileId={f.fileId} fileName={f.fileName} />
+                      </p>
+                    ))}
                     {item.status === 'REMOVED' && item.removeReason && (
                       <p className="mt-1 text-xs text-error">
                         Причина відхилення: {item.removeReason}

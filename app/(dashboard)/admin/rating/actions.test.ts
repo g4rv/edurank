@@ -47,6 +47,11 @@ const editorSession = { user: { id: 'e1', role: 'EDITOR', staffId: 'e1' } };
 
 function mockTx() {
   const tx = {
+    // 3.20 PDFs held by purged rows: none unless a test says so
+    ratingFile: {
+      findMany: vi.fn().mockResolvedValue([]),
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+    },
     activity: {
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       findMany: vi.fn().mockResolvedValue([]),

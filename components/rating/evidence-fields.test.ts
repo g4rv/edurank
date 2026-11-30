@@ -1,4 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The PDF box (3.20) brings the upload actions, which need the session library —
+// nothing a render-order test touches
+vi.mock('@/components/science/evidence-file-field', () => ({ EvidenceFileField: () => null }));
+
 import { toRenderItems } from './evidence-fields';
 import { EVIDENCE_FIELDS, type EvidenceField } from '@/lib/rating/evidence-fields';
 

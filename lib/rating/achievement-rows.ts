@@ -1,7 +1,12 @@
 import type { AchievementGroup, AchievementRow } from '@/components/rating/achievements-list';
 import { SECTION_TITLES, shortDivisionName } from '@/lib/rating/activity-types';
 import { ACTIVITY_STATUS_LABELS } from '@/lib/rating/labels';
-import { summarizeEvidence, type EvidenceField } from '@/lib/rating/evidence-fields';
+import {
+  fileIdOf,
+  fileNameOf,
+  summarizeEvidence,
+  type EvidenceField,
+} from '@/lib/rating/evidence-fields';
 import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
 import type { StaffActivity } from '@/lib/queries/list-activities';
 import { linkedRatingProblem } from '@/lib/kharakterystyka/freeze';
@@ -24,12 +29,34 @@ export function compareItemNumbers(a: string, b: string): number {
   return aMajor - bMajor || aMinor - bMinor;
 }
 
+/** The stored PDFs an entry's evidence names (3.20, owner 2026-11-30) */
+export function filesOf(
+  fields: readonly EvidenceField[],
+  evidence: unknown
+): { fileId: string; fileName: string }[] {
+  if (typeof evidence !== 'object' || evidence === null) return [];
+  const e = evidence as Record<string, unknown>;
+  return fields.flatMap((f) => {
+    if (f.kind !== 'file') return [];
+    const fileId = fileIdOf(e[f.name]);
+    const fileName = fileNameOf(e[f.name]);
+    return fileId && fileName ? [{ fileId, fileName }] : [];
+  });
+}
+
 function toRow(a: StaffActivity, canManage: boolean, freeze: Freeze): AchievementRow {
+  const fields = fieldsOf(a.activityType);
+  const files = filesOf(fields, a.evidence);
   return {
+    ...(files.length > 0 && { files }),
     id: a.id,
     itemNumber: a.activityType.itemNumber,
     label: a.activityType.label,
-    summary: summarizeEvidence(fieldsOf(a.activityType), a.evidence),
+    // A PDF is listed under the line as a file to open, so not in it as well
+    summary: summarizeEvidence(
+      files.length > 0 ? fields.filter((f) => f.kind !== 'file') : fields,
+      a.evidence
+    ),
     score: a.score,
     status: a.status,
     statusLabel: ACTIVITY_STATUS_LABELS[a.status],

@@ -88,3 +88,21 @@ describe('evidenceItems', () => {
     expect(evidenceItems(fields, 'nonsense')).toEqual([]);
   });
 });
+
+describe('a file field (3.20)', () => {
+  it('shows the file name and carries the file id to open it', () => {
+    const items = evidenceItems(
+      [{ kind: 'file', name: 'proofFile', label: 'Підтвердний документ (PDF)' }],
+      { proofFile: { fileId: 'f1', fileName: 'договір.pdf' } }
+    );
+    expect(items).toEqual([
+      {
+        name: 'proofFile',
+        label: 'Підтвердний документ (PDF)',
+        kind: 'file',
+        value: 'договір.pdf',
+        fileId: 'f1',
+      },
+    ]);
+  });
+});

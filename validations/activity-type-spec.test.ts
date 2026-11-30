@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
-import { scoringFieldNames, specProblems, withScoringFields } from './activity-type-spec';
+import {
+  evidenceFieldSpecSchema,
+  scoringFieldNames,
+  specProblems,
+  withScoringFields,
+} from './activity-type-spec';
 
 // The guard rails of the template editor: which fields a rule needs, how the
 // builder reshapes a form when the rule changes, and what it refuses to save.
@@ -210,5 +215,18 @@ describe('specProblems', () => {
     ];
     const problems = specProblems(fields, { kind: 'CHECK_SUM' });
     expect(problems.some((p) => p.includes('не вказано бали'))).toBe(true);
+  });
+});
+
+describe('3.20 spec with a PDF box and a legacy link (owner, 2026-11-30)', () => {
+  it('is a valid stored form', () => {
+    const fields = [
+      { kind: 'text', name: 'organization', label: 'Назва установи / організації' },
+      { kind: 'url', name: 'mentionLink', label: 'Посилання на підтвердження', legacy: true },
+      { kind: 'file', name: 'proofFile', label: 'Підтвердний документ (PDF)' },
+    ];
+    const parsed = evidenceFieldSpecSchema.array().safeParse(fields);
+    expect(parsed.success).toBe(true);
+    expect(specProblems(parsed.data!, { kind: 'FIXED' })).toEqual([]);
   });
 });

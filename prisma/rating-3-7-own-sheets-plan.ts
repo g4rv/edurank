@@ -15,6 +15,8 @@ export const WHOLE_BOOK_SHEETS: Record<string, { who: string; whole: number }> =
   cmvtg1su6035k01qtmgrxireq: { who: 'Єрічева Т. Ю.', whole: 14.7 }, // ≥ 353 с.
   cmw964wu901wg01n0kv6wovmn: { who: 'Блистів Т. І.', whole: 20.5 }, // 492 с.
   cmvtvqh8j03we01qtalo9wetn: { who: 'Борисова Н. В.', whole: 21.3 }, // 512 с.
+  // The same chapter, re-entered by her on 27 Nov 2026 (the id above was deleted)
+  cmwyvs0ip021p01q18oryq0p0: { who: 'Борисова Н. В.', whole: 21.3 }, // 512 с.
   cmvgb2yvd00ba01n0b8oibxw6: { who: 'Каменська І. С.', whole: 12.5 }, // 300 с.
   cmwwmo7np00hz01q1whfvdxzj: { who: 'Кузнєцов Є. С.', whole: 26.9 }, // 645 с.
   cmvm9t6yp00hh01qtlc5vo4lm: { who: 'Кузнєцова Т. В.', whole: 6.1 }, // ≥ 147 с.
@@ -75,7 +77,15 @@ export type EntryPlan =
  * no longer has.
  */
 export function planEntry(evidence: Record<string, unknown>, given?: number): EntryPlan {
-  if (evidence.ownSheets !== undefined) return { kind: 'done' };
+  if (evidence.ownSheets !== undefined) {
+    // An accepted chapter the first run moved as typed (re-entered under a new id,
+    // Борисова 27 Nov): only the whole book grows, the own part and score stay
+    const own = Number(evidence.ownSheets);
+    if (given === undefined || !(Number(evidence.sheets) < given) || !(own > 0)) {
+      return { kind: 'done' };
+    }
+    return { kind: 'change', evidence: { ...evidence, sheets: given }, own };
+  }
   const own = personalSheets(evidence);
   const whole = given ?? bookSheets(evidence);
   if (own === null || whole === null) return { kind: 'unexpected', reason: 'немає обсягу' };

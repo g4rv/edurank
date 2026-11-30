@@ -209,6 +209,7 @@ const ownActivity = {
   score: 10,
   status: 'APPROVED',
   submittedByRole: 'NPP',
+  files: [] as { id: string }[],
   activityType: {
     code: 'conf_ukraine',
     label: 'Конференції в Україні',

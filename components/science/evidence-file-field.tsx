@@ -32,7 +32,7 @@ export type StagedValue = StagedFile | StagedExisting;
 /** The same SHA-256 the server will compute, done before the upload so a
  *  duplicate costs a round trip instead of 10 MB. `crypto.subtle` needs HTTPS
  *  or localhost — which is every environment this runs in. */
-async function hashFile(file: File): Promise<string> {
+export async function hashFile(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   const digest = await crypto.subtle.digest('SHA-256', buffer);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');

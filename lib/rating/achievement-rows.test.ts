@@ -329,3 +329,32 @@ describe('toAchievementGroups — delete button under the freeze', () => {
     ).toBe(true);
   });
 });
+
+describe('toAchievementGroups — a 3.20 PDF (owner, 2026-11-30)', () => {
+  it('lists the file once, as an openable file, not again in the summary line', () => {
+    const a = {
+      id: 'a-1',
+      evidence: { organization: 'Ліцей', proofFile: { fileId: 'f1', fileName: 'договір.pdf' } },
+      computedValue: 1,
+      score: 50,
+      status: 'APPROVED',
+      submittedByRole: 'NPP',
+      removeReason: null,
+      createdAt: new Date('2026-03-01'),
+      activityType: {
+        id: 't-1',
+        code: 'org_consulting',
+        label: 'Наукове консультування',
+        itemNumber: '3.20',
+        evidenceFields: [
+          { kind: 'text', name: 'organization', label: 'Установа' },
+          { kind: 'file', name: 'proofFile', label: 'PDF' },
+        ],
+        section: { number: 3, title: 'Наука' },
+      },
+    } as unknown as StaffActivity;
+    const [row] = toAchievementGroups([a])[0].items;
+    expect(row.summary).toBe('Ліцей');
+    expect(row.files).toEqual([{ fileId: 'f1', fileName: 'договір.pdf' }]);
+  });
+});

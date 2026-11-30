@@ -116,7 +116,21 @@ export type EvidenceField =
       hosts?: readonly string[];
       hostsError?: string;
       requiredWhen?: FieldCondition;
+      /**
+       * No longer asked, still printed (owner, 2026-11-30): 3.20 takes a PDF now,
+       * but the link box is kept — not drawn, not required — so the entries saved
+       * with a link still show it, and going back is one flag.
+       */
+      legacy?: boolean;
     }
+  /**
+   * An uploaded document — PDF only (owner, 2026-11-30, rating 3.20). Stored in
+   * the evidence as `{ fileId, fileName }`; the bytes live in R2 as a
+   * `RatingFile`, ONE row for the same document whoever uploads it. Before the
+   * save the form holds `{ objectKey, fileName }` (just uploaded) or
+   * `{ existingFileId, fileName }` (already stored) — see `lib/rating/rating-files.ts`.
+   */
+  | { kind: 'file'; name: string; label: string; optional?: boolean }
   | {
       kind: 'date';
       name: string;
@@ -223,6 +237,8 @@ export type EvidenceField =
        */
       span?: 1 | 2;
       requiredWhen?: FieldCondition;
+      /** A short note drawn under the box — what the choice means for the person */
+      hint?: string;
     };
 
 // The field constructors below are exported for one other caller: the
@@ -279,9 +295,22 @@ export const url = (
     hosts?: readonly string[];
     hostsError?: string;
     requiredWhen?: FieldCondition;
+    legacy?: boolean;
   }
 ): EvidenceField => ({
   kind: 'url',
+  name,
+  label,
+  ...opts,
+});
+
+/** An uploaded PDF — see the `file` kind */
+export const file = (
+  name: string,
+  label: string,
+  opts?: { optional?: boolean }
+): EvidenceField => ({
+  kind: 'file',
   name,
   label,
   ...opts,
@@ -362,7 +391,7 @@ export const select = (
   name: string,
   label: string,
   options: readonly { value: string; label: string }[],
-  opts?: { optional?: boolean; span?: 1 | 2; requiredWhen?: FieldCondition }
+  opts?: { optional?: boolean; span?: 1 | 2; requiredWhen?: FieldCondition; hint?: string }
 ): EvidenceField => ({ kind: 'select', name, label, options, ...opts });
 
 const blankValue = (v: unknown) =>
@@ -384,6 +413,7 @@ export function conditionMet(when: FieldCondition, values: Record<string, unknow
  * do when they carry `hide`. Otherwise they only make a visible box obligatory.
  */
 export function fieldShown(f: EvidenceField, values: Record<string, unknown>): boolean {
+  if (f.kind === 'url' && f.legacy) return false;
   const when = 'requiredWhen' in f ? f.requiredWhen : undefined;
   if (!when) return true;
   const hides = 'checked' in when || when.hide === true;
@@ -478,6 +508,24 @@ const GUARANTOR_PERIOD_OPTIONS = [
     'здійснення акредитації освітньої програми за спрощеною процедурою'
   ),
 ];
+
+/** The name a stored or staged file value carries, or null */
+export function fileNameOf(v: unknown): string | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const name = (v as { fileName?: unknown }).fileName;
+  return typeof name === 'string' && name.trim() !== '' ? name : null;
+}
+
+/** The stored file id of a saved file value, or null */
+export function fileIdOf(v: unknown): string | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const id = (v as { fileId?: unknown }).fileId;
+  return typeof id === 'string' && id !== '' ? id : null;
+}
+
+/** The note under 3.12's «Моя роль» (owner, 2026-11-30) */
+export const DEFENSE_ROLE_HINT =
+  'Науковий керівник (консультант) — запис іде в рейтинг і в Характеристику (п. 6). Здобувач — ви самі захистилися під чиїмось керівництвом: лише бали рейтингу, без Характеристики.';
 
 /** `2014-09-01` as the document writes it: `01.09.2014` */
 function uaDay(isoDay: string): string {
@@ -585,6 +633,11 @@ export function summarizeEvidence(
       case 'url':
         parts.push(String(v));
         break;
+      case 'file': {
+        const name = fileNameOf(v);
+        if (name) parts.push(`PDF: ${name}`);
+        break;
+      }
     }
   }
   return parts.slice(0, maxParts).join(' · ');
@@ -852,6 +905,20 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
     date('publishedOn', 'Дата публікації', { rule: 'ratingYear' }),
   ],
   defense_supervision: [
+    // Who is entering it (owner, 2026-11-30): only the supervisor counts for
+    // Характеристика п.6; a defender gets the rating points alone. Existing
+    // databases: `pnpm db:rating-3-12-role`.
+    select(
+      'role',
+      'Моя роль',
+      [
+        opt('supervisor', 'науковий керівник (консультант)'),
+        opt('defender', 'здобувач — захист моєї дисертації'),
+      ],
+      {
+        hint: DEFENSE_ROLE_HINT,
+      }
+    ),
     select('option', 'Ступінь', [opt('doctor', 'доктор наук'), opt('phd', 'кандидат наук (PhD)')]),
     text('candidate', 'ПІБ здобувача'),
     text('topic', 'Тема дисертації'),
@@ -922,7 +989,10 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
   org_consulting: [
     text('organization', 'Назва установи / організації'),
     text('basis', 'Договір / підстава', { optional: true }),
-    url('mentionLink', 'Посилання на підтвердження'),
+    // A PDF instead of the link (owner, 2026-11-30). The link box stays, not
+    // drawn, so entries saved with one still show it — and going back is one flag.
+    url('mentionLink', 'Посилання на підтвердження', { legacy: true }),
+    file('proofFile', 'Підтвердний документ (PDF)'),
   ],
   conf_abroad: [
     select('option', 'Форма участі', [

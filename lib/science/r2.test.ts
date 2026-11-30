@@ -87,3 +87,14 @@ describe('objectKeyFor', () => {
     expect(() => objectKeyFor({ templateId: 't', ext: 'png' })).not.toThrow();
   });
 });
+
+describe('rating file keys (3.20, owner 2026-11-30)', () => {
+  it('mints rating/<year>/<uuid>.pdf and recognises only that shape', async () => {
+    const { ratingFileKeyFor, isRatingFileKey } = await import('./r2');
+    const key = ratingFileKeyFor({ year: 2026 });
+    expect(key).toMatch(/^rating\/2026\/[0-9a-f-]{36}\.pdf$/);
+    expect(isRatingFileKey(key)).toBe(true);
+    expect(isRatingFileKey('evidence/x/y.pdf')).toBe(false);
+    expect(isRatingFileKey('rating/2026/../evidence/y.pdf')).toBe(false);
+  });
+});

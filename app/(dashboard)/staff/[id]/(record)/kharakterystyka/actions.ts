@@ -33,6 +33,7 @@ import { freezeFor } from '@/lib/freeze/state';
 import { getSciencePlanGate } from '@/lib/queries/get-science-plan-gate';
 import { PLAN_GATE_DETAIL } from '@/lib/science/plan-gate';
 import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
+import { deleteRatingObjects, dropOrphanRatingFiles } from '@/lib/rating/rating-files';
 
 export type EntryState = { error: string } | { success: true } | null;
 
@@ -503,13 +504,23 @@ export async function removeKharakterystykaLine(
   if (!staff) return { error: 'Запис не знайдено' };
   const name = `${staff.lastName} ${staff.firstName} ${staff.patronymic}`;
 
+  let orphanKeys: string[] = [];
   try {
     await db.$transaction(async (tx) => {
       if (stored.kind === 'activity') {
         const { activity } = stored;
         const text = activityLineText(activity.activityType, activity.evidence);
         if (stored.mode === 'delete-activity' && line.kind === 'activity') {
+          // A 3.20 entry's PDF goes with it, unless a colleague's entry holds it
+          const held = await tx.ratingFile.findMany({
+            where: { activities: { some: { id: line.activityId } } },
+            select: { id: true },
+          });
           await tx.activity.delete({ where: { id: line.activityId } });
+          orphanKeys = await dropOrphanRatingFiles(
+            tx,
+            held.map((f) => f.id)
+          );
           await tx.auditLog.create({
             data: {
               action: 'DELETE',
@@ -571,6 +582,7 @@ export async function removeKharakterystykaLine(
     logError('kharakterystyka.removeLine', e, { userId: session.user.id, entityId: staffId });
     return { error: 'Не вдалося вилучити запис. Нічого не змінено' };
   }
+  await deleteRatingObjects(orphanKeys, 'kharakterystyka.removeLine', { userId: session.user.id });
 
   revalidate(staffId);
   if (stored.mode === 'delete-activity') {

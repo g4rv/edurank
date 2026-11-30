@@ -120,6 +120,8 @@ beforeEach(() => {
       kharakterystykaEntry: { create: mockCreate, delete: mockDelete, update: mockUpdate },
       kharakterystykaRemovedLine: { createMany: mockRemovedLine },
       activity: { delete: mockActivityDelete },
+      // 3.20 PDFs: none held in these cases
+      ratingFile: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
       auditLog: { create: db.auditLog.create },
     })
   );

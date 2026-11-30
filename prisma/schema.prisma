@@ -463,6 +463,7 @@ model Staff {
   scienceWorksDeclined   ScienceWork[]          @relation("ScienceWorkDecliner")
   removedScienceRecords  ScienceRecord[]        @relation("ScienceRecordRemover")
   scienceFilesUploaded   ScienceRecordFile[]    @relation("ScienceFileUploader")
+  ratingFilesUploaded    RatingFile[]           @relation("RatingFileUploader")
   qualifications         Qualification[]
   languageCertificates   LanguageCertificate[]
   diplomas               Diploma[]
@@ -673,8 +674,39 @@ model Activity {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// Uploaded documents its evidence names (3.20's PDF, owner 2026-11-30). One
+  /// `RatingFile` may back the entries of several colleagues — see that model.
+  files RatingFile[]
+
   @@index([staffId, year])
   @@index([activityTypeId, status])
+}
+
+/// A document uploaded as rating evidence — 3.20's PDF (owner, 2026-11-30). The
+/// same bytes are stored ONCE, whoever uploads them: a colleague who holds the
+/// same contract connects their entry to this row instead of uploading again
+/// (`lib/rating/rating-files.ts`). The row and its R2 object go when the LAST
+/// entry lets go of it. The evidence JSON keeps `{ fileId, fileName }` for
+/// printing; this table is what proves and finds the bytes.
+model RatingFile {
+  id String @id @default(cuid())
+
+  activities Activity[]
+
+  /// `rating/<year>/<uuid>.pdf` — server-generated, nothing the user typed
+  objectKey   String @unique
+  fileName    String
+  contentType String
+  sizeBytes   Int
+
+  /// SHA-256 of the stored bytes: one row per document, university-wide
+  sha256 String @unique
+
+  /// Who uploaded it first. Optional, so deleting a person never blocks on it.
+  uploadedById String?
+  uploadedBy   Staff?  @relation("RatingFileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  uploadedAt DateTime @default(now())
 }
 
 // ─── Рейтинг кафедри (2026-10-20) ────────────────────────────────────────────
@@ -828,9 +860,9 @@ model KharakterystykaEntry {
   /// 2026-10-06). The row STAYS, hidden and counted nowhere: deleted, an
   /// imported line would come back on the next import run. Final — nothing in
   /// the app restores it. A typed (MANUAL) row is deleted outright instead.
-  removedAt DateTime?
+  removedAt     DateTime?
   /// The account that removed it. Not a relation, like `createdBy`.
-  removedBy String?
+  removedBy     String?
   /// WHY it was hidden, when it was hidden by the year check on
   /// `/admin/kharakterystyka-check` (owner, 2026-11-12): the publication is
   /// older than the five-year window. Only a row carrying this reason can be
@@ -1389,13 +1421,13 @@ model ScienceWorkType {
   /// `lib/science/evidence-rule.ts` reads them. The eight D39 types — a звіт,
   /// a монографія, a стаття, матеріали конференції — start as link REQUIRED,
   /// file NONE: ННВ opens the link and checks it there, pages included (D40).
-  linkRule ProofRule @default(OPTIONAL)
-  fileRule ProofRule @default(OPTIONAL)
+  linkRule   ProofRule @default(OPTIONAL)
+  fileRule   ProofRule @default(OPTIONAL)
   /// One stored file may prove SEVERAL people's works — a conference programme
   /// lists every presenter and the organisers issue no certificate (owner,
   /// 2026-11-13). The file is stored ONCE and each work connects to it; D28's
   /// «one file, one record» still holds for every other вид. Default false.
-  sharedFile Boolean @default(false)
+  sharedFile Boolean   @default(false)
 
   /// Item 6's «Участь в конференціях (мах.5)».
   maxPerYear Int?

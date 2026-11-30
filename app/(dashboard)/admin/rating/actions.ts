@@ -22,6 +22,7 @@ import {
   type UpdateActivityTypeSchema,
 } from '@/validations/rating-admin';
 import { backfillProfileDerived } from '@/lib/rating/profile-derived';
+import { deleteRatingObjects, dropOrphanRatingFiles } from '@/lib/rating/rating-files';
 
 export type RatingAdminState = { error: string } | { success: true; message?: string };
 
@@ -788,11 +789,21 @@ export async function closeYear(year: number): Promise<RatingAdminState> {
 
   const titleByNumber = new Map(template.sections.map((s) => [s.number, s.title]));
 
+  let orphanKeys: string[] = [];
   try {
     await db.$transaction(
       async (tx) => {
-        // 1. Purge discarded rows (decision 2026-07-07)
+        // 1. Purge discarded rows (decision 2026-07-07) — and a 3.20 PDF only
+        // they held (owner, 2026-11-30)
+        const heldByPurged = await tx.ratingFile.findMany({
+          where: { activities: { some: { year, status: 'REMOVED' } } },
+          select: { id: true },
+        });
         await tx.activity.deleteMany({ where: { year, status: 'REMOVED' } });
+        orphanKeys = await dropOrphanRatingFiles(
+          tx,
+          heldByPurged.map((f) => f.id)
+        );
 
         // 2. Drop every snapshot this year already carries. The loop below only
         // writes for staff who still hold a counting row, so without this a person
@@ -919,6 +930,7 @@ export async function closeYear(year: number): Promise<RatingAdminState> {
       }),
     };
   }
+  await deleteRatingObjects(orphanKeys, 'rating.closeYear', { userId: session.user.id });
 
   revalidateRating();
   return { success: true, message: `Рік ${year} закрито` };

@@ -94,4 +94,14 @@ describe('planEntry', () => {
     expect(planEntry({ sheets: 12.5, ownSheets: 1.7 }, 12.5).kind).toBe('done');
     expect(planEntry({ sheets: 8 }, 6.1).kind).toBe('unexpected');
   });
+
+  it('gives an accepted chapter already in two boxes its book size — score unchanged', () => {
+    // Борисова re-entered her chapter on 27 Nov; the first run moved it as typed
+    const moved = { sheets: 1.7, ownSheets: 1.7, bibliography: 'Опис' };
+    const plan = planEntry(moved, 21.3);
+    if (plan.kind !== 'change') throw new Error(plan.kind);
+    expect(plan.evidence).toEqual({ sheets: 21.3, ownSheets: 1.7, bibliography: 'Опис' });
+    expect(computeScore(type(), plan.evidence).score).toBe(computeScore(type(), moved).score);
+    expect(planEntry({ sheets: 21.3, ownSheets: 1.7 }, 21.3).kind).toBe('done');
+  });
 });

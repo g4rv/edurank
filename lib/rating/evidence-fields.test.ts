@@ -168,3 +168,35 @@ describe('summarizeEvidence — `uaDates`', () => {
     expect(summarizeEvidence(fields, { publishedOn: '2026-09-10' })).toBe('2026-09-10');
   });
 });
+
+describe('3.20: a PDF box and the old link kept as legacy (owner, 2026-11-30)', () => {
+  const link: EvidenceField = {
+    kind: 'url',
+    name: 'mentionLink',
+    label: 'Посилання на підтвердження',
+    legacy: true,
+  };
+  const pdf: EvidenceField = {
+    kind: 'file',
+    name: 'proofFile',
+    label: 'Підтвердний документ (PDF)',
+  };
+  const org: EvidenceField = { kind: 'text', name: 'organization', label: 'Установа' };
+
+  it('does not draw the legacy link for a new entry', () => {
+    expect(fieldShown(link, {})).toBe(false);
+    expect(fieldShown(pdf, {})).toBe(true);
+  });
+
+  it('still prints an old entry’s link, and a new entry’s file name', () => {
+    expect(
+      summarizeEvidence([org, link, pdf], { organization: 'Ліцей', mentionLink: 'https://e.ua/1' })
+    ).toBe('Ліцей · https://e.ua/1');
+    expect(
+      summarizeEvidence([org, link, pdf], {
+        organization: 'Ліцей',
+        proofFile: { fileId: 'f1', fileName: 'договір.pdf' },
+      })
+    ).toBe('Ліцей · PDF: договір.pdf');
+  });
+});

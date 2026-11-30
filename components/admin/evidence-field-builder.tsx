@@ -33,6 +33,8 @@ const FIELD_KIND_LABELS: Record<EvidenceField['kind'], string> = {
   isbn: 'ISBN',
   doi: 'DOI',
   issn: 'ISSN',
+  // Shown, not offered: only 3.20 has one, set by its script (owner, 2026-11-30)
+  file: 'Файл PDF',
 };
 
 const ADDABLE_KINDS: EvidenceField['kind'][] = [
