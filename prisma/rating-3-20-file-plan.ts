@@ -12,23 +12,27 @@ export type FormPlan =
   | { kind: 'change'; evidenceFields: EvidenceField[] };
 
 /**
- * The link box becomes `legacy` (kept, not drawn — owner: «dont drop URL col for
- * now, maybe we will revert»), and the PDF box is added after it, required.
+ * The link box and a PDF box after it, BOTH optional (owner, 2026-11-30: «make
+ * 3.20 file not mandatory, add link field, also optional»). Takes the old form
+ * (a required link) and the one the first version of this script wrote (the link
+ * hidden as `legacy`, the PDF required).
  */
 export function planForm(evidenceFields: unknown): FormPlan {
   const fields = evidenceFields as EvidenceField[];
-  if (fields.some((f) => f.name === PDF_FIELD)) return { kind: 'done' };
   const link = fields.find((f) => f.name === LINK_FIELD);
   if (!link || link.kind !== 'url') return { kind: 'unexpected', reason: 'немає поля посилання' };
-  const next: EvidenceField[] = fields.flatMap((f) =>
-    f.name === LINK_FIELD
-      ? [
-          { ...link, legacy: true, optional: undefined },
-          file(PDF_FIELD, 'Підтвердний документ (PDF)'),
-        ]
-      : [f]
-  );
-  // `optional: undefined` would be stored as a missing key — drop it outright
-  for (const f of next) if ('optional' in f && f.optional === undefined) delete f.optional;
+  const pdf = fields.find((f) => f.name === PDF_FIELD);
+  if (pdf && pdf.kind !== 'file') return { kind: 'unexpected', reason: 'поле PDF іншого виду' };
+
+  const linkDone = link.optional === true && !link.legacy;
+  if (pdf && linkDone && pdf.optional === true) return { kind: 'done' };
+
+  // Everything else on the link box stays as it is
+  const { legacy: _legacy, ...rest } = link;
+  const newLink: EvidenceField = { ...rest, optional: true };
+  const newPdf = file(PDF_FIELD, pdf?.label ?? 'Підтвердний документ (PDF)', { optional: true });
+  const next = fields
+    .filter((f) => f.name !== PDF_FIELD)
+    .flatMap((f) => (f.name === LINK_FIELD ? [newLink, newPdf] : [f]));
   return { kind: 'change', evidenceFields: next };
 }

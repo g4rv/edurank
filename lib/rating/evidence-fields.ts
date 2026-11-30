@@ -117,9 +117,11 @@ export type EvidenceField =
       hostsError?: string;
       requiredWhen?: FieldCondition;
       /**
-       * No longer asked, still printed (owner, 2026-11-30): 3.20 takes a PDF now,
-       * but the link box is kept — not drawn, not required — so the entries saved
-       * with a link still show it, and going back is one flag.
+       * No longer asked, still printed: not drawn, not required, dropped on save,
+       * while saved entries still show their link. Used by no catalogue form today —
+       * 3.20 had it for a few hours (owner, 2026-11-30) before its link came back as
+       * an optional box; a database the first `db:rating-3-20-file` reached holds
+       * it until that script runs again.
        */
       legacy?: boolean;
     }
@@ -989,10 +991,10 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
   org_consulting: [
     text('organization', 'Назва установи / організації'),
     text('basis', 'Договір / підстава', { optional: true }),
-    // A PDF instead of the link (owner, 2026-11-30). The link box stays, not
-    // drawn, so entries saved with one still show it — and going back is one flag.
-    url('mentionLink', 'Посилання на підтвердження', { legacy: true }),
-    file('proofFile', 'Підтвердний документ (PDF)'),
+    // A link, a PDF, both or neither (owner, 2026-11-30: «make 3.20 file not
+    // mandatory, add link field, also optional»)
+    url('mentionLink', 'Посилання на підтвердження', { optional: true }),
+    file('proofFile', 'Підтвердний документ (PDF)', { optional: true }),
   ],
   conf_abroad: [
     select('option', 'Форма участі', [
