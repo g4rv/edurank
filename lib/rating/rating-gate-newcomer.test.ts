@@ -15,6 +15,7 @@ function fakeTx(experience: Record<string, number | null>) {
       ),
     },
     assignedDiscipline: { findMany: vi.fn(async () => []) },
+    nonLecturer: { findMany: vi.fn(async () => []) },
     activity: { findMany: vi.fn(async () => []) },
     staff: {
       findMany: vi.fn(async (args: { where: { id: { in: string[] } } }) =>

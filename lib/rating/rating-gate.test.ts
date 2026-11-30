@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { uniqueDisciplines } from '@/lib/disciplines/assigned';
 import {
+  blockedStaff,
   evaluateGate,
+  loadRatingGate,
   ratingGate,
   ratingGateDetail,
   type GatingRow,
@@ -106,5 +108,41 @@ describe('evaluateGate with a discipline a moderator accepted', () => {
       open: false,
       missingDisciplines: ['Хімія'],
     });
+  });
+});
+
+describe('«не лектор» for the year (owner, 2026-11-30)', () => {
+  // One gating indicator (5.1); nobody has an entry
+  const fakeTx = (marked: string[]) =>
+    ({
+      activityType: {
+        findMany: async () => [
+          { id: 't51', itemNumber: '5.1', evidenceFields: [], section: { number: 5 } },
+        ],
+      },
+      assignedDiscipline: { findMany: async () => [] },
+      activity: { findMany: async () => [] },
+      staff: { findMany: async () => [] },
+      nonLecturer: {
+        findMany: async ({ where }: { where: { staffId: { in: string[] }; year: number } }) =>
+          where.year === 2026
+            ? marked.filter((id) => where.staffId.in.includes(id)).map((staffId) => ({ staffId }))
+            : [],
+      },
+    }) as unknown as Parameters<typeof blockedStaff>[0];
+
+  it('is never blocked at close; the others still are', async () => {
+    const blocked = await blockedStaff(fakeTx(['p1']), ['p1', 'p2'], 2026);
+    expect([...blocked]).toEqual(['p2']);
+  });
+
+  it('only for the year it was given', async () => {
+    const blocked = await blockedStaff(fakeTx(['p1']), ['p1'], 2027);
+    expect([...blocked]).toEqual(['p1']);
+  });
+
+  it('gets no warning', async () => {
+    expect((await loadRatingGate(fakeTx(['p1']), 'p1', 2026)).open).toBe(true);
+    expect((await loadRatingGate(fakeTx([]), 'p1', 2026)).open).toBe(false);
   });
 });

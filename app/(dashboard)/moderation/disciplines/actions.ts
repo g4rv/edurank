@@ -9,6 +9,7 @@ import { parseDbError } from '@/lib/db-error';
 import { canModerateRating } from '@/lib/rating/moderation';
 import { hasDisciplineField } from '@/lib/disciplines/assigned';
 import { assignedTarget, countEntryProblem, withDiscipline } from '@/lib/disciplines/count-entry';
+import { planListEdit, type ListItem } from '@/lib/disciplines/list-edit';
 import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
 import { fullStaffName } from '@/lib/staff-name';
 import type { Prisma } from '@/lib/generated/prisma/client';
@@ -278,6 +279,130 @@ export async function revokeAcceptance(input: {
   }
   revalidateDisciplinePages(input.staffId);
   return { success: true };
+}
+
+export type DisciplineSetupState = { error: string } | { success: true };
+
+/**
+ * ADMIN edits one person's 5.1 for the open year in one Save (owner, 2026-11-30:
+ * «so to not redeploy every time»): the mandatory list — rename in place (an
+ * acceptance stays with its row), remove, add — and the «не лектор» mark, which
+ * frees them from 5.1 for that year. ADMIN only, like «Зарахувати без запису»:
+ * both decide who the close zeroes. The person's entries are never touched.
+ * Note: `db:import-disciplines` replaces a person's list from the file again.
+ */
+export async function saveDisciplineSetup(input: {
+  staffId: string;
+  nonLecturer: boolean;
+  items: ListItem[];
+}): Promise<DisciplineSetupState> {
+  const session = await auth();
+  if (!session) redirect('/login');
+  if (session.user.role !== 'ADMIN') return { error: 'Недостатньо прав' };
+
+  const staffId = String(input.staffId ?? '');
+  if (!staffId) return { error: 'Оберіть людину' };
+  const items = Array.isArray(input.items) ? input.items.slice(0, 200) : [];
+  const nonLecturer = input.nonLecturer === true;
+
+  const template = await db.ratingTemplate.findFirst({
+    where: { status: 'OPEN' },
+    orderBy: { year: 'desc' },
+    select: { year: true },
+  });
+  if (!template) return { error: 'Рейтинговий рік закрито' };
+  const year = template.year;
+
+  const person = await db.staff.findUnique({
+    where: { id: staffId },
+    select: {
+      lastName: true,
+      firstName: true,
+      patronymic: true,
+      isNpp: true,
+      archivedAt: true,
+      isExternalPartTimer: true,
+    },
+  });
+  if (!person) return { error: 'Людину не знайдено' };
+  if (!person.isNpp || person.archivedAt || person.isExternalPartTimer) {
+    return { error: 'Ця людина не заповнює рейтинг' };
+  }
+  const who = fullStaffName(person);
+
+  try {
+    const result = await db.$transaction(async (tx): Promise<DisciplineSetupState> => {
+      const rows = await tx.assignedDiscipline.findMany({
+        where: { staffId, year },
+        select: { id: true, name: true, nameNormalised: true },
+      });
+      const plan = planListEdit(rows, items);
+      if ('error' in plan) return plan;
+
+      if (plan.changed) {
+        // Removes first: a rename or a new row may take a removed row's name
+        if (plan.removes.length > 0) {
+          await tx.assignedDiscipline.deleteMany({
+            where: { id: { in: plan.removes }, staffId, year },
+          });
+        }
+        for (const r of plan.renames) {
+          await tx.assignedDiscipline.update({
+            where: { id: r.id },
+            data: { name: r.name, nameNormalised: r.nameNormalised },
+          });
+        }
+        for (const c of plan.creates) {
+          await tx.assignedDiscipline.create({ data: { staffId, year, ...c } });
+        }
+        await tx.auditLog.create({
+          data: {
+            action: 'UPDATE',
+            entity: 'AssignedDiscipline',
+            entityId: staffId,
+            label: `${who}: обов'язковий список 5.1 за ${year} змінено`,
+            userId: session.user.id,
+            changes: { list: { from: plan.before.join('; '), to: plan.after.join('; ') } },
+          },
+        });
+      }
+
+      const mark = await tx.nonLecturer.findUnique({
+        where: { staffId_year: { staffId, year } },
+        select: { id: true },
+      });
+      if (nonLecturer !== Boolean(mark)) {
+        if (mark) await tx.nonLecturer.delete({ where: { id: mark.id } });
+        else {
+          await tx.nonLecturer.create({ data: { staffId, year, createdById: session.user.id } });
+        }
+        await tx.auditLog.create({
+          data: {
+            action: 'UPDATE',
+            entity: 'NonLecturer',
+            entityId: staffId,
+            label: nonLecturer
+              ? `${who}: «не лектор» у ${year} — п. 5.1 не вимагається`
+              : `${who}: позначку «не лектор» у ${year} знято`,
+            userId: session.user.id,
+            changes: diffChanges({ nonLecturer: !nonLecturer }, { nonLecturer }),
+          },
+        });
+      }
+      return { success: true };
+    });
+    if ('success' in result) revalidateDisciplinePages(staffId);
+    return result;
+  } catch (e) {
+    return {
+      error: parseDbError(
+        e,
+        'Не вдалося зберегти. Зміни не застосовано',
+        'moderation.saveDisciplineSetup',
+        { userId: session.user.id }
+      ),
+    };
+  }
 }
 
 function revalidateDisciplinePages(staffId: string) {

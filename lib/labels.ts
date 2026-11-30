@@ -316,6 +316,13 @@ export const ENTITY_FIELD_LABELS: Record<string, Record<string, string>> = {
   FreezeExemption: {
     exempt: 'Виняток',
   },
+  AssignedDiscipline: {
+    list: 'Список дисциплін',
+    accepted: 'Зараховано без запису',
+  },
+  NonLecturer: {
+    nonLecturer: 'Не лектор',
+  },
   AdmittedStudent: {
     name: 'ПІБ',
     year: 'Рік вступу',

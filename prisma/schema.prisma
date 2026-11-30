@@ -464,6 +464,8 @@ model Staff {
   removedScienceRecords  ScienceRecord[]        @relation("ScienceRecordRemover")
   scienceFilesUploaded   ScienceRecordFile[]    @relation("ScienceFileUploader")
   ratingFilesUploaded    RatingFile[]           @relation("RatingFileUploader")
+  nonLecturerYears       NonLecturer[]
+  nonLecturersMarked     NonLecturer[]          @relation("NonLecturerMarkedBy")
   qualifications         Qualification[]
   languageCertificates   LanguageCertificate[]
   diplomas               Diploma[]
@@ -2110,6 +2112,26 @@ model AssignedDiscipline {
   acceptedBy   Staff?    @relation("DisciplineAcceptedBy", fields: [acceptedById], references: [id], onDelete: SetNull)
 
   @@unique([staffId, year, nameNormalised])
+  @@index([year])
+}
+
+/// «Не лектор» for one rating year (owner, 2026-11-30): ADMIN marks a person who
+/// teaches nothing, so rating 5.1 is not required of them that year — never zeroed
+/// at close, no warning. Per year: teaching changes, the next year starts clean.
+/// Set on «Дисципліни 5.1», no redeploy.
+model NonLecturer {
+  id String @id @default(cuid())
+
+  staffId String
+  staff   Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// The RATING year (the template's)
+  year    Int
+
+  createdAt   DateTime @default(now())
+  createdById String?
+  createdBy   Staff?   @relation("NonLecturerMarkedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([staffId, year])
   @@index([year])
 }
 
