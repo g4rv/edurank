@@ -34,6 +34,8 @@ import {
   deleteActivityType,
   addActivityType,
   reopenYear,
+  setDepartmentRatingLock,
+  setSectionLock,
   updateActivityType,
 } from './actions';
 
@@ -975,5 +977,92 @@ describe('addActivityType', () => {
       error: 'Відділ для цього показника не знайдено',
     });
     expect(tx.activityType.create).not.toHaveBeenCalled();
+  });
+});
+
+// Parts of an open year closed before the year itself (owner, 2026-12-01)
+describe('setSectionLock / setDepartmentRatingLock', () => {
+  function lockTx() {
+    const tx = {
+      ratingSection: { update: vi.fn().mockResolvedValue({}) },
+      ratingTemplate: { update: vi.fn().mockResolvedValue({}) },
+      auditLog: { create: vi.fn().mockResolvedValue({}) },
+    };
+    mockTransaction.mockImplementation(async (fn: (t: unknown) => Promise<unknown>) => fn(tx));
+    return tx;
+  }
+  const openTemplate = {
+    id: 'tpl-2026',
+    name: 'Рейтинг 2026',
+    status: 'OPEN',
+    departmentRatingLockedAt: null,
+    sections: [{ id: 'sec-3', number: 3, title: 'Наукова діяльність', lockedAt: null }],
+  };
+
+  beforeEach(() => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockTemplateFind.mockResolvedValue(openTemplate);
+  });
+
+  it('is ADMIN only', async () => {
+    mockAuth.mockResolvedValue(editorSession);
+    expect(await setSectionLock(2026, 3, true)).toEqual({ error: 'Недостатньо прав' });
+    expect(await setDepartmentRatingLock(2026, true)).toEqual({ error: 'Недостатньо прав' });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('closes a section, stamping the time, with an audit entry', async () => {
+    const tx = lockTx();
+    expect(await setSectionLock(2026, 3, true)).toMatchObject({ success: true });
+    expect(tx.ratingSection.update).toHaveBeenCalledWith({
+      where: { id: 'sec-3' },
+      data: { lockedAt: expect.any(Date) },
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entity: 'RatingSection',
+        entityId: 'sec-3',
+        changes: { locked: { from: false, to: true } },
+      }),
+    });
+  });
+
+  it('opens a closed section again', async () => {
+    mockTemplateFind.mockResolvedValue({
+      ...openTemplate,
+      sections: [{ ...openTemplate.sections[0], lockedAt: new Date() }],
+    });
+    const tx = lockTx();
+    expect(await setSectionLock(2026, 3, false)).toMatchObject({ success: true });
+    expect(tx.ratingSection.update).toHaveBeenCalledWith({
+      where: { id: 'sec-3' },
+      data: { lockedAt: null },
+    });
+  });
+
+  it('refuses a closed year and a section that does not exist', async () => {
+    mockTemplateFind.mockResolvedValue({ ...openTemplate, status: 'CLOSED' });
+    expect(await setSectionLock(2026, 3, true)).toEqual({ error: 'Рейтинговий рік закрито' });
+    expect(await setDepartmentRatingLock(2026, true)).toEqual({
+      error: 'Рейтинговий рік закрито',
+    });
+    mockTemplateFind.mockResolvedValue({ ...openTemplate, sections: [] });
+    expect(await setSectionLock(2026, 9, true)).toEqual({ error: 'Розділ не знайдено' });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('closes the department rating, with an audit entry', async () => {
+    const tx = lockTx();
+    expect(await setDepartmentRatingLock(2026, true)).toMatchObject({ success: true });
+    expect(tx.ratingTemplate.update).toHaveBeenCalledWith({
+      where: { id: 'tpl-2026' },
+      data: { departmentRatingLockedAt: expect.any(Date) },
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entity: 'RatingTemplate',
+        changes: { departmentRatingLocked: { from: false, to: true } },
+      }),
+    });
   });
 });

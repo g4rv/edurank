@@ -5,6 +5,7 @@ import type { AchievementGroup } from '@/components/rating/achievements-list';
 import { EmptyRowsScope } from '@/components/rating/rating-view';
 import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MultiplierControl } from '@/components/rating/multiplier-control';
 
 /**
  * Declared once and shared by the header, the rows and the footer — see the note
@@ -109,6 +110,8 @@ export function RatingTable({
   groups,
   fill = false,
   gate,
+  nonLecturer = false,
+  multipliers,
 }: {
   groups: AchievementGroup[];
   /**
@@ -118,6 +121,13 @@ export function RatingTable({
    * is, and the foot says why, while every row stays listed.
    */
   gate?: 'pending' | 'zeroed';
+  /** ADMIN marked them «не лектор» for the year: 5.1 reads «Виконано» with no entry (owner, 2026-12-01) */
+  nonLecturer?: boolean;
+  /**
+   * ADMIN on an open year only (owner, 2026-12-01): each entry's multiplier by
+   * id, which draws the «×N» control under its points. Nobody else gets it.
+   */
+  multipliers?: Record<string, number>;
   /**
    * Take the height the layout has left rather than a guessed cap. Needs every
    * ancestor up to a bounded one to be a flex column — see `Table`'s own note.
@@ -165,14 +175,27 @@ export function RatingTable({
             Several `<tbody>` elements in one table is valid HTML and is exactly
             what they are for. */}
         {groups.map((group) => (
-          <SectionRows key={group.number} group={group} />
+          <SectionRows
+            key={group.number}
+            group={group}
+            nonLecturer={nonLecturer}
+            multipliers={multipliers}
+          />
         ))}
       </Table>
     </EmptyRowsScope>
   );
 }
 
-function SectionRows({ group }: { group: AchievementGroup }) {
+function SectionRows({
+  group,
+  nonLecturer,
+  multipliers,
+}: {
+  group: AchievementGroup;
+  nonLecturer: boolean;
+  multipliers?: Record<string, number>;
+}) {
   const subtotal = sectionTotal(group);
 
   return (
@@ -183,7 +206,7 @@ function SectionRows({ group }: { group: AchievementGroup }) {
         </TableCell>
         <TableCell numeric align="center">
           {allGating(group.items) ? (
-            <GateMark done={group.items.some(rowDone)} compact />
+            <GateMark done={nonLecturer || group.items.some(rowDone)} compact />
           ) : (
             subtotal
           )}
@@ -273,7 +296,19 @@ function SectionRows({ group }: { group: AchievementGroup }) {
                   'font-normal text-muted-foreground line-through'
               )}
             >
-              {item.gating ? <GateMark done={rowDone(item)} compact /> : item.score}
+              {item.gating ? <GateMark done={nonLecturer || rowDone(item)} compact /> : item.score}
+              {!item.gating &&
+                !item.isEmpty &&
+                item.status === 'APPROVED' &&
+                item.inputSource !== 'PROFILE_DERIVED' &&
+                multipliers?.[item.id] !== undefined && (
+                  <MultiplierControl
+                    activityId={item.id}
+                    label={`${item.itemNumber} ${item.label}`}
+                    score={item.score}
+                    multiplier={multipliers[item.id]}
+                  />
+                )}
             </TableCell>
           </TableRow>
         ))

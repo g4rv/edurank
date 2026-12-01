@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
-import { loadRatingGate } from '@/lib/rating/rating-gate';
+import { loadRatingGate, nonLecturerIds } from '@/lib/rating/rating-gate';
 import { auth } from '@/lib/auth';
 import { getStaff } from '@/lib/queries/get-staff';
 import { getActiveTemplate, listTemplateYears } from '@/lib/queries/get-active-template';
@@ -104,6 +104,9 @@ export default async function MyRatingPage({
       ? undefined
       : ('pending' as const);
 
+  // Marked «не лектор» for the year: 5.1 reads «Виконано» (owner, 2026-12-01)
+  const nonLecturer = (await nonLecturerIds(db, [staffId], year)).has(staffId);
+
   const groups =
     snapshotGroups ??
     toAchievementGroups(
@@ -133,7 +136,7 @@ export default async function MyRatingPage({
         </ToolbarGroup>
       </ProfileTabRow>
 
-      <RatingTable groups={groups} fill gate={gate} />
+      <RatingTable groups={groups} fill gate={gate} nonLecturer={nonLecturer} />
     </div>
   );
 }

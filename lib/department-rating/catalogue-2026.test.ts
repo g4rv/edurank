@@ -49,7 +49,24 @@ describe('DERIVATIONS_2026', () => {
       .filter(([, d]) => d.coverage === 'FULL')
       .map(([n]) => n);
     expect(full.sort()).toEqual(['13.1', '13.2', '5', '7.1', '7.2', '7.4', '9']);
-    expect(Object.keys(DERIVATIONS_2026)).toHaveLength(11);
+    expect(Object.keys(DERIVATIONS_2026)).toHaveLength(13);
+  });
+
+  // The personal forms never ask «indexed in Scopus/WoS» of a book nor «open
+  // access» of an article, so these two lines list every candidate for the head
+  // to check (owner, 2026-12-01)
+  it('offers every monograph for 6.3 and every article of line 7 for 7.3, as hints', () => {
+    expect(DERIVATIONS_2026['6.3'].coverage).toBe('PARTIAL');
+    expect(DERIVATIONS_2026['6.3'].from.map((s) => s.code)).toEqual([
+      'monograph_ua',
+      'monograph_eu',
+    ]);
+    expect(DERIVATIONS_2026['7.3'].coverage).toBe('PARTIAL');
+    expect(DERIVATIONS_2026['7.3'].from).toEqual([
+      ...DERIVATIONS_2026['7.1'].from,
+      ...DERIVATIONS_2026['7.2'].from,
+      ...DERIVATIONS_2026['7.4'].from,
+    ]);
   });
 });
 

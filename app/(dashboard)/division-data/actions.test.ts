@@ -63,7 +63,9 @@ const divisionType = {
 
 const npp = { isNpp: true, lastName: 'Франко', firstName: 'Іван', patronymic: 'Якович' };
 
-function mockTx(live: { id: string; score: number; evidence: unknown }[] = []) {
+function mockTx(
+  live: { id: string; score: number; evidence: unknown; multiplier?: number }[] = []
+) {
   const tx = {
     activity: {
       findFirst: vi.fn().mockResolvedValue(live[0] ?? null),
@@ -196,6 +198,19 @@ describe('upsertDivisionActivity', () => {
       data: expect.objectContaining({ score: 20 }),
     });
     expect(tx.activity.create).not.toHaveBeenCalled();
+  });
+
+  // ADMIN's multiplier stays with the entry when the division corrects it
+  // (owner, 2026-12-01)
+  it('keeps the multiplier of the row it corrects', async () => {
+    const tx = mockTx([{ id: 'activity-old', score: 45, evidence: { value: 15 }, multiplier: 3 }]);
+    expect(
+      await upsertDivisionActivity('staff-1', 'type-1', { value: 20 }, 'activity-old')
+    ).toEqual({ success: true, score: 60 });
+    expect(tx.activity.update).toHaveBeenCalledWith({
+      where: { id: 'activity-old' },
+      data: expect.objectContaining({ score: 60 }),
+    });
   });
 
   // The guard that replaced the unique index: a double-click or a resubmitted
@@ -377,6 +392,17 @@ describe('batchUpsertDivisionActivity', () => {
     expect(tx.activity.create).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the multiplier of a row it corrects', async () => {
+    const tx = mockTx([
+      { id: 'activity-old', score: 600, evidence: rows[1].evidence, multiplier: 3 },
+    ]);
+    await batchUpsertDivisionActivity('type-ndr', rows);
+    expect(tx.activity.update).toHaveBeenCalledWith({
+      where: { id: 'activity-old' },
+      data: expect.objectContaining({ score: 600 }),
+    });
+  });
+
   it('adds a row for a person who already holds a different project', async () => {
     const tx = mockTx([
       { id: 'other-project', score: 300, evidence: { topic: 'Інша тема', option: 'lead' } },
@@ -387,5 +413,61 @@ describe('batchUpsertDivisionActivity', () => {
     });
     expect(tx.activity.create).toHaveBeenCalledTimes(2);
     expect(tx.activity.update).not.toHaveBeenCalled();
+  });
+});
+
+// A section closed before the year (owner, 2026-12-01): a division adds nothing
+// to it, deletes nothing; ADMIN still does
+describe('while the section is closed', () => {
+  const lockedSection = { number: 3, lockedAt: new Date('2026-12-01T10:00:00Z') };
+  const refusal = { error: expect.stringContaining('Розділ 3 рейтингу закрито') };
+
+  beforeEach(() => {
+    mockAuth.mockResolvedValue(kadryEditor);
+    mockStaffFind.mockResolvedValue({ divisionId: 'div-kadry' });
+  });
+
+  it('refuses upsertDivisionActivity to the division', async () => {
+    mockTypeFind.mockResolvedValue({ ...divisionType, section: lockedSection });
+    expect(await upsertDivisionActivity('staff-1', 'type-1', { value: 20 })).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses batchUpsertDivisionActivity to the division', async () => {
+    mockTypeFind.mockResolvedValue({ ...divisionType, section: lockedSection });
+    mockStaffFindMany.mockResolvedValue([{ id: 'staff-1', ...npp }]);
+    expect(
+      await batchUpsertDivisionActivity('type-1', [{ staffId: 'staff-1', evidence: { value: 20 } }])
+    ).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses clearDivisionActivity to the division', async () => {
+    mockActivityFind.mockResolvedValue({
+      id: 'activity-1',
+      staffId: 'staff-1',
+      year: 2026,
+      score: 20,
+      status: 'APPROVED',
+      submittedByRole: 'DIVISION',
+      activityType: {
+        label: 'Науково-педагогічний стаж',
+        verifyingDivisionId: 'div-kadry',
+        template: { status: 'OPEN' },
+        section: lockedSection,
+      },
+    });
+    expect(await clearDivisionActivity('activity-1')).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('lets ADMIN through', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockStaffFind.mockResolvedValue(npp);
+    mockTx();
+    mockTypeFind.mockResolvedValue({ ...divisionType, section: lockedSection });
+    expect(await upsertDivisionActivity('staff-1', 'type-1', { value: 20 })).toMatchObject({
+      success: true,
+    });
   });
 });

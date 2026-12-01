@@ -17,6 +17,8 @@ export async function listStaffActivities(staffId: string, year: number, section
       evidence: true,
       computedValue: true,
       score: true,
+      // ADMIN's «×N» on this entry (owner, 2026-12-01); the score already includes it
+      multiplier: true,
       status: true,
       submittedByRole: true,
       removeReason: true,

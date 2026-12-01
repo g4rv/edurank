@@ -145,6 +145,16 @@ export const DERIVATIONS_2026: Record<string, Derivation> = {
     coverage: 'PARTIAL',
     from: [{ code: 'monograph_eu', keys: ['isbn'], text: 'bibliography' }],
   },
+  // No personal form asks whether a monograph is indexed in Scopus/WoS, so every
+  // monograph is offered for the head to check (owner, 2026-12-01: «we have no
+  // time to let НПП edit their records now»)
+  '6.3': {
+    coverage: 'PARTIAL',
+    from: [
+      { code: 'monograph_ua', keys: ['isbn'], text: 'bibliography' },
+      { code: 'monograph_eu', keys: ['isbn'], text: 'bibliography' },
+    ],
+  },
   // Q1/Q2 is Scopus/WoS by definition
   '7.1': {
     coverage: 'FULL',
@@ -177,6 +187,26 @@ export const DERIVATIONS_2026: Record<string, Derivation> = {
   '7.4': {
     coverage: 'FULL',
     from: [{ code: 'publication_cat_b', keys: ['doi', 'link'], text: 'bibliography' }],
+  },
+  // «з них у відкритому доступі»: no personal form asks it, so every article of
+  // line 7 (7.1, 7.2, 7.4) is offered for the head to check (owner, 2026-12-01)
+  '7.3': {
+    coverage: 'PARTIAL',
+    from: [
+      {
+        code: 'publication_cat_a',
+        when: { field: 'option', in: ['q1', 'q2'] },
+        keys: ['doi', 'link'],
+        text: 'bibliography',
+      },
+      {
+        code: 'publication_cat_a',
+        when: { field: 'option', in: ['q3_4'] },
+        keys: ['doi', 'link'],
+        text: 'bibliography',
+      },
+      { code: 'publication_cat_b', keys: ['doi', 'link'], text: 'bibliography' },
+    ],
   },
   '9': {
     coverage: 'FULL',

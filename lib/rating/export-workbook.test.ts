@@ -188,7 +188,7 @@ describe('buildRatingWorkbook — 5.1 «Я лектор»', () => {
     divisionKey: null,
     gatesRating: true,
   };
-  const flatOf = (s: typeof staff & { gate?: 'pending' | 'zeroed' }) =>
+  const flatOf = (s: typeof staff & { gate?: 'pending' | 'zeroed'; nonLecturer?: boolean }) =>
     cellValues(buildRatingWorkbook(s, [...types, moodle]).getWorksheet('Рейтинг')!).map((r) =>
       r.join('|')
     );
@@ -228,6 +228,15 @@ describe('buildRatingWorkbook — 5.1 «Я лектор»', () => {
     expect(flat.some((r) => r.startsWith('5.1.|') && r.includes('|Виконано|'))).toBe(false);
     expect(
       flat.some((r) => r.startsWith('Всього балів по розділу 5') && r.includes('Не заповнено'))
+    ).toBe(true);
+  });
+
+  // ADMIN marked them «не лектор» for the year (owner, 2026-12-01): done, no entry needed
+  it('reads «Виконано» on 5.1 and its розділ for a «не лектор» with no entry', () => {
+    const flat = flatOf({ ...staff, nonLecturer: true });
+    expect(flat.some((r) => r.startsWith('5.1.|') && r.includes('|Виконано|'))).toBe(true);
+    expect(
+      flat.some((r) => r.startsWith('Всього балів по розділу 5') && r.includes('Виконано'))
     ).toBe(true);
   });
 

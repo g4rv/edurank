@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { RatingYearActions } from '@/components/admin/rating-year-actions';
+import { RatingPartLocks, type LockPart } from '@/components/admin/rating-part-locks';
 import { RATING_YEAR_STATUS_LABELS } from '@/lib/rating/labels';
 import { cn } from '@/lib/utils';
 import { KYIV } from '@/lib/kyiv-time';
@@ -20,6 +21,11 @@ export default async function RatingAdminPage() {
       status: true,
       isActive: true,
       closedAt: true,
+      departmentRatingLockedAt: true,
+      sections: {
+        select: { number: true, title: true, lockedAt: true },
+        orderBy: { number: 'asc' },
+      },
       closedBy: { select: { lastName: true, firstName: true, patronymic: true } },
       _count: { select: { activityTypes: true } },
     },
@@ -27,6 +33,24 @@ export default async function RatingAdminPage() {
   });
 
   const latestYear = templates[0]?.year;
+
+  // Parts of the active open year that can close before it (owner, 2026-12-01)
+  const current = templates.find((t) => t.isActive && t.status === 'OPEN');
+  const day = (d: Date | null) => (d ? d.toLocaleDateString('uk-UA', KYIV) : null);
+  const parts: LockPart[] = current
+    ? [
+        ...current.sections.map((s) => ({
+          key: s.number,
+          title: `Розділ ${s.number}. ${s.title}`,
+          lockedOn: day(s.lockedAt),
+        })),
+        {
+          key: 'department' as const,
+          title: 'Рейтинг кафедри',
+          lockedOn: day(current.departmentRatingLockedAt),
+        },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -114,6 +138,8 @@ export default async function RatingAdminPage() {
           </tbody>
         </table>
       </div>
+
+      {current && <RatingPartLocks year={current.year} parts={parts} />}
     </div>
   );
 }

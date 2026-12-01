@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { loadDisciplineProgress, loadRatingGate } from '@/lib/rating/rating-gate';
+import { loadDisciplineProgress, loadRatingGate, nonLecturerIds } from '@/lib/rating/rating-gate';
 import { DisciplineChecklist } from '@/components/rating/discipline-checklist';
 import { recordTabsFor } from '@/lib/queries/scope';
 import { startPageOf } from '@/lib/divisions/start-page-state';
@@ -133,14 +133,18 @@ export default async function StaffRatingPage({
    * (2026-08-27), which is the part that was wrong; the catalogue beside them
    * was not, and stays.
    */
-  const groups =
-    snapshotGroups ??
-    toAchievementGroups(
-      closed ? [] : await listStaffActivities(id, year),
-      [1, 2, 3, 4, 5],
-      false,
-      catalogue
-    );
+  // Marked «не лектор» for the year: 5.1 reads «Виконано» (owner, 2026-12-01)
+  const nonLecturer = (await nonLecturerIds(db, [id], year)).has(id);
+
+  const live = closed ? [] : await listStaffActivities(id, year);
+  const groups = snapshotGroups ?? toAchievementGroups(live, [1, 2, 3, 4, 5], false, catalogue);
+
+  // ADMIN alone sets and sees an entry's multiplier, in an open year (owner,
+  // 2026-12-01: «instead of duplicating … we would just set a multiplier»)
+  const multipliers =
+    session.user.role === 'ADMIN' && !closed
+      ? Object.fromEntries(live.map((a) => [a.id, a.multiplier]))
+      : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
@@ -173,9 +177,15 @@ export default async function StaffRatingPage({
 
       {adminNote && <FrozenNote>{adminNote}</FrozenNote>}
 
-      <DisciplineChecklist items={disciplines} ofOther />
+      {!nonLecturer && <DisciplineChecklist items={disciplines} ofOther />}
 
-      <RatingTable groups={groups} fill gate={gate} />
+      <RatingTable
+        groups={groups}
+        fill
+        gate={gate}
+        nonLecturer={nonLecturer}
+        multipliers={multipliers}
+      />
     </div>
   );
 }

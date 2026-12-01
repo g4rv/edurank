@@ -207,3 +207,27 @@ describe('saveDepartmentReport', () => {
     });
   });
 });
+
+// Рейтинг кафедри closed before the year (owner, 2026-12-01)
+describe('saveDepartmentReport while the department rating is closed', () => {
+  beforeEach(() => {
+    mockTemplate.mockResolvedValue({
+      year: 2026,
+      status: 'OPEN',
+      departmentRatingLockedAt: new Date('2026-12-01T10:00:00Z'),
+    });
+  });
+
+  it('refuses the завідувач', async () => {
+    mockAuth.mockResolvedValue(HEAD);
+    expect(await saveDepartmentReport(payload())).toEqual({
+      error: expect.stringContaining('Рейтинг кафедри закрито'),
+    });
+    expect(tx.departmentReport.upsert).not.toHaveBeenCalled();
+  });
+
+  it('lets ADMIN save', async () => {
+    mockAuth.mockResolvedValue(ADMIN);
+    expect(await saveDepartmentReport(payload())).toEqual({ success: true, totalScore: 150 });
+  });
+});

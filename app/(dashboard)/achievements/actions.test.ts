@@ -418,6 +418,37 @@ describe('while the rating is closed to НПП', () => {
   });
 });
 
+// A section closed before the year (owner, 2026-12-01: «section 3 closes sooner»)
+describe('while the section is closed', () => {
+  const lockedSection = { number: 3, lockedAt: new Date('2026-12-01T10:00:00Z') };
+  const refusal = { error: expect.stringContaining('Розділ 3 рейтингу закрито') };
+
+  it('refuses createActivity to the НПП', async () => {
+    mockTypeFind.mockResolvedValue({ ...confUkraineType, section: lockedSection });
+    expect(await createActivity('type-1', { title: 'Конференція' })).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('still lets an ADMIN who teaches add their own', async () => {
+    mockTx();
+    mockAuth.mockResolvedValue({ user: { id: 'u', role: 'ADMIN', staffId: 'staff-1' } });
+    mockTypeFind.mockResolvedValue({ ...confUkraineType, section: lockedSection });
+    expect(await createActivity('type-1', { title: 'Конференція' })).toEqual({
+      success: true,
+      score: 10,
+    });
+  });
+
+  it('refuses deleteActivity to the НПП', async () => {
+    mockActivityFind.mockResolvedValue({
+      ...ownActivity,
+      activityType: { ...ownActivity.activityType, section: lockedSection },
+    });
+    expect(await deleteActivity('activity-1')).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+});
+
 // The rating waits for the science plan (owner, 2026-10-05). On the server too:
 // the section page hides the form, but a tab left open still posts it.
 describe('while the science plan is not saved', () => {

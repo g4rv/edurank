@@ -11,11 +11,13 @@ import { isUniqueViolation, parseDbError } from '@/lib/db-error';
 import { canActForDivision } from '@/lib/permissions';
 import { logError } from '@/lib/log';
 import { linkedRatingProblem } from '@/lib/kharakterystyka/freeze';
+import { sectionLockProblem } from '@/lib/rating/section-lock';
 import { freezeFor } from '@/lib/freeze/state';
 import { summarizeEvidence } from '@/lib/rating/evidence-fields';
 import { parseTypeSpecs } from '@/validations/activity-type-spec';
 import { computeScore } from '@/lib/rating/scoring';
 import { recomputeRatingEntries, recomputeRatingEntry } from '@/lib/rating/recompute';
+import { multiplied } from '@/lib/rating/multiplier';
 
 export type UpsertDivisionActivityState = { error: string } | { success: true; score: number };
 
@@ -54,6 +56,7 @@ export async function upsertDivisionActivity(
       evidenceFields: true,
       scoring: true,
       licencePositions: true,
+      section: { select: { number: true, lockedAt: true } },
       template: { select: { year: true, isActive: true, status: true } },
     },
   });
@@ -74,6 +77,9 @@ export async function upsertDivisionActivity(
   }
   const frozen = linkedRatingProblem(await freezeFor(session.user), type.licencePositions);
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, type.section);
+  if (sectionLocked) return { error: sectionLocked };
 
   const staff = await db.staff.findUnique({
     where: { id: staffId },
@@ -121,7 +127,7 @@ export async function upsertDivisionActivity(
     db.$transaction(async (tx) => {
       const live = await tx.activity.findMany({
         where: { staffId, activityTypeId: type.id, year, status: { not: 'REMOVED' } },
-        select: { id: true, score: true, evidence: true },
+        select: { id: true, score: true, evidence: true, multiplier: true },
       });
 
       // Named row wins; otherwise this is a new record for the same cell
@@ -144,10 +150,12 @@ export async function upsertDivisionActivity(
       );
       if (clash) return { duplicate: true as const };
 
+      // ADMIN's multiplier stays with the entry it was set on (owner, 2026-12-01)
+      const finalScore = existing ? multiplied(score, existing.multiplier ?? 1) : score;
       const data = {
         evidence: parsed.data as Prisma.InputJsonValue,
         computedValue,
-        score,
+        score: finalScore,
         status: 'APPROVED' as const,
         submittedByRole: 'DIVISION' as const,
         approvedByUserId: session.user.id,
@@ -168,7 +176,7 @@ export async function upsertDivisionActivity(
                 score: existing.score,
                 evidence: summarizeEvidence(specs.fields, existing.evidence),
               },
-              { score, evidence: evidenceSummary }
+              { score: finalScore, evidence: evidenceSummary }
             ),
           },
         });
@@ -192,7 +200,7 @@ export async function upsertDivisionActivity(
       }
 
       await recomputeRatingEntry(tx, staffId, year);
-      return { ok: true as const };
+      return { ok: true as const, score: finalScore };
     });
 
   // The retry-on-unique-violation that used to live here is gone with the index
@@ -218,7 +226,7 @@ export async function upsertDivisionActivity(
   if ('cap' in result) return { error: `Не більше ${result.cap} записів цього показника на рік` };
 
   revalidatePath('/division-data');
-  return { success: true, score };
+  return { success: true, score: result.score };
 }
 
 export type ClearDivisionActivityState = { error: string } | { success: true };
@@ -246,6 +254,7 @@ export async function clearDivisionActivity(
           label: true,
           verifyingDivisionId: true,
           licencePositions: true,
+          section: { select: { number: true, lockedAt: true } },
           template: { select: { status: true } },
         },
       },
@@ -267,6 +276,9 @@ export async function clearDivisionActivity(
     activity.activityType.licencePositions
   );
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, activity.activityType.section);
+  if (sectionLocked) return { error: sectionLocked };
 
   try {
     await db.$transaction(async (tx) => {
@@ -334,6 +346,7 @@ export async function batchUpsertDivisionActivity(
       evidenceFields: true,
       scoring: true,
       licencePositions: true,
+      section: { select: { number: true, lockedAt: true } },
       template: { select: { year: true, isActive: true, status: true } },
     },
   });
@@ -354,6 +367,9 @@ export async function batchUpsertDivisionActivity(
   }
   const frozen = linkedRatingProblem(await freezeFor(session.user), type.licencePositions);
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, type.section);
+  if (sectionLocked) return { error: sectionLocked };
 
   const staffList = await db.staff.findMany({
     where: { id: { in: staffIds } },
@@ -436,7 +452,7 @@ export async function batchUpsertDivisionActivity(
             year,
             status: { not: 'REMOVED' },
           },
-          select: { id: true, score: true, evidence: true },
+          select: { id: true, score: true, evidence: true, multiplier: true },
         });
         // Re-running the same batch corrects its own rows rather than doubling
         // them; a different project for the same person becomes a new row.
@@ -444,10 +460,12 @@ export async function batchUpsertDivisionActivity(
           (a) => summarizeEvidence(specs.fields, a.evidence) === row.summary
         );
 
+        // ADMIN's multiplier stays with the entry it was set on (owner, 2026-12-01)
+        const finalScore = existing ? multiplied(row.score, existing.multiplier ?? 1) : row.score;
         const data = {
           evidence: row.evidence,
           computedValue: row.computedValue,
-          score: row.score,
+          score: finalScore,
           status: 'APPROVED' as const,
           submittedByRole: 'DIVISION' as const,
           approvedByUserId: session.user.id,
@@ -468,7 +486,7 @@ export async function batchUpsertDivisionActivity(
                   score: existing.score,
                   evidence: summarizeEvidence(specs.fields, existing.evidence),
                 },
-                { score: row.score, evidence: row.summary }
+                { score: finalScore, evidence: row.summary }
               ),
             },
           });
