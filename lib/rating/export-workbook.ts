@@ -51,6 +51,8 @@ export interface ExportStaffData {
    * exist, so a line and the warning under it never disagree.
    */
   gate?: 'pending' | 'zeroed';
+  /** ADMIN marked them «не лектор» for the year: 5.1 reads «Виконано» with no entry (owner, 2026-12-01) */
+  nonLecturer?: boolean;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -246,7 +248,7 @@ export function buildRatingWorkbook(
           type.label,
           '',
           type.coefficientNote ?? '',
-          scoreByCode.has(type.code) && !staff.gate ? DONE : NOT_DONE,
+          staff.nonLecturer || (scoreByCode.has(type.code) && !staff.gate) ? DONE : NOT_DONE,
           division,
         ]);
         styleTableRow(row);
@@ -303,7 +305,9 @@ export function buildRatingWorkbook(
     // A розділ of 5.1 alone has nothing to add up — it repeats the status
     if (sectionTypes.every((t) => t.gatesRating)) {
       totalRow.getCell(5).value =
-        !staff.gate && sectionTypes.every((t) => scoreByCode.has(t.code)) ? DONE : NOT_DONE;
+        staff.nonLecturer || (!staff.gate && sectionTypes.every((t) => scoreByCode.has(t.code)))
+          ? DONE
+          : NOT_DONE;
     } else {
       const result = columnSum(ws, firstItemRow, lastItemRow);
       sectionResults.push(result);

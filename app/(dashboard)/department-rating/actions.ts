@@ -11,6 +11,7 @@ import { auditSnapshot } from '@/lib/department-rating/audit-snapshot';
 import { reportTotal, valuesProblem } from '@/lib/department-rating/score';
 import { listDepartmentIndicators, readValues } from '@/lib/queries/get-department-report';
 import { closedYearProblem } from '@/lib/stake/writable-year';
+import { departmentRatingLockProblem } from '@/lib/rating/section-lock';
 import { departmentReportSchema, readNarrative } from '@/validations/department-report';
 import type { Prisma } from '@/lib/generated/prisma/client';
 
@@ -44,11 +45,14 @@ export async function saveDepartmentReport(payload: unknown): Promise<Department
   if (closed) return { error: closed };
   const template = await db.ratingTemplate.findFirst({
     where: { isActive: true },
-    select: { status: true },
+    select: { status: true, departmentRatingLockedAt: true },
   });
   if (template?.status === 'CLOSED') {
     return { error: 'Рейтинговий рік закрито. Звіт не редагується' };
   }
+  // Closed before the year (owner, 2026-12-01): ADMIN only
+  const locked = departmentRatingLockProblem(session.user.role, template?.departmentRatingLockedAt);
+  if (locked) return { error: locked };
 
   const [department, indicators, previous] = await Promise.all([
     db.department.findUnique({ where: { id: departmentId }, select: { id: true, name: true } }),

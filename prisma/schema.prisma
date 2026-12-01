@@ -537,9 +537,11 @@ model RatingTemplate {
   isActive Boolean          @default(false)
   status   RatingYearStatus @default(OPEN)
 
-  closedAt       DateTime?
-  closedByUserId String?
-  closedBy       Staff?    @relation("TemplateCloser", fields: [closedByUserId], references: [id])
+  closedAt                 DateTime?
+  closedByUserId           String?
+  /// Рейтинг кафедри closed before the year closes (owner, 2026-12-01): only ADMIN saves a report.
+  departmentRatingLockedAt DateTime?
+  closedBy                 Staff?    @relation("TemplateCloser", fields: [closedByUserId], references: [id])
 
   sections      RatingSection[]
   activityTypes ActivityType[]
@@ -554,6 +556,9 @@ model RatingSection {
   template   RatingTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
   number     Int // 1–5
   title      String
+  /// Closed for changes before the year closes (owner, 2026-12-01: «section 3 closes sooner»).
+  /// Only ADMIN adds, deletes or discards an entry of it. Null = open.
+  lockedAt   DateTime?
 
   activityTypes ActivityType[]
 
@@ -648,7 +653,10 @@ model Activity {
 
   evidence      Json
   computedValue Float
-  score         Float // computedValue × coefficient; recomputed and frozen at approval
+  score         Float // computedValue × coefficient × multiplier; recomputed and frozen at approval
+  /// ADMIN's whole-number multiplier on this one entry (owner, 2026-12-01); `score` already
+  /// includes it, so the base is score ÷ multiplier. See lib/rating/multiplier.ts.
+  multiplier    Int   @default(1)
 
   // Every writer sets this explicitly, so the default is never reached in
   // practice — see the note on ActivityStatus before treating it as a queue

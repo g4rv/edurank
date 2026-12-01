@@ -59,6 +59,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   KharakterystykaEntry: 'Запис характеристики',
   NonLecturer: 'Не лектор (5.1)',
   Qualification: 'Підвищення кваліфікації / стажування',
+  RatingSection: 'Розділ рейтингу',
   RatingTemplate: 'Рейтинговий рік',
   SciencePlan: 'План наукової роботи',
   SciencePlanRow: 'Рядок плану науки',

@@ -9,6 +9,7 @@ import { db } from '@/lib/db';
 import { KYIV } from '@/lib/kyiv-time';
 import { getDepartmentReport } from '@/lib/queries/get-department-report';
 import { getDepartmentDerived } from '@/lib/queries/get-department-derived';
+import { departmentRatingLockProblem } from '@/lib/rating/section-lock';
 import { EMPTY_NARRATIVE } from '@/validations/department-report';
 
 /**
@@ -34,7 +35,7 @@ export default async function DepartmentReportPage({
 
   const template = await db.ratingTemplate.findFirst({
     where: { isActive: true },
-    select: { year: true, status: true },
+    select: { year: true, status: true, departmentRatingLockedAt: true },
   });
   if (!template) notFound();
   const { year } = template;
@@ -43,7 +44,10 @@ export default async function DepartmentReportPage({
   if (!view) notFound();
 
   const closed = template.status === 'CLOSED';
-  const editable = access.canEdit && !closed;
+  // Closed before the year (owner, 2026-12-01): only ADMIN still edits
+  const locked =
+    !closed && !!departmentRatingLockProblem(session.user.role, template.departmentRatingLockedAt);
+  const editable = access.canEdit && !closed && !locked;
 
   // What the staff's personal ratings hold for each linked line (owner,
   // 2026-11-16). The open year only: a closed report shows what was saved.
@@ -88,7 +92,9 @@ export default async function DepartmentReportPage({
         {derived &&
           ` Власні досягнення в рейтингу НПП внесли ${derived.enteredCount} з ${derived.staffCount} штатних НПП кафедри.`}
         {closed && ' Рейтинговий рік закрито — звіт не редагується.'}
+        {locked && ' Рейтинг кафедри закрито для змін — звіт не редагується.'}
         {!closed &&
+          !locked &&
           !access.canEdit &&
           ' Звіт заповнює завідувач кафедри або заступник з наукової роботи.'}
       </p>

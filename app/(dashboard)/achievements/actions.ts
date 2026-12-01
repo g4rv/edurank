@@ -24,6 +24,7 @@ import { computeScore } from '@/lib/rating/scoring';
 import { logError } from '@/lib/log';
 import { NPP_RATING_CLOSED_DETAIL, NPP_RATING_OPEN } from '@/lib/rating/npp-access';
 import { linkedRatingProblem } from '@/lib/kharakterystyka/freeze';
+import { sectionLockProblem } from '@/lib/rating/section-lock';
 import { freezeFor } from '@/lib/freeze/state';
 import { getSciencePlanGate } from '@/lib/queries/get-science-plan-gate';
 import { PLAN_GATE_DETAIL } from '@/lib/science/plan-gate';
@@ -103,6 +104,7 @@ export async function createActivity(
       evidenceFields: true,
       scoring: true,
       licencePositions: true,
+      section: { select: { number: true, lockedAt: true } },
       template: { select: { year: true, isActive: true, status: true } },
     },
   });
@@ -113,6 +115,9 @@ export async function createActivity(
   // everybody but ADMIN and the whitelist (lib/kharakterystyka/freeze.ts).
   const frozen = linkedRatingProblem(await freezeFor(session.user), type.licencePositions);
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, type.section);
+  if (sectionLocked) return { error: sectionLocked };
   if (!type.template.isActive || type.template.status !== 'OPEN') {
     return { error: 'Рейтинговий рік закрито для подання' };
   }
@@ -326,6 +331,7 @@ export async function deleteActivity(activityId: string): Promise<DeleteActivity
           code: true,
           label: true,
           licencePositions: true,
+          section: { select: { number: true, lockedAt: true } },
           template: { select: { status: true } },
         },
       },
@@ -338,6 +344,9 @@ export async function deleteActivity(activityId: string): Promise<DeleteActivity
     activity.activityType.licencePositions
   );
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, activity.activityType.section);
+  if (sectionLocked) return { error: sectionLocked };
   if (activity.submittedByRole !== 'NPP' || activity.status !== 'APPROVED') {
     return { error: 'Це досягнення не можна видалити' };
   }

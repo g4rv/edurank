@@ -472,6 +472,9 @@ pnpm db:department-rating-derivation  # one-off, after migrate deploy: links
                       #   Рейтинг кафедри lines to the personal indicators they are
                       #   counted from. Create-only, every year whose line is still
                       #   the 2026 one. Report first; --apply.
+                      #   Re-run after 2026-12-01: adds 6.3 (every monograph) and 7.3
+                      #   (every article of line 7) as PARTIAL hints — no personal form
+                      #   asks «indexed» or «open access».
 pnpm db:science-catalogue  # how PRODUCTION gets Додаток III: creates the
                       #   2026/2027 рік and any missing вид роботи, CREATE-ONLY —
                       #   never updates or deletes a row an admin edited. Not the
@@ -774,6 +777,10 @@ Rules that are easy to get wrong:
   them out of «Не вистачає записів». Not to be confused with an ENTRY saved with «Я
   лектор» off (the «Є «не лектор»» tab). Re-running `db:import-disciplines` replaces
   an edited list from the file; the mark is untouched.
+  **Their 5.1 reads «✓ Виконано»** (owner, 2026-12-01): `loadFilledGate` is open for them
+  (the sidebar, Розділ 5's header), and the rating table and the Excel form take a
+  `nonLecturer` flag (`nonLecturerIds`); their «owed disciplines» checklist is hidden. A
+  newcomer still reads what is really filled.
 - **A box can be required only in some state of the form** — `requiredWhen` on
   any kind: `{ field, in }` (a select's answer), `{ field, checked }` (a switch;
   the box is also hidden and dropped while it is off) or `{ field, empty }`
@@ -839,6 +846,31 @@ db:rating-3-12-role` — the role of old entries by the owner's rule: whoever en
   post; a headship counts as a post. `effectiveAdminPosition` (the highest)
   is no longer what the rating pays.
 - **Closed years are read-only** and render from `RatingEntry.snapshot`. Appeals go through ADMIN `reopenYear` → fix → close again.
+- **ADMIN can multiply ONE entry's points** (owner, 2026-12-01: «instead of duplicating
+  the same article details … we would just set a multiplier» — 3.19's журнал issues).
+  `Activity.multiplier`, a whole number 1–20, default 1; **`score` stores the multiplied
+  points**, so every total, ranking, chart, Excel and snapshot follows unchanged, and
+  the base is `score ÷ multiplier` (`lib/rating/multiplier.ts`). Set with the «×N» under
+  the points on `/staff/[id]/rating` (`setActivityMultiplier` in
+  `app/(dashboard)/moderation/actions.ts`, ADMIN only, open year, APPROVED, audited). **Only
+  ADMIN sees it** — the НПП and everybody else see the points alone, and only that page
+  receives the multipliers. Not on a PROFILE_DERIVED row (the sync rewrites it) nor on
+  5.1. A division editing the entry on «Дані відділу» keeps it (`upsertDivisionActivity`,
+  `batchUpsertDivisionActivity`). «Не більше N» still counts records, and Характеристика
+  and Рейтинг кафедри count works, so a ×3 entry is still one there.
+- **A section, or Рейтинг кафедри, can close BEFORE the year** (owner, 2026-12-01:
+  «section 3 closes sooner»). On `/admin/rating`, under the years, «Закрити частину N
+  року раніше» lists the active open year's sections and Рейтинг кафедри, each with
+  «Закрити» / «Відкрити» (`setSectionLock`, `setDepartmentRatingLock`, ADMIN only,
+  audited). Stored as `RatingSection.lockedAt` and `RatingTemplate.departmentRatingLockedAt`.
+  A closed section: **only ADMIN** adds, deletes or discards an entry of it — the НПП
+  (`createActivity` / `deleteActivity`), the divisions (all three «Дані відділу» writes)
+  and the moderators (`removeActivity`) are refused by `sectionLockProblem`
+  (`lib/rating/section-lock.ts`); the section page shows a note, no form, no delete. A
+  closed Рейтинг кафедри: only ADMIN saves (`departmentRatingLockProblem`), the page is
+  read-only for the head. No whitelist. Closing the year closes everything anyway;
+  reopening it leaves these as they were. Known: «Дані відділу» and /moderation still
+  draw their buttons — the server refuses with the sentence.
 
 ### Indicators live in the database, not in code
 

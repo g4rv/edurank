@@ -1,7 +1,7 @@
 import { RATED } from '@/lib/staff/external-part-timer';
 import { expectedInRating } from '@/lib/staff/newcomer';
 import JSZip from 'jszip';
-import { blockedStaff } from '@/lib/rating/rating-gate';
+import { blockedStaff, nonLecturerIds } from '@/lib/rating/rating-gate';
 import { auth } from '@/lib/auth';
 import { pageAccessFor } from '@/lib/divisions/page-access-state';
 import { db } from '@/lib/db';
@@ -159,6 +159,12 @@ export async function GET(request: Request) {
     staffList.map((s) => s.id),
     template.year
   );
+  // Marked «не лектор» for the year: 5.1 reads «Виконано» (owner, 2026-12-01)
+  const nonLecturers = await nonLecturerIds(
+    db,
+    staffList.map((s) => s.id),
+    template.year
+  );
   const gateOf = (id: string) =>
     !blocked.has(id) ? undefined : template.status === 'CLOSED' ? 'zeroed' : 'pending';
 
@@ -179,6 +185,7 @@ export async function GET(request: Request) {
         year: template.year,
         activities: activitiesByStaff.get(staff.id) ?? [],
         gate: gateOf(staff.id),
+        nonLecturer: nonLecturers.has(staff.id),
       },
       exportTypes
     );
@@ -200,6 +207,7 @@ export async function GET(request: Request) {
         year: template.year,
         activities: activitiesByStaff.get(staff.id) ?? [],
         gate: gateOf(staff.id),
+        nonLecturer: nonLecturers.has(staff.id),
       },
       exportTypes
     );

@@ -1002,3 +1002,134 @@ export async function reopenYear(year: number): Promise<RatingAdminState> {
         : `Рік ${year} знову відкрито`,
   };
 }
+
+// ─── Closing a part before the year ──────────────────────────────────────────
+
+/**
+ * Close (or open again) one section of an OPEN year before the year closes
+ * (owner, 2026-12-01: «section 3 closes sooner»). While it is closed nobody but
+ * ADMIN adds, deletes or discards an entry of it — `sectionLockProblem`.
+ * Closing the year closes everything whatever this says.
+ */
+export async function setSectionLock(
+  year: number,
+  sectionNumber: number,
+  locked: boolean
+): Promise<RatingAdminState> {
+  const session = await requireAdmin();
+  if (!session) return { error: 'Недостатньо прав' };
+
+  const template = await db.ratingTemplate.findUnique({
+    where: { year },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      sections: {
+        where: { number: sectionNumber },
+        select: { id: true, number: true, title: true, lockedAt: true },
+      },
+    },
+  });
+  if (!template) return { error: 'Шаблон не знайдено' };
+  if (template.status !== 'OPEN') return { error: 'Рейтинговий рік закрито' };
+  const section = template.sections[0];
+  if (!section) return { error: 'Розділ не знайдено' };
+
+  const message = locked
+    ? `Розділ ${section.number} закрито для змін`
+    : `Розділ ${section.number} знову відкрито`;
+  if (!!section.lockedAt === locked) return { success: true, message };
+
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.ratingSection.update({
+        where: { id: section.id },
+        data: { lockedAt: locked ? new Date() : null },
+      });
+      await tx.auditLog.create({
+        data: {
+          action: 'UPDATE',
+          entity: 'RatingSection',
+          entityId: section.id,
+          label: `${template.name} — Розділ ${section.number}. ${section.title}`,
+          userId: session.user.id,
+          changes: diffChanges({ locked: !locked }, { locked }),
+        },
+      });
+    });
+  } catch (e) {
+    return {
+      error: parseDbError(
+        e,
+        'Не вдалося змінити розділ. Зміни не застосовано',
+        'rating.setSectionLock',
+        {
+          userId: session.user.id,
+        }
+      ),
+    };
+  }
+
+  revalidateRating();
+  revalidatePath('/achievements', 'layout');
+  return { success: true, message };
+}
+
+/**
+ * Close (or open again) Рейтинг кафедри of an OPEN year before the year closes
+ * (owner, 2026-12-01). While it is closed only ADMIN saves a report —
+ * `departmentRatingLockProblem`.
+ */
+export async function setDepartmentRatingLock(
+  year: number,
+  locked: boolean
+): Promise<RatingAdminState> {
+  const session = await requireAdmin();
+  if (!session) return { error: 'Недостатньо прав' };
+
+  const template = await db.ratingTemplate.findUnique({
+    where: { year },
+    select: { id: true, name: true, status: true, departmentRatingLockedAt: true },
+  });
+  if (!template) return { error: 'Шаблон не знайдено' };
+  if (template.status !== 'OPEN') return { error: 'Рейтинговий рік закрито' };
+
+  const message = locked ? 'Рейтинг кафедри закрито для змін' : 'Рейтинг кафедри знову відкрито';
+  if (!!template.departmentRatingLockedAt === locked) return { success: true, message };
+
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.ratingTemplate.update({
+        where: { id: template.id },
+        data: { departmentRatingLockedAt: locked ? new Date() : null },
+      });
+      await tx.auditLog.create({
+        data: {
+          action: 'UPDATE',
+          entity: 'RatingTemplate',
+          entityId: template.id,
+          label: template.name,
+          userId: session.user.id,
+          changes: diffChanges(
+            { departmentRatingLocked: !locked },
+            { departmentRatingLocked: locked }
+          ),
+        },
+      });
+    });
+  } catch (e) {
+    return {
+      error: parseDbError(
+        e,
+        'Не вдалося змінити рейтинг кафедри. Зміни не застосовано',
+        'rating.setDepartmentRatingLock',
+        { userId: session.user.id }
+      ),
+    };
+  }
+
+  revalidateRating();
+  revalidatePath('/department-rating', 'layout');
+  return { success: true, message };
+}

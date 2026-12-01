@@ -174,6 +174,7 @@ export const FIELD_LABELS: Record<string, string> = {
   evidence: 'Дані досягнення',
   computedValue: 'Обчислене значення',
   score: 'Бали',
+  multiplier: 'Множник балів',
   status: 'Статус',
   submittedByRole: 'Подано',
   approvedAt: 'Підтверджено',
@@ -192,6 +193,7 @@ export const FIELD_LABELS: Record<string, string> = {
   entityFirstEntry: 'Внесення групою',
   gatesRating: 'Обов’язковий для зарахування року',
   closedAt: 'Рік закрито',
+  departmentRatingLocked: 'Рейтинг кафедри закрито для змін',
   code: 'Код показника',
   licencePositions: 'Позиції ліцензійних умов',
   // Характеристика — evidence typed by hand or carried in from the pre-2025
@@ -322,6 +324,10 @@ export const ENTITY_FIELD_LABELS: Record<string, Record<string, string>> = {
   },
   NonLecturer: {
     nonLecturer: 'Не лектор',
+  },
+  // A part of the year closed before the year (owner, 2026-12-01)
+  RatingSection: {
+    locked: 'Закрито для змін',
   },
   AdmittedStudent: {
     name: 'ПІБ',

@@ -10,6 +10,7 @@ import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
 import { linkedRatingProblem } from '@/lib/kharakterystyka/freeze';
 import { freezeFor } from '@/lib/freeze/state';
 import { FrozenNote } from '@/components/kharakterystyka/frozen-note';
+import { sectionLockProblem } from '@/lib/rating/section-lock';
 import { getSciencePlanGate } from '@/lib/queries/get-science-plan-gate';
 import { PlanGateNote } from '@/components/rating/plan-gate-note';
 import { RatingGateNote } from '@/components/rating/rating-gate-note';
@@ -17,6 +18,7 @@ import {
   loadDisciplineProgress,
   loadFilledGate,
   loadRatingGate,
+  nonLecturerIds,
   type DisciplineItem,
   type RatingGate,
 } from '@/lib/rating/rating-gate';
@@ -152,7 +154,24 @@ export default async function AchievementsSectionPage({
   // What is closed to this viewer (lib/freeze): the delete buttons, the form's
   // indicator list and the note below all read the same answer.
   const freeze = await freezeFor(session.user);
-  const groups = toAchievementGroups(activities, undefined, canManage, undefined, freeze);
+  // The section closed before the year (owner, 2026-12-01): read-only for all but ADMIN
+  const sectionRow = await db.ratingSection.findFirst({
+    where: { template: { year: template.year }, number: section },
+    select: { lockedAt: true },
+  });
+  const sectionClosed =
+    canManage &&
+    !!sectionLockProblem(session.user.role, {
+      number: section,
+      lockedAt: sectionRow?.lockedAt ?? null,
+    });
+  const groups = toAchievementGroups(
+    activities,
+    undefined,
+    canManage && !sectionClosed,
+    undefined,
+    freeze
+  );
 
   const submittableTypes = canManage
     ? template.activityTypes
@@ -192,9 +211,11 @@ export default async function AchievementsSectionPage({
   const done = gatingOnly ? (await loadFilledGate(db, staffId, template.year)).open : undefined;
 
   // Not «section 5»: whichever section holds the indicator that asks for them
-  const holdsDisciplines = template.activityTypes.some(
-    (t) => t.section.number === section && hasDisciplineField(fieldsOf(t))
-  );
+  // Nothing of 5.1 is asked of a «не лектор» (owner, 2026-11-30), so no list of what is owed
+  const holdsDisciplines =
+    template.activityTypes.some(
+      (t) => t.section.number === section && hasDisciplineField(fieldsOf(t))
+    ) && !(await nonLecturerIds(db, [staffId], template.year)).has(staffId);
 
   const frozenHere = canManage
     ? template.activityTypes.filter(
@@ -215,12 +236,19 @@ export default async function AchievementsSectionPage({
         done={done}
         action={
           <AddAchievementForm
-            types={submittableTypes}
+            types={sectionClosed ? [] : submittableTypes}
             title={`Розділ ${section}. ${SECTION_TITLES[section]}`}
             ratingYear={template.year}
           />
         }
       />
+
+      {sectionClosed && (
+        <FrozenNote>
+          Розділ {section} закрито для змін: записи можна переглядати, але не додавати й не
+          видаляти.
+        </FrozenNote>
+      )}
 
       {frozenHere > 0 && (
         <FrozenNote>

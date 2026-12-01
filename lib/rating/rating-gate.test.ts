@@ -3,7 +3,9 @@ import { uniqueDisciplines } from '@/lib/disciplines/assigned';
 import {
   blockedStaff,
   evaluateGate,
+  loadFilledGate,
   loadRatingGate,
+  nonLecturerIds,
   ratingGate,
   ratingGateDetail,
   type GatingRow,
@@ -144,5 +146,17 @@ describe('«не лектор» for the year (owner, 2026-11-30)', () => {
   it('gets no warning', async () => {
     expect((await loadRatingGate(fakeTx(['p1']), 'p1', 2026)).open).toBe(true);
     expect((await loadRatingGate(fakeTx([]), 'p1', 2026)).open).toBe(false);
+  });
+
+  // Owner, 2026-12-01: «should have a checkmark so they done the 5.1»
+  it('reads as filled — the «Виконано» mark — only in the year given', async () => {
+    expect((await loadFilledGate(fakeTx(['p1']), 'p1', 2026)).open).toBe(true);
+    expect((await loadFilledGate(fakeTx(['p1']), 'p1', 2027)).open).toBe(false);
+    expect((await loadFilledGate(fakeTx([]), 'p1', 2026)).open).toBe(false);
+  });
+
+  it('nonLecturerIds names the marked people of the year', async () => {
+    expect([...(await nonLecturerIds(fakeTx(['p1']), ['p1', 'p2'], 2026))]).toEqual(['p1']);
+    expect([...(await nonLecturerIds(fakeTx(['p1']), ['p1'], 2027))]).toEqual([]);
   });
 });

@@ -36,6 +36,7 @@ import {
   checkRestoreActivity,
   removeActivity,
   restoreActivity,
+  setActivityMultiplier,
   setActivityVerified,
 } from './actions';
 import { doiClash } from '@/lib/rating/reused-doi';
@@ -365,5 +366,116 @@ describe('checkRestoreActivity', () => {
   it('is ADMIN only', async () => {
     mockAuth.mockResolvedValue(nnvEditorSession);
     expect(await checkRestoreActivity('activity-1')).toEqual({ error: 'Недостатньо прав' });
+  });
+});
+
+// A section closed before the year (owner, 2026-12-01): only ADMIN discards in it
+describe('removeActivity while the section is closed', () => {
+  const lockedSection = { number: 3, lockedAt: new Date('2026-12-01T10:00:00Z') };
+  const locked = {
+    ...approvedActivity,
+    activityType: { ...approvedActivity.activityType, section: lockedSection },
+  };
+
+  it('refuses a moderating division', async () => {
+    mockAuth.mockResolvedValue(nnvEditorSession);
+    mockStaffFind.mockResolvedValue({ division: { canModerateRating: true } });
+    mockActivityFind.mockResolvedValue(locked);
+    expect(await removeActivity('activity-1', 'причина')).toEqual({
+      error: expect.stringContaining('Розділ 3 рейтингу закрито'),
+    });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('lets ADMIN discard', async () => {
+    mockActivityFind.mockResolvedValue(locked);
+    mockTx();
+    expect(await removeActivity('activity-1', 'причина')).toEqual({ success: true });
+  });
+});
+
+// ADMIN multiplies one entry (owner, 2026-12-01): «instead of duplicating … we
+// would just set a multiplier»
+describe('setActivityMultiplier', () => {
+  const entry = {
+    id: 'activity-1',
+    staffId: 'staff-1',
+    year: 2026,
+    score: 200,
+    multiplier: 1,
+    status: 'APPROVED',
+    activityType: {
+      label: 'Робота по виданню журналів «Б»',
+      inputSource: 'DIVISION_MANAGED',
+      template: { status: 'OPEN' },
+    },
+  };
+
+  beforeEach(() => {
+    mockActivityFind.mockResolvedValue(entry);
+  });
+
+  it('is ADMIN only', async () => {
+    mockAuth.mockResolvedValue(nnvEditorSession);
+    expect(await setActivityMultiplier('activity-1', 3)).toEqual({ error: 'Недостатньо прав' });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('multiplies that one entry, recomputes the total and audits', async () => {
+    const tx = mockTx();
+    expect(await setActivityMultiplier('activity-1', 3)).toEqual({ success: true, score: 600 });
+    expect(tx.activity.update).toHaveBeenCalledWith({
+      where: { id: 'activity-1' },
+      data: { multiplier: 3, score: 600 },
+    });
+    expect(tx.ratingEntry.upsert).toHaveBeenCalled();
+    expect(tx.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        entity: 'Activity',
+        entityId: 'activity-1',
+        changes: { multiplier: { from: 1, to: 3 }, score: { from: 200, to: 600 } },
+      }),
+    });
+  });
+
+  it('takes a multiplier back down from the stored score', async () => {
+    mockActivityFind.mockResolvedValue({ ...entry, score: 600, multiplier: 3 });
+    const tx = mockTx();
+    expect(await setActivityMultiplier('activity-1', 1)).toEqual({ success: true, score: 200 });
+    expect(tx.activity.update).toHaveBeenCalledWith({
+      where: { id: 'activity-1' },
+      data: { multiplier: 1, score: 200 },
+    });
+  });
+
+  it('refuses anything but a whole number from 1 to 20', async () => {
+    for (const n of [0, 1.5, 21]) {
+      expect(await setActivityMultiplier('activity-1', n)).toEqual({
+        error: 'Множник — ціле число від 1 до 20',
+      });
+    }
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses a profile-synced entry, a discarded one and a closed year', async () => {
+    mockActivityFind.mockResolvedValue({
+      ...entry,
+      activityType: { ...entry.activityType, inputSource: 'PROFILE_DERIVED' },
+    });
+    expect(await setActivityMultiplier('activity-1', 2)).toEqual({
+      error: 'Цей запис береться з профілю, множник до нього не застосовується',
+    });
+    mockActivityFind.mockResolvedValue({ ...entry, status: 'REMOVED' });
+    expect(await setActivityMultiplier('activity-1', 2)).toEqual({
+      error: 'Множник можна задати лише зарахованому запису',
+    });
+    mockActivityFind.mockResolvedValue({
+      ...entry,
+      activityType: { ...entry.activityType, template: { status: 'CLOSED' } },
+    });
+    expect(await setActivityMultiplier('activity-1', 2)).toEqual({
+      error: 'Рейтинговий рік закрито',
+    });
+    expect(mockTransaction).not.toHaveBeenCalled();
   });
 });

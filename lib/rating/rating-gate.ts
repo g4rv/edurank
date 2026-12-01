@@ -232,12 +232,23 @@ async function exemptFromGate(
       where: { id: { in: [...staffIds] }, pedagogicalExperience: 0 },
       select: { id: true },
     }),
-    tx.nonLecturer.findMany({
-      where: { staffId: { in: [...staffIds] }, year },
-      select: { staffId: true },
-    }),
+    nonLecturerIds(tx, staffIds, year),
   ]);
-  return new Set([...newcomers.map((r) => r.id), ...nonLecturers.map((r) => r.staffId)]);
+  return new Set([...newcomers.map((r) => r.id), ...nonLecturers]);
+}
+
+/** Of these people, whoever ADMIN marked «не лектор» for `year` */
+export async function nonLecturerIds(
+  tx: Prisma.TransactionClient,
+  staffIds: readonly string[],
+  year: number
+): Promise<Set<string>> {
+  if (staffIds.length === 0) return new Set();
+  const rows = await tx.nonLecturer.findMany({
+    where: { staffId: { in: [...staffIds] }, year },
+    select: { staffId: true },
+  });
+  return new Set(rows.map((r) => r.staffId));
 }
 
 /** The gate for one person in the year of the given template — open for the exempt */
@@ -251,9 +262,11 @@ export async function loadRatingGate(
 }
 
 /**
- * Whether the person has filled every gating indicator, whoever they are — what
- * a «Виконано» mark says. `loadRatingGate` is what WARNS, and never a newcomer or a
- * «не лектор».
+ * What a «Виконано» mark says: the person has filled every gating indicator — or
+ * ADMIN marked them «не лектор» for the year, which counts as done (owner,
+ * 2026-12-01: «should have a checkmark so they done the 5.1»). A newcomer is NOT
+ * done by being one: the mark reads what is there. `loadRatingGate` is what
+ * WARNS, and never a newcomer or a «не лектор».
  */
 export async function loadFilledGate(
   tx: Prisma.TransactionClient,
@@ -262,6 +275,7 @@ export async function loadFilledGate(
 ): Promise<RatingGate> {
   const gating = await loadGatingRows(tx, year);
   if (gating.length === 0) return { open: true };
+  if ((await nonLecturerIds(tx, [staffId], year)).has(staffId)) return { open: true };
   const inputs = await loadGateInputs(tx, [staffId], year, gating);
   return evaluateGate({ gating, ...inputs.get(staffId)! });
 }

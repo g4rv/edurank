@@ -8,6 +8,8 @@ import { diffChanges } from '@/lib/audit';
 import { parseDbError } from '@/lib/db-error';
 import { canModerateRating } from '@/lib/rating/moderation';
 import { linkedRatingProblem } from '@/lib/kharakterystyka/freeze';
+import { sectionLockProblem } from '@/lib/rating/section-lock';
+import { multiplierProblem, rescored } from '@/lib/rating/multiplier';
 import { freezeFor } from '@/lib/freeze/state';
 import { recomputeRatingEntry } from '@/lib/rating/recompute';
 import { doiClash } from '@/lib/rating/reused-doi';
@@ -49,6 +51,7 @@ export async function removeActivity(
         select: {
           label: true,
           licencePositions: true,
+          section: { select: { number: true, lockedAt: true } },
           template: { select: { status: true } },
         },
       },
@@ -61,6 +64,9 @@ export async function removeActivity(
     activity.activityType.licencePositions
   );
   if (frozen) return { error: frozen };
+  // A section closed before the year (owner, 2026-12-01): ADMIN only
+  const sectionLocked = sectionLockProblem(session.user.role, activity.activityType.section);
+  if (sectionLocked) return { error: sectionLocked };
   if (activity.submittedByRole !== 'NPP' || activity.status !== 'APPROVED') {
     return { error: 'Це досягнення не можна відхилити' };
   }
@@ -408,4 +414,89 @@ export async function getSubmissionDetail(activityId: string): Promise<Submissio
       items: evidenceItems(parsed.success ? parsed.data : [], activity.evidence),
     },
   };
+}
+
+export type SetMultiplierState = { error: string } | { success: true; score: number };
+
+/**
+ * ADMIN multiplies ONE entry's points (owner, 2026-12-01): «instead of
+ * duplicating the same article details, link, name, position we would just set
+ * a multiplier». Whole numbers 1–20; only this entry, never the indicator or the
+ * person's other entries. `score` stores the multiplied points, so every total
+ * follows; the base is the stored score ÷ the old multiplier
+ * (`lib/rating/multiplier.ts`). Not on a profile-synced row — the sync would
+ * rewrite it. Open year only. ADMIN bypasses the freezes and section locks, as
+ * everywhere else.
+ */
+export async function setActivityMultiplier(
+  activityId: string,
+  multiplier: number
+): Promise<SetMultiplierState> {
+  const session = await auth();
+  if (!session) redirect('/login');
+  if (session.user.role !== 'ADMIN') return { error: 'Недостатньо прав' };
+
+  const problem = multiplierProblem(multiplier);
+  if (problem) return { error: problem };
+
+  const activity = await db.activity.findUnique({
+    where: { id: activityId },
+    select: {
+      id: true,
+      staffId: true,
+      year: true,
+      score: true,
+      multiplier: true,
+      status: true,
+      activityType: {
+        select: { label: true, inputSource: true, template: { select: { status: true } } },
+      },
+    },
+  });
+  if (!activity) return { error: 'Запис не знайдено' };
+  if (activity.activityType.inputSource === 'PROFILE_DERIVED') {
+    return { error: 'Цей запис береться з профілю, множник до нього не застосовується' };
+  }
+  if (activity.status !== 'APPROVED') {
+    return { error: 'Множник можна задати лише зарахованому запису' };
+  }
+  if (activity.activityType.template.status !== 'OPEN') {
+    return { error: 'Рейтинговий рік закрито' };
+  }
+  if (activity.multiplier === multiplier) return { success: true, score: activity.score };
+
+  const score = rescored(activity.score, activity.multiplier, multiplier);
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.activity.update({ where: { id: activity.id }, data: { multiplier, score } });
+      await tx.auditLog.create({
+        data: {
+          action: 'UPDATE',
+          entity: 'Activity',
+          entityId: activity.id,
+          label: activity.activityType.label,
+          userId: session.user.id,
+          changes: diffChanges(
+            { multiplier: activity.multiplier, score: activity.score },
+            { multiplier, score }
+          ),
+        },
+      });
+      await recomputeRatingEntry(tx, activity.staffId, activity.year);
+    });
+  } catch (e) {
+    return {
+      error: parseDbError(
+        e,
+        'Не вдалося змінити множник. Зміни не застосовано',
+        'moderation.setActivityMultiplier',
+        { userId: session.user.id }
+      ),
+    };
+  }
+
+  revalidatePath(`/staff/${activity.staffId}/rating`);
+  revalidatePath('/profile/rating');
+  revalidatePath('/rating');
+  return { success: true, score };
 }
