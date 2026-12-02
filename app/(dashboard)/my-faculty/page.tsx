@@ -27,7 +27,8 @@ import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { StaffFilters } from '@/components/staff/staff-filters';
 import { StaffTable } from '@/components/staff/staff-table';
 import { ToolbarRow } from '@/components/staff/record-toolbar';
-import { formatStake } from '@/lib/stake/units';
+import { decimalText } from '@/lib/decimal-input';
+import { listDepartmentReports } from '@/lib/queries/list-department-reports';
 
 const PAGE_SIZE = 50;
 
@@ -115,11 +116,13 @@ export default async function MyFacultyPage({
 }
 
 /**
- * Кафедра | Завідувач | НПП | Ставки | Рейтинг <рік> (owner, 2026-09-24;
- * Ставки 2026-10-02). Widths add up (§12): 18 + 6 + 7 + 10 = 41rem declared
- * plus an 18rem floor for the кафедра.
+ * Кафедра | Завідувач | НПП | Середній бал НПП | Рейтинг кафедри <рік>
+ * (owner, 2026-09-24; the boss, 2026-12-02: the old last column was the SUM of
+ * the НПП's points, which only measured headcount, and Ставки went). Widths
+ * add up (§12): 18 + 6 + 9 + 11 = 44rem declared plus an 18rem floor for the
+ * кафедра.
  */
-const DEPARTMENT_COLUMNS = [null, '18rem', '6rem', '7rem', '10rem'] as const;
+const DEPARTMENT_COLUMNS = [null, '18rem', '6rem', '9rem', '11rem'] as const;
 
 async function DepartmentsTab({
   facultyId,
@@ -149,23 +152,30 @@ async function DepartmentsTab({
 
   if (departments.length === 0) return <EmptyState>На факультеті немає кафедр</EmptyState>;
 
+  // The кафедра's OWN report total (Рейтинг кафедри), not a figure derived from
+  // its people; null until the head has saved a report.
+  const reports = await listDepartmentReports(
+    year,
+    departments.map((d) => d.id)
+  );
+  const reportTotal = new Map(reports.map((r) => [r.id, r.totalScore]));
+
   return (
     <Table
       columns={DEPARTMENT_COLUMNS}
-      minWidth="calc(18rem + 18rem + 6rem + 7rem + 10rem)"
+      minWidth="calc(18rem + 18rem + 6rem + 9rem + 11rem)"
       fill
       head={
         <TableRow>
           <TableHead>Кафедра</TableHead>
           <TableHead>Завідувач</TableHead>
           <TableHead align="center">НПП</TableHead>
-          {/* What the head has spread so far — the sum of the Ставка column
-              on that кафедра's page, сумісники's share on it included. */}
-          <TableHead align="center">Ставки</TableHead>
-          {/* The SUM of the кафедра's НПП, the owner's call. The university's
-              own «Рейтинг кафедр» chart plots the average instead. */}
+          {/* The average, as the university's own «Рейтинг кафедр» chart plots it. */}
           <TableHead align="center" className="whitespace-nowrap">
-            Рейтинг {year}
+            Середній бал НПП
+          </TableHead>
+          <TableHead align="center" className="whitespace-nowrap">
+            Рейтинг кафедри {year}
           </TableHead>
         </TableRow>
       }
@@ -174,10 +184,8 @@ async function DepartmentsTab({
         {departments.map((d) => {
           const head = headOfDepartment.get(d.id);
           const total = d.staff.reduce((sum, person) => sum + person.total, 0);
-          // Integer hundredths, summed as integers (lib/stake/units.ts). «—»
-          // until the head has saved a split at all.
-          const saved = d.staff.filter((person) => person.stakeHundredths !== null);
-          const stakes = saved.reduce((sum, person) => sum + (person.stakeHundredths ?? 0), 0);
+          const average = d.staff.length === 0 ? null : total / d.staff.length;
+          const report = reportTotal.get(d.id) ?? null;
           return (
             <TableRow key={d.id} className="[&>td]:align-middle" hoverable>
               {/* That кафедра exactly as its head sees it — read-only. */}
@@ -195,14 +203,18 @@ async function DepartmentsTab({
                 {d.staff.length}
               </TableCell>
               <TableCell numeric align="center">
-                {saved.length === 0 ? (
+                {average === null ? (
                   <span className="text-foreground-soft">—</span>
                 ) : (
-                  formatStake(stakes)
+                  decimalText(Math.round(average * 100) / 100)
                 )}
               </TableCell>
               <TableCell numeric align="center" className="font-semibold">
-                {Math.round(total * 100) / 100}
+                {report === null ? (
+                  <span className="text-foreground-soft">—</span>
+                ) : (
+                  decimalText(report)
+                )}
               </TableCell>
             </TableRow>
           );
