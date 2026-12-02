@@ -44,6 +44,7 @@
     "db:science-catalogue": "tsx prisma/science-catalogue.ts",
     "db:department-rating-catalogue": "tsx prisma/department-rating-catalogue.ts",
     "db:department-rating-derivation": "tsx prisma/department-rating-derivation.ts",
+    "db:department-rating-hide-old-publications": "tsx prisma/department-rating-hide-old-publications.ts",
     "db:kharakterystyka-cleanup": "tsx prisma/kharakterystyka-cleanup.ts",
     "db:kharakterystyka-drop-moodle": "tsx prisma/kharakterystyka-drop-moodle.ts",
     "db:bib-placeholder": "tsx prisma/bibliography-placeholder.ts",

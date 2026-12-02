@@ -5,6 +5,7 @@ vi.mock('@/lib/db', () => ({
     departmentIndicator: { findMany: vi.fn() },
     staff: { findMany: vi.fn() },
     activity: { findMany: vi.fn() },
+    departmentReportWork: { findMany: vi.fn() },
   },
 }));
 
@@ -16,6 +17,7 @@ import { getDepartmentDerived } from './get-department-derived';
 const mockIndicators = db.departmentIndicator.findMany as unknown as Mock;
 const mockStaff = db.staff.findMany as unknown as Mock;
 const mockActivities = db.activity.findMany as unknown as Mock;
+const mockCorrections = db.departmentReportWork.findMany as unknown as Mock;
 
 const person = (id: string) => ({ id, lastName: id, firstName: 'І', patronymic: 'П' });
 
@@ -40,6 +42,7 @@ beforeEach(() => {
     { id: 'line-3', derivation: null },
   ]);
   mockStaff.mockResolvedValue([person('a'), person('b'), person('c')]);
+  mockCorrections.mockResolvedValue([]);
 });
 
 describe('getDepartmentDerived', () => {
@@ -72,20 +75,15 @@ describe('getDepartmentDerived', () => {
     expect(result.lines['line-7.1']).toMatchObject({ count: 0, works: [] });
   });
 
-  it('reads only the кафедра’s own штатні НПП on the roster, in the rating', async () => {
+  it('reads only people on the roster, in the rating', async () => {
     given();
     await getDepartmentDerived('dept', 2026);
-    expect(mockStaff).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          departmentId: 'dept',
-          archivedAt: null,
-          isSystem: false,
-          isNpp: true,
-          isExternalPartTimer: false,
-        },
-      })
-    );
+    expect(mockStaff.mock.calls[0][0].where).toMatchObject({
+      archivedAt: null,
+      isSystem: false,
+      isNpp: true,
+      isExternalPartTimer: false,
+    });
   });
 
   it('reads only APPROVED entries of the year, of active indicators', async () => {
@@ -108,6 +106,105 @@ describe('getDepartmentDerived', () => {
       isActive: true,
       inputSource: 'NPP_SUBMISSION',
       gatesRating: false,
+    });
+  });
+
+  it('takes the primary staff, plus a сумісник who is the декан of the факультет', async () => {
+    given();
+    await getDepartmentDerived('dept', 2026);
+    const where = mockStaff.mock.calls[0][0].where;
+    expect(where.OR).toEqual([
+      { departmentId: 'dept' },
+      {
+        AND: [
+          {
+            OR: [
+              { departmentId: 'dept' },
+              { partTimeDepartments: { some: { departmentId: 'dept' } } },
+            ],
+          },
+        ],
+        deanOfFaculty: { departments: { some: { id: 'dept' } } },
+      },
+    ]);
+  });
+
+  describe('corrections (owner, 2026-12-02)', () => {
+    const one = article('a', 'q1', '10.1000/one');
+    const two = article('b', 'q1', '10.1000/two');
+
+    it('leaves out a work the head took out, and lists it as hidden', async () => {
+      given({ activities: [one, two] });
+      mockCorrections.mockResolvedValue([
+        {
+          id: 'h1',
+          indicatorId: 'line-7.1',
+          kind: 'HIDDEN',
+          workKey: 'doi:10.1000/one',
+          description: 'Стаття 10.1000/one',
+          reason: 'дублікат',
+          authorIds: [],
+        },
+      ]);
+      const line = (await getDepartmentDerived('dept', 2026)).lines['line-7.1'];
+      expect(line.count).toBe(1);
+      expect(line.works[0].title).toBe('Стаття 10.1000/two');
+      expect(line.hidden).toEqual([{ id: 'h1', title: 'Стаття 10.1000/one', reason: 'дублікат' }]);
+    });
+
+    it('keeps a hidden work hidden when a co-author enters it again', async () => {
+      given({ activities: [one, article('c', 'q1', '10.1000/ONE')] });
+      mockCorrections.mockResolvedValue([
+        {
+          id: 'h1',
+          indicatorId: 'line-7.1',
+          kind: 'HIDDEN',
+          workKey: 'doi:10.1000/one',
+          description: 'x',
+          reason: 'r',
+          authorIds: [],
+        },
+      ]);
+      expect((await getDepartmentDerived('dept', 2026)).lines['line-7.1'].count).toBe(0);
+    });
+
+    it('counts a hand-added work, credited to its authors', async () => {
+      given({ activities: [one] });
+      mockCorrections.mockResolvedValue([
+        {
+          id: 'a1',
+          indicatorId: 'line-7.1',
+          kind: 'ADDED',
+          workKey: null,
+          description: 'Іваненко (2026). Назва. Журнал, 1(1), 1-2.',
+          reason: null,
+          authorIds: ['b'],
+        },
+      ]);
+      mockStaff.mockResolvedValue([person('a'), person('b')]);
+      const line = (await getDepartmentDerived('dept', 2026)).lines['line-7.1'];
+      expect(line.count).toBe(2);
+      const added = line.works.find((w) => w.correctionId === 'a1')!;
+      expect(added.authors).toEqual([{ staffId: 'b', name: 'b І П' }]);
+      expect(line.authorCount).toBe(2);
+    });
+
+    it('applies a correction only to its own line', async () => {
+      given({ activities: [one] });
+      mockCorrections.mockResolvedValue([
+        {
+          id: 'a1',
+          indicatorId: 'line-7.2',
+          kind: 'ADDED',
+          workKey: null,
+          description: 'Робота на іншому рядку',
+          reason: null,
+          authorIds: ['a'],
+        },
+      ]);
+      const lines = (await getDepartmentDerived('dept', 2026)).lines;
+      expect(lines['line-7.1'].count).toBe(1);
+      expect(lines['line-7.2'].count).toBe(1);
     });
   });
 

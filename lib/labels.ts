@@ -318,6 +318,14 @@ export const ENTITY_FIELD_LABELS: Record<string, Record<string, string>> = {
   FreezeExemption: {
     exempt: 'Виняток',
   },
+  // Corrections to the works behind a Рейтинг кафедри hint (owner, 2026-12-02)
+  DepartmentReportWork: {
+    kind: 'Дія',
+    indicator: 'Пункт',
+    description: 'Опис роботи',
+    authors: 'Автори',
+    reason: 'Причина',
+  },
   AssignedDiscipline: {
     list: 'Список дисциплін',
     accepted: 'Зараховано без запису',

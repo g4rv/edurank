@@ -46,6 +46,12 @@ export interface GroupedWork {
   needsCheck: boolean;
   /** The different spellings joined here, when `needsCheck`; else empty */
   variants: string[];
+  /**
+   * What names this work for a correction (owner, 2026-12-02): its strong keys,
+   * then `text:<plain title>` of each spelling. A hidden work stays hidden when a
+   * co-author later adds another entry of it — they share a key or a text.
+   */
+  identities: string[];
 }
 
 /** Does this entry belong to the source — the select answer `when` names? */
@@ -127,6 +133,11 @@ function isbn13(raw: string): string | null {
   let sum = 0;
   for (let i = 0; i < 12; i++) sum += Number(body[i]) * (i % 2 === 0 ? 1 : 3);
   return `${body}${(10 - (sum % 10)) % 10}`;
+}
+
+/** The identity a hidden work is stored under: its strongest key, else its plain title */
+export function workKeyOf(work: Pick<GroupedWork, 'identities' | 'title'>): string {
+  return work.identities[0] ?? `text:${plainText(work.title)}`;
 }
 
 /** The text as words only: «"Назва."» and «назва» are one */
@@ -218,6 +229,10 @@ export function groupWorks(entries: readonly WorkEntry[]): GroupedWork[] {
         sharedKeyKind(members) ??
         (pairs.some((p) => !p.similar) ? 'title' : needsCheck ? 'similar' : null);
     }
+    const identities = [
+      ...keysOf.get(find(indexes[0]))!,
+      ...[...seenPlain].map((text) => `text:${text}`),
+    ];
     return {
       title: variants[0] ?? '—',
       authors,
@@ -225,6 +240,7 @@ export function groupWorks(entries: readonly WorkEntry[]): GroupedWork[] {
       matchedBy,
       needsCheck,
       variants: needsCheck ? variants : [],
+      identities,
     };
   });
 }
