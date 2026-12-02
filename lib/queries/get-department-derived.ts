@@ -14,9 +14,25 @@ import {
   matchesWhen,
   needsCheckCount,
   type GroupedWork,
+  workKeyOf,
   type WorkEntry,
 } from '@/lib/department-rating/group-works';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
+
+/** A work in a line: found in the ratings, or typed in by the head (`correctionId`) */
+export type DerivedWork = GroupedWork & {
+  /** Set for a work typed in by hand — the row to delete; null for a found one */
+  correctionId: string | null;
+  /** What taking a found work out of the report stores */
+  hideKey: string;
+};
+
+/** A found work the head took out of this report, shown so it can be put back */
+export interface HiddenWork {
+  id: string;
+  title: string;
+  reason: string | null;
+}
 
 export interface DerivedLine {
   coverage: DerivationCoverage;
@@ -26,7 +42,8 @@ export interface DerivedLine {
   needsCheck: number;
   /** Different people behind the line's works */
   authorCount: number;
-  works: GroupedWork[];
+  works: DerivedWork[];
+  hidden: HiddenWork[];
 }
 
 export interface DepartmentDerived {
@@ -36,6 +53,8 @@ export interface DepartmentDerived {
   staffCount: number;
   /** Of them, how many entered at least one achievement of their own this year */
   enteredCount: number;
+  /** Everybody on the кафедра, сумісники too — whom a work can be credited to by hand */
+  people: { id: string; name: string }[];
 }
 
 /**
@@ -86,6 +105,23 @@ export async function getDepartmentDerived(
   });
   const staffIds = staff.map((s) => s.id);
   const names = new Map(staff.map((s) => [s.id, `${s.lastName} ${s.firstName} ${s.patronymic}`]));
+
+  const [corrections, attached] = await Promise.all([
+    db.departmentReportWork.findMany({
+      where: { departmentId, year },
+      orderBy: { createdAt: 'asc' },
+    }),
+    db.staff.findMany({
+      where: { ...ON_ROSTER, ...RATED, ...onDepartment(departmentId) },
+      select: { id: true, lastName: true, firstName: true, patronymic: true },
+      orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
+    }),
+  ]);
+  const people = attached.map((s) => ({
+    id: s.id,
+    name: `${s.lastName} ${s.firstName} ${s.patronymic}`.trim(),
+  }));
+  const personName = new Map(people.map((p) => [p.id, p.name]));
 
   const codes = derivationCodes(mapped.map((m) => m.derivation));
   const counted = { year, status: 'APPROVED' as const, staffId: { in: staffIds } };
@@ -152,15 +188,45 @@ export async function getDepartmentDerived(
         break; // one entry is one work of this line, even if two sources match
       }
     }
-    const works = groupWorks(entries);
+    const mine = corrections.filter((c) => c.indicatorId === id);
+    const hiddenKeys = new Set(
+      mine.filter((c) => c.kind === 'HIDDEN' && c.workKey).map((c) => c.workKey as string)
+    );
+    const found = groupWorks(entries);
+    const kept = found.filter((w) => !w.identities.some((key) => hiddenKeys.has(key)));
+    const typed = mine
+      .filter((c) => c.kind === 'ADDED')
+      .map(
+        (c): DerivedWork => ({
+          title: c.description,
+          authors: c.authorIds.map((staffId) => ({
+            staffId,
+            name: personName.get(staffId) ?? '—',
+          })),
+          entryCount: 1,
+          matchedBy: null,
+          needsCheck: false,
+          variants: [],
+          identities: [],
+          correctionId: c.id,
+          hideKey: '',
+        })
+      );
+    const works: DerivedWork[] = [
+      ...kept.map((w) => ({ ...w, correctionId: null, hideKey: workKeyOf(w) })),
+      ...typed,
+    ];
     lines[id] = {
       coverage: derivation.coverage,
       count: works.length,
       needsCheck: needsCheckCount(works),
       authorCount: authorCount(works),
       works,
+      hidden: mine
+        .filter((c) => c.kind === 'HIDDEN')
+        .map((c) => ({ id: c.id, title: c.description, reason: c.reason })),
     };
   }
 
-  return { lines, staffCount: staffIds.length, enteredCount: entered.length };
+  return { lines, staffCount: staffIds.length, enteredCount: entered.length, people };
 }

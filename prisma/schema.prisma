@@ -216,6 +216,7 @@ model Department {
   specialities   SpecialityDepartment[]
   sciencePlans   SciencePlan[]
   ratingReports  DepartmentReport[]
+  reportWorks    DepartmentReportWork[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -476,6 +477,7 @@ model Staff {
   verifiedActivities Activity[]         @relation("ActivityVerifier")
   closedTemplates    RatingTemplate[]   @relation("TemplateCloser")
   departmentReports  DepartmentReport[] @relation("DepartmentReportEditor")
+  reportWorkEdits    DepartmentReportWork[] @relation("DepartmentReportWorkEditor")
   scienceDeputyOf    Department[]       @relation("DepartmentScienceDeputy")
   freezeExemption    FreezeExemption?   @relation("FreezeExemptionOf")
   freezeExemptionsBy FreezeExemption[]  @relation("FreezeExemptionBy")
@@ -750,6 +752,8 @@ model DepartmentIndicator {
   // Never written into `values`: the head accepts or types the number.
   derivation  Json?
 
+  reportWorks DepartmentReportWork[]
+
   @@unique([year, itemNumber])
   @@index([year, order])
 }
@@ -771,6 +775,41 @@ model DepartmentReport {
   updatedAt DateTime @updatedAt
 
   @@unique([departmentId, year])
+}
+
+enum DepartmentReportWorkKind {
+  ADDED // a work the head typed in: description + authors from the кафедра
+  HIDDEN // a work found in the staff's ratings that the head took out of THIS report
+}
+
+// A correction to the works a report line is counted from (owner, 2026-12-02).
+// The works themselves are never stored — they are computed from the personal
+// ratings on every read — so a correction is the only thing kept: a work added
+// by hand, or the identity of a found work to leave out. Nothing here touches
+// anybody's own rating entry.
+model DepartmentReportWork {
+  id           String                   @id @default(cuid())
+  departmentId String
+  department   Department               @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  year         Int
+  indicatorId  String
+  indicator    DepartmentIndicator      @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  kind         DepartmentReportWorkKind
+
+  // ADDED: the bibliographic description. HIDDEN: the title as it was shown.
+  description String
+  // ADDED: Staff ids, people of this кафедра
+  authorIds   String[]
+  // HIDDEN: the found work's identity (`GroupedWork.identities`)
+  workKey     String?
+  reason      String?
+
+  createdById String?
+  createdBy   Staff?   @relation("DepartmentReportWorkEditor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([departmentId, year])
+  @@index([indicatorId])
 }
 
 // Cached per-staff/year rollup of approved activity scores; snapshot frozen at year close

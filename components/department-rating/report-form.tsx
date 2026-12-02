@@ -206,6 +206,9 @@ export function DepartmentReportForm({
                     {row.label}
                     {derived?.lines[row.id] && (
                       <DerivedHint
+                        departmentId={departmentId}
+                        year={year}
+                        indicatorId={row.id}
                         itemNumber={row.itemNumber}
                         label={row.label ?? ''}
                         line={derived.lines[row.id]}

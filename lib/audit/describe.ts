@@ -51,6 +51,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   AssignedDiscipline: 'Дисципліни 5.1',
   Department: 'Кафедра',
   DepartmentReport: 'Рейтинг кафедри',
+  DepartmentReportWork: 'Робота у звіті кафедри',
   DepartmentStake: 'Ставки кафедри',
   Division: 'Відділ',
   Faculty: 'Факультет',

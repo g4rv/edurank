@@ -150,3 +150,44 @@ export function readNarrative(stored: unknown): DepartmentNarrative {
   const parsed = narrativeSchema.safeParse(stored);
   return parsed.success ? parsed.data : EMPTY_NARRATIVE;
 }
+
+// Corrections to the works behind a line's hint (owner, 2026-12-02). Checked here
+// for shape only; whether the indicator, the authors and the work are legal is
+// the action's job.
+
+export const WORK_LIMITS = { description: 1000, reason: 300 } as const;
+
+const idSchema = z.string().min(1).max(64);
+
+export const addReportWorkSchema = z.object({
+  departmentId: idSchema,
+  year: z.number().int(),
+  indicatorId: idSchema,
+  description: z
+    .string()
+    .trim()
+    .min(10, 'Вкажіть бібліографічний опис роботи')
+    .max(WORK_LIMITS.description, `Не більше ${WORK_LIMITS.description} знаків`),
+  authorIds: z
+    .array(idSchema)
+    .min(1, 'Оберіть хоча б одного автора')
+    .max(30)
+    .transform((ids) => [...new Set(ids)]),
+});
+
+export const hideReportWorkSchema = z.object({
+  departmentId: idSchema,
+  year: z.number().int(),
+  indicatorId: idSchema,
+  workKey: z.string().min(1).max(600),
+  title: z.string().trim().min(1).max(WORK_LIMITS.description),
+  reason: z
+    .string()
+    .trim()
+    .min(3, 'Вкажіть причину')
+    .max(WORK_LIMITS.reason, `Не більше ${WORK_LIMITS.reason} знаків`),
+});
+
+export const removeReportWorkSchema = z.object({
+  id: idSchema,
+});
