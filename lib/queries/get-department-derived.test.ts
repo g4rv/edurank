@@ -72,20 +72,15 @@ describe('getDepartmentDerived', () => {
     expect(result.lines['line-7.1']).toMatchObject({ count: 0, works: [] });
   });
 
-  it('reads only the кафедра’s own штатні НПП on the roster, in the rating', async () => {
+  it('reads only people on the roster, in the rating', async () => {
     given();
     await getDepartmentDerived('dept', 2026);
-    expect(mockStaff).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          departmentId: 'dept',
-          archivedAt: null,
-          isSystem: false,
-          isNpp: true,
-          isExternalPartTimer: false,
-        },
-      })
-    );
+    expect(mockStaff.mock.calls[0][0].where).toMatchObject({
+      archivedAt: null,
+      isSystem: false,
+      isNpp: true,
+      isExternalPartTimer: false,
+    });
   });
 
   it('reads only APPROVED entries of the year, of active indicators', async () => {
@@ -109,6 +104,26 @@ describe('getDepartmentDerived', () => {
       inputSource: 'NPP_SUBMISSION',
       gatesRating: false,
     });
+  });
+
+  it('takes the primary staff, plus a сумісник who is the декан of the факультет', async () => {
+    given();
+    await getDepartmentDerived('dept', 2026);
+    const where = mockStaff.mock.calls[0][0].where;
+    expect(where.OR).toEqual([
+      { departmentId: 'dept' },
+      {
+        AND: [
+          {
+            OR: [
+              { departmentId: 'dept' },
+              { partTimeDepartments: { some: { departmentId: 'dept' } } },
+            ],
+          },
+        ],
+        deanOfFaculty: { departments: { some: { id: 'dept' } } },
+      },
+    ]);
   });
 
   it('asks for no entries on a кафедра with nobody on it', async () => {

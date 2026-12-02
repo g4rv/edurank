@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { ON_ROSTER } from './roster';
+import { ON_ROSTER, onDepartment } from './roster';
 import { RATED } from '@/lib/staff/external-part-timer';
 import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
 import {
@@ -45,8 +45,9 @@ export interface DepartmentDerived {
  * report stores only what the head accepts or types.
  *
  * Whose work: «ЛИШЕ по ШТАТНИМ працівникам» — the people whose PRIMARY кафедра
- * this is, on the roster, in the rating system. Not `onDepartment`: a сумісник
- * counts for no кафедра here, and an external part-timer has no rating.
+ * this is, on the roster, in the rating system. A сумісник counts for no кафедра
+ * here, and an external part-timer has no rating — with ONE exception (owner,
+ * 2026-12-02): a сумісник who is the декан of this кафедра's факультет counts.
  *
  * Which entries: the year's, APPROVED, of an active indicator — the rows that
  * count in the rating. A discarded entry counts for nothing here either.
@@ -69,7 +70,18 @@ export async function getDepartmentDerived(
     );
 
   const staff = await db.staff.findMany({
-    where: { departmentId, ...ON_ROSTER, ...RATED },
+    where: {
+      ...ON_ROSTER,
+      ...RATED,
+      OR: [
+        { departmentId },
+        // a сумісник here who is the декан of this кафедра's факультет
+        {
+          AND: [onDepartment(departmentId)],
+          deanOfFaculty: { departments: { some: { id: departmentId } } },
+        },
+      ],
+    },
     select: { id: true, lastName: true, firstName: true, patronymic: true },
   });
   const staffIds = staff.map((s) => s.id);
