@@ -58,6 +58,7 @@ export function DepartmentReportForm({
   values,
   narrative,
   editable,
+  canNameOthers = false,
   derived = null,
 }: {
   departmentId: string;
@@ -66,6 +67,8 @@ export function DepartmentReportForm({
   values: ReportValues;
   narrative: DepartmentNarrative;
   editable: boolean;
+  /** ADMIN: a work may be credited to somebody who left, typed by name */
+  canNameOthers?: boolean;
   /** What the staff's personal ratings hold per line — the open year only */
   derived?: DepartmentDerived | null;
 }) {
@@ -215,6 +218,7 @@ export function DepartmentReportForm({
                         totals={derived}
                         current={counts?.[row.id] ?? ''}
                         canAccept={editable}
+                        canNameOthers={canNameOthers}
                         // The same as typing the number and leaving the box
                         onAccept={(count) => {
                           form.setValue(`counts.${row.id}`, String(count), { shouldDirty: true });

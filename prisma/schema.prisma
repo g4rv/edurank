@@ -800,6 +800,9 @@ model DepartmentReportWork {
   description String
   // ADDED: Staff ids, people of this кафедра
   authorIds   String[]
+  // ADDED, ADMIN only (owner, 2026-12-03): people who no longer work at the university,
+  // typed as a full name — they have no Staff row to point at
+  otherAuthors String[] @default([])
   // HIDDEN: the found work's identity (`GroupedWork.identities`)
   workKey     String?
   reason      String?

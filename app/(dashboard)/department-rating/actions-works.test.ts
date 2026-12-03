@@ -109,6 +109,32 @@ describe('addReportWork', () => {
     expect(tx.auditLog.create).toHaveBeenCalledTimes(1);
   });
 
+  it('lets ADMIN credit a work to somebody who left, typed by name', async () => {
+    mockAuth.mockResolvedValue(ADMIN);
+    expect(
+      await addReportWork(add({ authorIds: [], otherAuthors: ['Іваненко Іван Іванович'] }))
+    ).toEqual({ success: true });
+    expect(tx.departmentReportWork.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ authorIds: [], otherAuthors: ['Іваненко Іван Іванович'] }),
+      })
+    );
+  });
+
+  it('refuses a typed name from a head', async () => {
+    expect(await addReportWork(add({ otherAuthors: ['Іваненко Іван Іванович'] }))).toEqual({
+      error: 'Автора, якого немає в списку кафедри, додає лише адміністратор',
+    });
+    expect(tx.departmentReportWork.create).not.toHaveBeenCalled();
+  });
+
+  it('wants a full name, not a surname alone', async () => {
+    mockAuth.mockResolvedValue(ADMIN);
+    expect(await addReportWork(add({ authorIds: [], otherAuthors: ['Іван'] }))).toMatchObject({
+      error: expect.any(String),
+    });
+  });
+
   it('refuses a декан, who reads and changes nothing', async () => {
     mockAuth.mockResolvedValue(DEAN);
     expect(await addReportWork(add())).toMatchObject({ error: expect.any(String) });

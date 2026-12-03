@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/aurora/ui/dialog';
-import type { MatchKind } from '@/lib/department-rating/group-works';
+import { TYPED_AUTHOR, type MatchKind } from '@/lib/department-rating/group-works';
 import type {
   DepartmentDerived,
   DerivedLine,
@@ -58,6 +58,7 @@ export function DerivedHint({
   totals,
   current,
   canAccept,
+  canNameOthers,
   onAccept,
 }: {
   departmentId: string;
@@ -70,6 +71,7 @@ export function DerivedHint({
   /** What the box holds now, as text — '' when empty */
   current: string;
   canAccept: boolean;
+  canNameOthers: boolean;
   onAccept: (count: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,6 +102,7 @@ export function DerivedHint({
           line={line}
           totals={totals}
           canEdit={canAccept}
+          canNameOthers={canNameOthers}
         />
       </div>
     );
@@ -161,6 +164,7 @@ export function DerivedHint({
         line={line}
         totals={totals}
         canEdit={canAccept}
+        canNameOthers={canNameOthers}
       />
     </div>
   );
@@ -177,6 +181,8 @@ type Props = {
   line: DerivedLine;
   totals: Pick<DepartmentDerived, 'staffCount' | 'people'>;
   canEdit: boolean;
+  /** ADMIN: may credit a work to somebody who left, typed by name */
+  canNameOthers: boolean;
 };
 
 /**
@@ -197,6 +203,7 @@ function WorksDialog({
   line,
   totals,
   canEdit,
+  canNameOthers,
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -207,6 +214,8 @@ function WorksDialog({
   const [adding, setAdding] = useState(false);
   const [description, setDescription] = useState('');
   const [authorIds, setAuthorIds] = useState<string[]>([]);
+  const [otherAuthors, setOtherAuthors] = useState<string[]>([]);
+  const [otherName, setOtherName] = useState('');
   const [find, setFind] = useState('');
 
   const run = (action: () => Promise<{ error: string } | { success: true }>, done: () => void) => {
@@ -228,6 +237,8 @@ function WorksDialog({
     setAdding(false);
     setDescription('');
     setAuthorIds([]);
+    setOtherAuthors([]);
+    setOtherName('');
     setFind('');
     setError(null);
   };
@@ -274,12 +285,16 @@ function WorksDialog({
                       {work.authors.map((author, j) => (
                         <span key={author.staffId}>
                           {j > 0 && ', '}
-                          <Link
-                            href={`/staff/${author.staffId}/rating`}
-                            className="text-brand hover:underline"
-                          >
-                            {author.name}
-                          </Link>
+                          {author.staffId.startsWith(TYPED_AUTHOR) ? (
+                            <span title="Колишній працівник, доданий вручну">{author.name}</span>
+                          ) : (
+                            <Link
+                              href={`/staff/${author.staffId}/rating`}
+                              className="text-brand hover:underline"
+                            >
+                              {author.name}
+                            </Link>
+                          )}
                         </span>
                       ))}
                       {work.matchedBy &&
@@ -402,7 +417,15 @@ function WorksDialog({
               onSubmit={(e) => {
                 e.preventDefault();
                 run(
-                  () => addReportWork({ departmentId, year, indicatorId, description, authorIds }),
+                  () =>
+                    addReportWork({
+                      departmentId,
+                      year,
+                      indicatorId,
+                      description,
+                      authorIds,
+                      otherAuthors,
+                    }),
                   closeForms
                 );
               }}
@@ -437,6 +460,67 @@ function WorksDialog({
                     </li>
                   ))}
                 </ul>
+                {canNameOthers && (
+                  <div className="mt-1 flex flex-col gap-1.5">
+                    <span className="font-medium">
+                      Колишній працівник{' '}
+                      <span className="text-xs text-foreground-soft">(лише ADMIN)</span>
+                    </span>
+                    <span className="flex gap-2">
+                      <Input
+                        value={otherName}
+                        maxLength={120}
+                        placeholder="Прізвище Ім’я По батькові"
+                        aria-label="ПІБ колишнього працівника"
+                        onChange={(e) => setOtherName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            document.getElementById('add-other-author')?.click();
+                          }
+                        }}
+                      />
+                      <Button
+                        id="add-other-author"
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={otherName.trim().length < 5}
+                        onClick={() => {
+                          const name = otherName.trim().replace(/s+/g, ' ');
+                          setOtherAuthors((names) =>
+                            names.includes(name) ? names : [...names, name]
+                          );
+                          setOtherName('');
+                        }}
+                      >
+                        Додати автора
+                      </Button>
+                    </span>
+                    {otherAuthors.length > 0 && (
+                      <ul className="flex flex-wrap gap-1.5">
+                        {otherAuthors.map((name) => (
+                          <li
+                            key={name}
+                            className="flex items-center gap-1 rounded-full border bg-card px-2.5 py-0.5 text-xs"
+                          >
+                            {name}
+                            <button
+                              type="button"
+                              aria-label={`Прибрати автора ${name}`}
+                              className="text-foreground-soft hover:text-foreground"
+                              onClick={() =>
+                                setOtherAuthors((names) => names.filter((n) => n !== name))
+                              }
+                            >
+                              ×
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </div>
               <label className="flex flex-col gap-1.5">
                 <span className="font-medium">Бібліографічний опис</span>
@@ -452,7 +536,11 @@ function WorksDialog({
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={pending || authorIds.length === 0 || description.trim().length < 10}
+                  disabled={
+                    pending ||
+                    authorIds.length + otherAuthors.length === 0 ||
+                    description.trim().length < 10
+                  }
                 >
                   Додати
                 </Button>

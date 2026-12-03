@@ -264,6 +264,14 @@ export function needsCheckCount(works: readonly GroupedWork[]): number {
 }
 
 /** How many different people entered the works of the list */
+/** Prefix of an author typed by name (somebody who left): no Staff row behind it */
+export const TYPED_AUTHOR = 'name:';
+
+/** Different people of the кафедра behind the works — a typed name is nobody's record */
 export function authorCount(works: readonly GroupedWork[]): number {
-  return new Set(works.flatMap((w) => w.authors.map((a) => a.staffId))).size;
+  return new Set(
+    works
+      .flatMap((w) => w.authors.map((a) => a.staffId))
+      .filter((id) => !id.startsWith(TYPED_AUTHOR))
+  ).size;
 }

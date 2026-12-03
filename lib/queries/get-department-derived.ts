@@ -11,6 +11,7 @@ import {
   authorCount,
   entryKeys,
   groupWorks,
+  TYPED_AUTHOR,
   matchesWhen,
   needsCheckCount,
   type GroupedWork,
@@ -199,10 +200,14 @@ export async function getDepartmentDerived(
       .map(
         (c): DerivedWork => ({
           title: c.description,
-          authors: c.authorIds.map((staffId) => ({
-            staffId,
-            name: personName.get(staffId) ?? '—',
-          })),
+          authors: [
+            ...c.authorIds.map((staffId) => ({
+              staffId,
+              name: personName.get(staffId) ?? '—',
+            })),
+            // somebody who left, typed by ADMIN: no record to link to
+            ...c.otherAuthors.map((name) => ({ staffId: `${TYPED_AUTHOR}${name}`, name })),
+          ],
           entryCount: 1,
           matchedBy: null,
           needsCheck: false,
