@@ -186,7 +186,7 @@ export async function addReportWork(payload: unknown): Promise<WorkEditState> {
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? 'Невірні дані форми' };
   }
-  const { departmentId, year, indicatorId, description, authorIds } = parsed.data;
+  const { departmentId, year, indicatorId, description, authorIds, otherAuthors } = parsed.data;
 
   const door = await authoriseWorkEdit(departmentId, year);
   if (!door.ok) return { error: door.error };
@@ -195,13 +195,19 @@ export async function addReportWork(payload: unknown): Promise<WorkEditState> {
   const [indicator, name, people] = await Promise.all([
     derivedIndicator(indicatorId, year),
     departmentName(departmentId),
-    db.staff.findMany({
-      where: { ...ON_ROSTER, ...RATED, ...onDepartment(departmentId), id: { in: authorIds } },
-      select: { id: true, lastName: true, firstName: true, patronymic: true },
-    }),
+    authorIds.length === 0
+      ? Promise.resolve([])
+      : db.staff.findMany({
+          where: { ...ON_ROSTER, ...RATED, ...onDepartment(departmentId), id: { in: authorIds } },
+          select: { id: true, lastName: true, firstName: true, patronymic: true },
+        }),
   ]);
   if (!name) return { error: 'Кафедру не знайдено' };
   if (!indicator) return { error: 'До цього пункту роботи не додаються' };
+  // Somebody who no longer works here has no record to pick: ADMIN types the name
+  if (otherAuthors.length > 0 && session.user.role !== 'ADMIN') {
+    return { error: 'Автора, якого немає в списку кафедри, додає лише адміністратор' };
+  }
   // Authors are THIS кафедра's people, checked here and not trusted from the form
   if (people.length !== authorIds.length) {
     return { error: 'Автор має працювати на цій кафедрі' };
@@ -217,6 +223,7 @@ export async function addReportWork(payload: unknown): Promise<WorkEditState> {
           kind: 'ADDED',
           description,
           authorIds,
+          otherAuthors,
           createdById: session.user.staffId ?? null,
         },
         select: { id: true },
@@ -234,9 +241,10 @@ export async function addReportWork(payload: unknown): Promise<WorkEditState> {
               kind: 'Додано вручну',
               indicator: indicator.itemNumber,
               description,
-              authors: people
-                .map((p) => `${p.lastName} ${p.firstName} ${p.patronymic}`.trim())
-                .join(', '),
+              authors: [
+                ...people.map((p) => `${p.lastName} ${p.firstName} ${p.patronymic}`.trim()),
+                ...otherAuthors,
+              ].join(', '),
             }
           ),
         },

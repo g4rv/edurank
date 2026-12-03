@@ -106,6 +106,7 @@ export default async function DepartmentReportPage({
         values={view.report?.values ?? {}}
         narrative={view.report?.narrative ?? EMPTY_NARRATIVE}
         editable={editable}
+        canNameOthers={session.user.role === 'ADMIN'}
         derived={derived}
       />
     </div>

@@ -144,6 +144,7 @@ describe('getDepartmentDerived', () => {
           description: 'Стаття 10.1000/one',
           reason: 'дублікат',
           authorIds: [],
+          otherAuthors: [],
         },
       ]);
       const line = (await getDepartmentDerived('dept', 2026)).lines['line-7.1'];
@@ -163,6 +164,7 @@ describe('getDepartmentDerived', () => {
           description: 'x',
           reason: 'r',
           authorIds: [],
+          otherAuthors: [],
         },
       ]);
       expect((await getDepartmentDerived('dept', 2026)).lines['line-7.1'].count).toBe(0);
@@ -179,6 +181,7 @@ describe('getDepartmentDerived', () => {
           description: 'Іваненко (2026). Назва. Журнал, 1(1), 1-2.',
           reason: null,
           authorIds: ['b'],
+          otherAuthors: [],
         },
       ]);
       mockStaff.mockResolvedValue([person('a'), person('b')]);
@@ -187,6 +190,28 @@ describe('getDepartmentDerived', () => {
       const added = line.works.find((w) => w.correctionId === 'a1')!;
       expect(added.authors).toEqual([{ staffId: 'b', name: 'b І П' }]);
       expect(line.authorCount).toBe(2);
+    });
+
+    it('shows a typed former colleague by name, and counts nobody for them', async () => {
+      given({ activities: [one] });
+      mockCorrections.mockResolvedValue([
+        {
+          id: 'a1',
+          indicatorId: 'line-7.1',
+          kind: 'ADDED',
+          workKey: null,
+          description: 'Петренко (2026). Назва. Журнал, 1(1), 1-2.',
+          reason: null,
+          authorIds: [],
+          otherAuthors: ['Петренко Петро Петрович'],
+        },
+      ]);
+      const line = (await getDepartmentDerived('dept', 2026)).lines['line-7.1'];
+      expect(line.count).toBe(2);
+      expect(line.works.find((w) => w.correctionId === 'a1')!.authors).toEqual([
+        { staffId: 'name:Петренко Петро Петрович', name: 'Петренко Петро Петрович' },
+      ]);
+      expect(line.authorCount).toBe(1);
     });
 
     it('applies a correction only to its own line', async () => {
@@ -200,6 +225,7 @@ describe('getDepartmentDerived', () => {
           description: 'Робота на іншому рядку',
           reason: null,
           authorIds: ['a'],
+          otherAuthors: [],
         },
       ]);
       const lines = (await getDepartmentDerived('dept', 2026)).lines;

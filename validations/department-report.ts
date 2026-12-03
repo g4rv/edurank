@@ -159,21 +159,31 @@ export const WORK_LIMITS = { description: 1000, reason: 300 } as const;
 
 const idSchema = z.string().min(1).max(64);
 
-export const addReportWorkSchema = z.object({
-  departmentId: idSchema,
-  year: z.number().int(),
-  indicatorId: idSchema,
-  description: z
-    .string()
-    .trim()
-    .min(10, 'Вкажіть бібліографічний опис роботи')
-    .max(WORK_LIMITS.description, `Не більше ${WORK_LIMITS.description} знаків`),
-  authorIds: z
-    .array(idSchema)
-    .min(1, 'Оберіть хоча б одного автора')
-    .max(30)
-    .transform((ids) => [...new Set(ids)]),
-});
+export const addReportWorkSchema = z
+  .object({
+    departmentId: idSchema,
+    year: z.number().int(),
+    indicatorId: idSchema,
+    description: z
+      .string()
+      .trim()
+      .min(10, 'Вкажіть бібліографічний опис роботи')
+      .max(WORK_LIMITS.description, `Не більше ${WORK_LIMITS.description} знаків`),
+    authorIds: z
+      .array(idSchema)
+      .max(30)
+      .transform((ids) => [...new Set(ids)]),
+    // People who have left, typed by ADMIN (the action refuses anybody else)
+    otherAuthors: z
+      .array(z.string().trim().min(5, 'Вкажіть прізвище, ім’я та по батькові повністю').max(120))
+      .max(10)
+      .default([])
+      .transform((names) => [...new Set(names)]),
+  })
+  .refine((v) => v.authorIds.length + v.otherAuthors.length > 0, {
+    message: 'Оберіть хоча б одного автора',
+    path: ['authorIds'],
+  });
 
 export const hideReportWorkSchema = z.object({
   departmentId: idSchema,
