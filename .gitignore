@@ -84,3 +84,12 @@ next-env.d.ts
 
 # Local Google Scholar fetcher (Selenium) — its pages hold real people's data
 /scholar-selenium/
+
+# Output of pnpm db:rating-decline-old-publications — real people's names
+/decline-old-publications-*
+/decline-exempt.txt
+/biblio-check.json
+/publication-check.json
+
+# Reports for the owner — real people's names
+/reports/

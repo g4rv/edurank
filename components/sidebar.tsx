@@ -69,6 +69,7 @@ const ADMINISTRATION_NAV: NavItem[] = [
   { href: '/admin/invites', label: 'Запрошення', icon: MailPlus },
   { href: '/admin/profile-check', label: 'Перевірка профілів', icon: UserCheck },
   { href: '/admin/kharakterystyka-check', label: 'Перевірка публікацій', icon: BookCheck },
+  { href: '/admin/publication-check', label: 'Роки публікацій', icon: BookCheck },
   { href: '/admin/students', label: 'Здобувачі', icon: GraduationCap },
   { href: '/admin/freeze', label: 'Заморозка', icon: Snowflake },
   { href: '/admin/audit-log', label: 'Журнал аудиту', icon: ClipboardList },
