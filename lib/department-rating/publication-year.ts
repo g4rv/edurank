@@ -48,7 +48,7 @@ const AFTER_AUTHOR = /(?:\p{Lu}\p{Ll}?\.|№\s*\d+)\s*[,.]?\s*$/u;
 // What follows a publication's year in a citation: the issue, volume, pages, the
 // end of the description… A year in a TITLE is followed by none of these.
 const CITED_AFTER =
-  /^(?:\s*р\.?)?[\s.,;:–—-]*(?:№|No\b|Вип|Т\.|Том|Vol|С\.|C\.|P\.|pp\b|Section|Частина|Ч\.|Part\b|Issue|Категорія|Серія|журнал|EID|\d+\s*\(|\d+\s*(?:p|с)\b|[\s·.,;]*$)/iu;
+  /^(?:\s*р\.?)?[\s.,;:–—-]*(?:№|No\b|Вип|Т\.|Том|Vol|С\.|C\.|P\.|pp\b|Section|Частина|Ч\.|Part\b|Issue|Категорія|Серія|журнал|EID|\d+\s*\(|\d+\s*(?:p|с|р)(?!\p{L})|[\s·.,;]*$)/iu;
 // «від 30.01.2025» — an approval or protocol date, not the publication's year
 const DATE_BEFORE = /\d{1,2}[./]\d{1,2}[./]$/;
 
