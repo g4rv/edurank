@@ -14,6 +14,8 @@ import { EntityEntryDialog } from '@/components/rating/entity-entry-dialog';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
 import { evidenceFieldsSpecSchema, scoringSpecSchema } from '@/validations/activity-type-spec';
 import type { ScoringSpec } from '@/lib/rating/scoring';
+import { hasProgrammeField, withProgrammes } from '@/lib/educational-programmes/fields';
+import { listActiveProgrammes } from '@/lib/queries/list-educational-programmes';
 
 /** Field specs off the row's JSON; a malformed row degrades to an empty form */
 function fieldsOf(activityType: { evidenceFields: unknown }): EvidenceField[] {
@@ -77,23 +79,34 @@ export default async function DivisionDataPage({
     listNppForRating(),
     listDivisionEntries(divisionId, template.year),
   ]);
+  // «Освітня програма» picked from the list (2.6, owner 2026-12-18) — read only
+  // when some form here asks for it
+  const programmes = types.some((t) => hasProgrammeField(fieldsOf(t)))
+    ? await listActiveProgrammes()
+    : [];
 
   // A list per cell, not one value: the same person really does hold two
   // editorial seats or two НДР under one indicator.
   const entryMap: Record<string, EntryGridCell[]> = {};
   for (const e of entries) {
     const key = `${e.staffId}:${e.activityTypeId}`;
-    (entryMap[key] ??= []).push({ id: e.id, score: e.score, evidence: e.evidence });
+    (entryMap[key] ??= []).push({
+      id: e.id,
+      score: e.score,
+      evidence: e.evidence,
+      groupId: e.groupId,
+    });
   }
 
   const gridTypes = types.map((t) => ({
     id: t.id,
     code: t.code,
     entityFirstEntry: t.entityFirstEntry,
+    splitsAmongGroup: t.splitsAmongGroup,
     itemNumber: t.itemNumber,
     label: t.label,
     coefficientNote: t.coefficientNote,
-    fields: fieldsOf(t),
+    fields: withProgrammes(fieldsOf(t), programmes),
     scoring: scoringOf(t),
   }));
   const gridStaff = staff.map((s) => ({
@@ -102,7 +115,8 @@ export default async function DivisionDataPage({
     department: s.department?.name ?? '',
   }));
   // The indicator row decides, not a list of codes here
-  const entityTypes = gridTypes.filter((t) => t.entityFirstEntry);
+  // A split indicator is entered on one НПП's cell with its group, never in bulk
+  const entityTypes = gridTypes.filter((t) => t.entityFirstEntry && !t.splitsAmongGroup);
 
   return (
     <div className="space-y-6">

@@ -234,6 +234,7 @@ export async function importCoreData(
         isActive: a.isActive,
         requiresVerification: a.requiresVerification,
         entityFirstEntry: a.entityFirstEntry,
+        splitsAmongGroup: a.splitsAmongGroup ?? false,
         licencePositions: a.licencePositions ?? [],
       };
       const type = await prisma.activityType.upsert({
@@ -283,6 +284,8 @@ export async function importCoreData(
       removedAt: date(a.removedAt),
       removeReason: a.removeReason,
       verifiedAt: date(a.verifiedAt),
+      // A group's members stay linked, so a later edit still re-splits them
+      groupId: a.groupId ?? null,
       createdAt: new Date(a.createdAt),
     });
   }

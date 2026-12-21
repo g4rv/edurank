@@ -29,6 +29,15 @@ import { usePickLists } from '@/components/rating/pick-lists';
 import { Textarea } from '@/components/aurora/ui/textarea';
 import { Switch } from '@/components/aurora/ui/switch';
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/aurora/ui/combobox';
+import { useEffect } from 'react';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -499,6 +508,35 @@ export function EvidenceFields({
         );
 
       case 'select':
+        if (f.filterBy) {
+          const parentField = fields.find((g) => g.name === f.filterBy);
+          return (
+            <FormField
+              key={f.name}
+              htmlFor={f.name}
+              label={f.label}
+              error={error}
+              required={req(f)}
+              span={f.span}
+              description={f.hint}
+            >
+              <Controller
+                name={f.name}
+                control={control}
+                render={({ field }) => (
+                  <NarrowedSelect
+                    field={f}
+                    parent={values[f.filterBy!]}
+                    parentLabel={parentField?.label ?? ''}
+                    value={typeof field.value === 'string' ? field.value : ''}
+                    onChange={field.onChange}
+                    disabled={disabled}
+                  />
+                )}
+              />
+            </FormField>
+          );
+        }
         return (
           <FormField
             key={f.name}
@@ -719,5 +757,67 @@ function DoiHintLine({
         Підставити
       </Button>
     </p>
+  );
+}
+
+/**
+ * A select narrowed by another one (`filterBy`, owner 2026-12-18): 2.6's
+ * «Освітня програма» offers only the programmes of the level picked above it,
+ * searchable because a level holds up to 37. Nothing is offered until the level
+ * is chosen, and changing the level drops a programme that is not of it — the
+ * server refuses that pair anyway.
+ *
+ * A value that is on no list (an entry typed before the list existed) is still
+ * shown, so the editor sees what to replace.
+ */
+function NarrowedSelect({
+  field: f,
+  parent,
+  parentLabel,
+  value,
+  onChange,
+  disabled,
+}: {
+  field: Extract<EvidenceField, { kind: 'select' }>;
+  parent: unknown;
+  parentLabel: string;
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+}) {
+  const items = typeof parent === 'string' ? f.options.filter((o) => o.parent === parent) : [];
+  const onList = f.options.some((o) => o.value === value);
+  const fits = items.some((o) => o.value === value);
+
+  // A level changed under a programme of another level: the pick no longer
+  // applies. A typed value that was never on the list stays until replaced.
+  useEffect(() => {
+    if (value && onList && !fits) onChange('');
+  }, [value, onList, fits, onChange]);
+
+  return (
+    <Combobox
+      items={items}
+      value={value}
+      onChange={onChange}
+      displayValue={value}
+      filter={(o, q) => o.label.toLowerCase().includes(q.toLowerCase())}
+      disabled={disabled || items.length === 0}
+    >
+      <ComboboxInput
+        aria-label={f.label}
+        placeholder={items.length === 0 ? `Спершу оберіть «${parentLabel}»` : 'Оберіть…'}
+      />
+      <ComboboxContent>
+        <ComboboxEmpty>Нічого не знайдено</ComboboxEmpty>
+        <ComboboxList<(typeof items)[number]>>
+          {(o) => (
+            <ComboboxItem key={o.value} value={o.value}>
+              {o.label}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }

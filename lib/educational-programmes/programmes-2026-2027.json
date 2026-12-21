@@ -1,0 +1,476 @@
+[
+  {
+    "level": "BACHELOR",
+    "name": "Дошкільна освіта",
+    "specialityCode": "A2",
+    "speciality": "Дошкільна освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Початкова освіта",
+    "specialityCode": "A3",
+    "speciality": "Початкова освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Українська мова і література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Англійська мова і зарубіжна література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Історія, правознавство та громадянська освіта)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Математика)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Біологія та здоров’я людини)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Географія)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Географія та краєзнавчо-туристична робота)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Інформатика)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Технології)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Фізична культура)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Мистецтво. Образотворче мистецтво)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Мистецтво. Музичне мистецтво)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Природничі науки)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Середня освіта (Захист України)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Професійна освіта (Товарознавство)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Професійна освіта (Транспортна логістика)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Професійна освіта (Цифрові технології)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Тренерська діяльність в обраному виді спорту",
+    "specialityCode": "A7",
+    "speciality": "Фізична культура і спорт"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Музичне мистецтво",
+    "specialityCode": "B5",
+    "speciality": "Музичне мистецтво"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Аналітика суспільних процесів",
+    "specialityCode": "B10",
+    "speciality": "Філософія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Германські мови та літератури (переклад включно), перша – англійська",
+    "specialityCode": "B11",
+    "speciality": "Філологія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Документознавство та інформаційна діяльність",
+    "specialityCode": "B13",
+    "speciality": "Бібліотечна, інформаційна та архівна справа"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Економіка",
+    "specialityCode": "C1",
+    "speciality": "Економіка та міжнародні економічні відносини"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Політологія",
+    "specialityCode": "C2",
+    "speciality": "Політологія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Практична психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Психологія здоров’я. Клінічна психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Журналістика та медіакомунікації",
+    "specialityCode": "C7",
+    "speciality": "Журналістика"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Облік і аудит",
+    "specialityCode": "D1",
+    "speciality": "Облік і оподаткування"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Фінанси і кредит",
+    "specialityCode": "D2",
+    "speciality": "Фінанси, банківська справа, страхування та фондовий ринок"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Менеджмент",
+    "specialityCode": "D3",
+    "speciality": "Менеджмент"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Публічне управління та адміністрування",
+    "specialityCode": "D4",
+    "speciality": "Публічне управління та адміністрування"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Комп’ютерні науки",
+    "specialityCode": "F3",
+    "speciality": "Комп’ютерні науки"
+  },
+  {
+    "level": "BACHELOR",
+    "name": "Соціальна робота",
+    "specialityCode": "I10",
+    "speciality": "Соціальна робота та консультування"
+  },
+  {
+    "level": "MASTER",
+    "name": "Педагогіка вищої школи",
+    "specialityCode": "A1",
+    "speciality": "Освітні науки"
+  },
+  {
+    "level": "MASTER",
+    "name": "Дошкільна освіта",
+    "specialityCode": "A2",
+    "speciality": "Дошкільна освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Початкова освіта",
+    "specialityCode": "A3",
+    "speciality": "Початкова освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Українська мова і література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Англійська мова і зарубіжна література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Німецька мова і зарубіжна література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Історія та громадянська освіта)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Математика)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Біологія та здоров’я людини)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Географія)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Технології)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Фізична культура)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Мистецтво. Образотворче мистецтво)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Мистецтво. Музичне мистецтво)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Середня освіта (Захист України. Здоров’язбережувальні технології)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Професійна освіта (Товарознавство)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Професійна освіта (Транспортна логістика)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Професійна освіта (Цифрові технології)",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "MASTER",
+    "name": "Фізична культура і спорт",
+    "specialityCode": "A7",
+    "speciality": "Фізична культура і спорт"
+  },
+  {
+    "level": "MASTER",
+    "name": "Історія та археологія",
+    "specialityCode": "B9",
+    "speciality": "Історія та археологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "Документаційне забезпечення управління та інформаційна діяльність",
+    "specialityCode": "B13",
+    "speciality": "Бібліотечна, інформаційна та архівна справа"
+  },
+  {
+    "level": "MASTER",
+    "name": "Економіка",
+    "specialityCode": "C1",
+    "speciality": "Економіка та міжнародні економічні відносини"
+  },
+  {
+    "level": "MASTER",
+    "name": "Політологія",
+    "specialityCode": "C2",
+    "speciality": "Політологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "Психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "ОНП Психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "Практична психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "Консультативна психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "MASTER",
+    "name": "Облік і оподаткування",
+    "specialityCode": "D1",
+    "speciality": "Облік і оподаткування"
+  },
+  {
+    "level": "MASTER",
+    "name": "Фінанси, банківська справа та страхування",
+    "specialityCode": "D2",
+    "speciality": "Фінанси, банківська справа, страхування та фондовий ринок"
+  },
+  {
+    "level": "MASTER",
+    "name": "Менеджмент",
+    "specialityCode": "D3",
+    "speciality": "Менеджмент"
+  },
+  {
+    "level": "MASTER",
+    "name": "Публічне управління та адміністрування",
+    "specialityCode": "D4",
+    "speciality": "Публічне управління та адміністрування"
+  },
+  {
+    "level": "MASTER",
+    "name": "Соціальна робота",
+    "specialityCode": "I10",
+    "speciality": "Соціальна робота та консультування"
+  },
+  {
+    "level": "PHD",
+    "name": "Освітні, педагогічні науки",
+    "specialityCode": "A1",
+    "speciality": "Освітні науки"
+  },
+  {
+    "level": "PHD",
+    "name": "Дошкільна освіта",
+    "specialityCode": "A2",
+    "speciality": "Дошкільна освіта"
+  },
+  {
+    "level": "PHD",
+    "name": "Середня освіта (Українська мова і література)",
+    "specialityCode": "A4",
+    "speciality": "Середня освіта"
+  },
+  {
+    "level": "PHD",
+    "name": "Професійна освіта",
+    "specialityCode": "A5",
+    "speciality": "Професійна освіта"
+  },
+  {
+    "level": "PHD",
+    "name": "Фізична культура і спорт",
+    "specialityCode": "A7",
+    "speciality": "Фізична культура і спорт"
+  },
+  {
+    "level": "PHD",
+    "name": "Психологія",
+    "specialityCode": "C4",
+    "speciality": "Психологія"
+  },
+  {
+    "level": "PHD",
+    "name": "Історія та археологія",
+    "specialityCode": "B9",
+    "speciality": "Історія та археологія"
+  },
+  {
+    "level": "PHD",
+    "name": "Філософія",
+    "specialityCode": "B10",
+    "speciality": "Філософія"
+  },
+  {
+    "level": "PHD",
+    "name": "Філологія",
+    "specialityCode": "B11",
+    "speciality": "Філологія"
+  },
+  {
+    "level": "PHD",
+    "name": "Фінанси, банківська справа, страхування та фондовий ринок",
+    "specialityCode": "D2",
+    "speciality": "Фінанси, банківська справа, страхування та фондовий ринок"
+  },
+  {
+    "level": "PHD",
+    "name": "Публічне управління та адміністрування",
+    "specialityCode": "D4",
+    "speciality": "Публічне управління та адміністрування"
+  }
+]

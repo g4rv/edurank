@@ -95,6 +95,7 @@ export interface CoreActivityType {
   isActive: boolean;
   requiresVerification: boolean;
   entityFirstEntry: boolean;
+  splitsAmongGroup?: boolean; // absent in a file exported before 2026-12-18
   licencePositions: Prisma.JsonValue;
 }
 
@@ -122,6 +123,8 @@ export interface CoreActivity {
   removedAt: string | null;
   removeReason: string | null;
   verifiedAt: string | null;
+  /** The group a split entry is one share of (2.6); absent before 2026-12-18 */
+  groupId?: string | null;
   createdAt: string;
 }
 

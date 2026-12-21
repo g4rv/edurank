@@ -976,3 +976,48 @@ describe('3.20 in the catalogue: link and PDF, both optional (owner, 2026-11-30)
     expect(r.data).toHaveProperty('mentionLink', 'https://e.ua/1');
   });
 });
+
+describe('a select narrowed by another one (owner, 2026-12-18, 2.6 освітня програма)', () => {
+  const fields: EvidenceField[] = [
+    {
+      kind: 'select',
+      name: 'level',
+      label: 'Рівень',
+      options: [
+        { value: 'bachelor', label: 'Б' },
+        { value: 'master', label: 'М' },
+      ],
+    },
+    {
+      kind: 'select',
+      name: 'specialty',
+      label: 'Освітня програма',
+      filterBy: 'level',
+      options: [
+        { value: 'Психологія', label: 'Психологія', parent: 'bachelor' },
+        { value: 'Психологія', label: 'Психологія', parent: 'master' },
+        { value: 'ОНП Психологія', label: 'ОНП Психологія', parent: 'master' },
+      ],
+    },
+  ];
+  const schema = schemaForFields(fields);
+
+  it('takes a programme of the chosen level', () => {
+    expect(schema.safeParse({ level: 'master', specialty: 'Психологія' }).success).toBe(true);
+    expect(schema.safeParse({ level: 'master', specialty: 'ОНП Психологія' }).success).toBe(true);
+  });
+
+  it('refuses a programme of another level, on the programme box', () => {
+    const r = schema.safeParse({ level: 'bachelor', specialty: 'ОНП Психологія' });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.path[0])).toContain('specialty');
+    // Said under the programme box, so it names what is wrong with THAT box
+    expect(r.error?.issues.find((i) => i.path[0] === 'specialty')?.message).toBe(
+      'Цього значення немає у списку для обраного «Рівень» — оберіть інше'
+    );
+  });
+
+  it('refuses a name that is on no list — an old typed entry must be picked again', () => {
+    expect(schema.safeParse({ level: 'master', specialty: 'ОП психологія' }).success).toBe(false);
+  });
+});

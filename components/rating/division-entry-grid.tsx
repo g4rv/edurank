@@ -3,12 +3,21 @@
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useForm, type FieldValues, type Resolver } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Search, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   upsertDivisionActivity,
   clearDivisionActivity,
+  saveGroupActivity,
 } from '@/app/(dashboard)/division-data/actions';
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/aurora/ui/combobox';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -50,6 +59,8 @@ export interface EntryGridType {
   fields: EvidenceField[];
   /** Needed for the rule-level checks, e.g. CHECK_SUM's «tick at least one» */
   scoring: ScoringSpec;
+  /** Points split among a group named on the cell (2.6, owner 2026-12-18) */
+  splitsAmongGroup?: boolean;
 }
 
 export interface EntryGridStaff {
@@ -62,7 +73,12 @@ export interface EntryGridCell {
   id: string;
   score: number;
   evidence: unknown;
+  /** The group this entry is one share of; null = nobody else */
+  groupId?: string | null;
 }
+
+/** groupId → the people holding a share of it */
+type GroupMembers = ReadonlyMap<string, readonly string[]>;
 
 interface DivisionEntryGridProps {
   types: EntryGridType[];
@@ -98,6 +114,17 @@ export function DivisionEntryGrid({ types, staff, entries, readOnly }: DivisionE
   const [filled, setFilled] = useState<Filled>('all');
   const [page, setPage] = useState(0);
   const scrollBox = useRef<HTMLDivElement>(null);
+  // Who is in each group, from every cell on the page — a group is read the
+  // same from any member's cell
+  const groupMembers = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const [key, cells] of Object.entries(entries)) {
+      const staffId = key.split(':')[0];
+      for (const c of cells)
+        if (c.groupId) (map.get(c.groupId) ?? map.set(c.groupId, []).get(c.groupId)!).push(staffId);
+    }
+    return map;
+  }, [entries]);
 
   const matching = useMemo(() => {
     /** How many of this division's columns already hold a value for one person */
@@ -242,6 +269,8 @@ export function DivisionEntryGrid({ types, staff, entries, readOnly }: DivisionE
                       staffName={s.name}
                       entries={entries[`${s.id}:${t.id}`] ?? []}
                       readOnly={readOnly}
+                      staff={staff}
+                      groupMembers={groupMembers}
                     />
                   </td>
                 ))}
@@ -273,12 +302,16 @@ function EntryCell({
   staffName,
   entries,
   readOnly,
+  staff,
+  groupMembers,
 }: {
   type: EntryGridType;
   staffId: string;
   staffName: string;
   entries: EntryGridCell[];
   readOnly?: boolean;
+  staff: EntryGridStaff[];
+  groupMembers: GroupMembers;
 }) {
   const [open, setOpen] = useState(false);
   // `null` = the list; a cell = editing that one; 'new' = adding another
@@ -337,6 +370,9 @@ function EntryCell({
             <EntryList
               type={type}
               entries={entries}
+              staffId={staffId}
+              staff={staff}
+              groupMembers={groupMembers}
               onEdit={setEditing}
               onAdd={() => setEditing('new')}
               onDone={() => setOpen(false)}
@@ -355,6 +391,8 @@ function EntryCell({
             type={type}
             staffId={staffId}
             entry={editing === 'new' ? undefined : editing}
+            staff={staff}
+            groupMembers={groupMembers}
             onDone={() => (entries.length > 0 ? setEditing(null) : setOpen(false))}
             onCancel={() => (entries.length === 0 ? setOpen(false) : setEditing(null))}
           />
@@ -368,24 +406,30 @@ function EntryCell({
 function EntryList({
   type,
   entries,
+  staffId,
+  staff,
+  groupMembers,
   onEdit,
   onAdd,
   onDone,
 }: {
   type: EntryGridType;
   entries: EntryGridCell[];
+  staffId: string;
+  staff: EntryGridStaff[];
+  groupMembers: GroupMembers;
   onEdit: (e: EntryGridCell) => void;
   onAdd: () => void;
   onDone: () => void;
 }) {
   const [isPending, startTransition] = useTransition();
 
-  function remove(id: string) {
+  function remove(id: string, grouped: boolean) {
     startTransition(async () => {
       const result = await clearDivisionActivity(id);
       if ('error' in result) toast.error(result.error);
       else {
-        toast.success('Запис видалено');
+        toast.success(grouped ? 'Запис видалено, бали групи перерозподілено' : 'Запис видалено');
         if (entries.length <= 1) onDone();
       }
     });
@@ -399,9 +443,15 @@ function EntryList({
             {/* The description takes the slack so the score, the action and the
                 bin land on the same x across every row — a ragged right edge
                 here reads as three unrelated controls rather than one set. */}
-            <p className="min-w-0 flex-1 text-sm break-words">
-              {summarizeEvidence(type.fields, e.evidence) || 'Без опису'}
-            </p>
+            <div className="min-w-0 flex-1 text-sm break-words">
+              <p>{summarizeEvidence(type.fields, e.evidence) || 'Без опису'}</p>
+              {e.groupId && (
+                <p className="mt-0.5 flex items-start gap-1 text-xs text-muted-foreground">
+                  <Users className="mt-0.5 size-3.5 shrink-0" />
+                  <span>Разом з: {groupText(e.groupId, staffId, groupMembers, staff)}</span>
+                </p>
+              )}
+            </div>
             <span className="w-14 shrink-0 text-right text-sm font-semibold tabular-nums">
               {e.score}
             </span>
@@ -420,7 +470,7 @@ function EntryList({
               variant="ghost"
               size="icon"
               disabled={isPending}
-              onClick={() => remove(e.id)}
+              onClick={() => remove(e.id, !!e.groupId)}
               aria-label="Видалити запис"
               className="size-8 shrink-0 text-muted-foreground hover:text-error"
             >
@@ -438,10 +488,39 @@ function EntryList({
   );
 }
 
+/** The other members of a group, as grid people — a member not on the grid
+ *  (archived since) still counts on the server and is listed by nothing here */
+function othersOf(
+  groupId: string,
+  staffId: string,
+  groupMembers: GroupMembers,
+  staff: EntryGridStaff[]
+): EntryGridStaff[] {
+  const ids = (groupMembers.get(groupId) ?? []).filter((id) => id !== staffId);
+  return ids.flatMap((id) => staff.filter((s) => s.id === id));
+}
+
+/** «Іваненко І. І., Петренко П. П. і ще 1 поза списком НПП» */
+function groupText(
+  groupId: string,
+  staffId: string,
+  groupMembers: GroupMembers,
+  staff: EntryGridStaff[]
+): string {
+  const named = othersOf(groupId, staffId, groupMembers, staff).map((s) => s.name);
+  const all = (groupMembers.get(groupId) ?? []).filter((id) => id !== staffId).length;
+  const hidden = all - named.length;
+  return [named.join(', '), hidden > 0 ? `ще ${hidden} поза списком НПП` : '']
+    .filter(Boolean)
+    .join(' і ');
+}
+
 function CellForm({
   type,
   staffId,
   entry,
+  staff,
+  groupMembers,
   onDone,
   onCancel,
 }: {
@@ -449,10 +528,18 @@ function CellForm({
   staffId: string;
   /** Absent = adding another record rather than correcting one */
   entry?: EntryGridCell;
+  staff: EntryGridStaff[];
+  groupMembers: GroupMembers;
   onDone: () => void;
   onCancel: () => void;
 }) {
   const [isPending, startTransition] = useTransition();
+  // The other members of the group (2.6, owner 2026-12-18). '' = a row not yet picked.
+  // Everybody in the group, including a member archived since who is not on the
+  // grid — sending them back is what keeps their entry (the server keeps them)
+  const [members, setMembers] = useState<string[]>(() =>
+    entry?.groupId ? (groupMembers.get(entry.groupId) ?? []).filter((id) => id !== staffId) : []
+  );
   // useState initializer: fields are static for this mount (form remounts per open)
   const [schema] = useState(() => schemaForFields(type.fields, type.scoring));
 
@@ -472,6 +559,25 @@ function CellForm({
 
   function onSubmit(data: FieldValues) {
     startTransition(async () => {
+      if (type.splitsAmongGroup) {
+        const result = await saveGroupActivity(
+          staffId,
+          type.id,
+          data,
+          members.filter(Boolean),
+          entry?.id
+        );
+        if ('error' in result) toast.error(result.error);
+        else {
+          toast.success(
+            result.members > 1
+              ? `Збережено: ${result.score} балів кожному (${result.members} учасн.)`
+              : `Збережено: ${result.score} балів`
+          );
+          onDone();
+        }
+        return;
+      }
       const result = await upsertDivisionActivity(staffId, type.id, data, entry?.id);
       if ('error' in result) {
         toast.error(result.error);
@@ -496,6 +602,15 @@ function CellForm({
           control={control}
           errors={errors}
         />
+        {type.splitsAmongGroup && (
+          <GroupMembersField
+            staffId={staffId}
+            staff={staff}
+            members={members}
+            onChange={setMembers}
+            disabled={isPending}
+          />
+        )}
         <div className="flex items-center gap-2">
           <Button type="submit" size="sm" disabled={isPending}>
             {isPending ? 'Збереження…' : 'Зберегти'}
@@ -506,5 +621,120 @@ function CellForm({
         </div>
       </form>
     </RequiredFields>
+  );
+}
+
+/**
+ * «Інші учасники групи» (2.6, owner 2026-12-18): the people who made the work
+ * with this cell's НПП. Each of them gets the same record, and everybody the
+ * points ÷ the number of members — said under the list, so the editor sees what
+ * a share comes to before saving.
+ */
+function GroupMembersField({
+  staffId,
+  staff,
+  members,
+  onChange,
+  disabled,
+}: {
+  staffId: string;
+  staff: EntryGridStaff[];
+  members: string[];
+  onChange: (next: string[]) => void;
+  disabled?: boolean;
+}) {
+  const byId = useMemo(() => new Map(staff.map((s) => [s.id, s])), [staff]);
+  const count = 1 + members.filter(Boolean).length;
+  return (
+    <div className="space-y-2">
+      <span className="text-sm font-medium">Інші учасники групи</span>
+      {members.map((id, i) => {
+        const taken = new Set([staffId, ...members.filter((m, j) => j !== i && m)]);
+        const options = staff.filter((s) => !taken.has(s.id));
+        if (id && !byId.has(id)) {
+          return (
+            <div key={i} className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                Учасник, якого немає у списку НПП (архів) — лишається в групі
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => onChange(members.filter((_, j) => j !== i))}
+                disabled={disabled}
+                aria-label="Прибрати учасника"
+                className="shrink-0 text-muted-foreground hover:text-error"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
+          );
+        }
+        return (
+          <div key={i} className="flex items-start gap-2">
+            <Combobox
+              items={options}
+              value={id}
+              onChange={(v) => onChange(members.map((m, j) => (j === i ? v : m)))}
+              displayValue={byId.get(id)?.name ?? ''}
+              filter={(s, q) =>
+                s.name.toLowerCase().includes(q.toLowerCase()) ||
+                s.department.toLowerCase().includes(q.toLowerCase())
+              }
+              minSearchLength={2}
+              disabled={disabled}
+            >
+              <div className="min-w-0 flex-1">
+                <ComboboxInput placeholder="Прізвище…" aria-label="Учасник групи" />
+                <ComboboxContent>
+                  <ComboboxEmpty>Нікого не знайдено</ComboboxEmpty>
+                  <ComboboxList<EntryGridStaff>>
+                    {(s) => (
+                      <ComboboxItem key={s.id} value={s.id}>
+                        <span>
+                          {s.name}
+                          <span className="block text-xs text-muted-foreground">
+                            {s.department}
+                          </span>
+                        </span>
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </div>
+            </Combobox>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onChange(members.filter((_, j) => j !== i))}
+              disabled={disabled}
+              aria-label="Прибрати учасника"
+              className="shrink-0 text-muted-foreground hover:text-error"
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+        );
+      })}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...members, ''])}
+          disabled={disabled}
+        >
+          <Plus className="size-4" />
+          Додати учасника
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          {count > 1
+            ? `Бали поділяться на ${count} учасн.`
+            : 'Без інших учасників — уся сума одному НПП'}
+        </span>
+      </div>
+    </div>
   );
 }

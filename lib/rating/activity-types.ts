@@ -96,6 +96,8 @@ export interface ActivityTypeDef {
    * instead of filling the same evidence in one grid cell at a time.
    */
   entityFirstEntry?: boolean;
+  /** Seed input for `ActivityType.splitsAmongGroup` — 2.6's points split among a group */
+  splitsAmongGroup?: boolean;
   /** Seed input for `ActivityType.gatesRating` — 5.1, without which a closing year counts 0 */
   gatesRating?: boolean;
 }
@@ -380,7 +382,8 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
-    entityFirstEntry: true,
+    // Split among the group, entered on one НПП's cell (owner, 2026-12-18)
+    splitsAmongGroup: true,
   },
   {
     code: 'curriculum_update',
@@ -393,7 +396,7 @@ export const ACTIVITY_TYPES_2026: ActivityTypeDef[] = [
     coefficientNote: 'балів / група розробників',
     inputSource: 'DIVISION_MANAGED',
     verifyingDivision: 'NAVCH', // ННЦЗЯО until 2026-11-26 (owner)
-    entityFirstEntry: true,
+    splitsAmongGroup: true,
   },
   {
     code: 'subject_committee',

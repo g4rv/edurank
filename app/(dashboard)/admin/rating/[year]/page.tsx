@@ -71,6 +71,7 @@ export default async function RatingTemplatePage({
                 isActive: true,
                 requiresVerification: true,
                 entityFirstEntry: true,
+                splitsAmongGroup: true,
                 gatesRating: true,
                 licencePositions: true,
                 // Drives whether the row may be deleted or only deactivated
@@ -219,6 +220,7 @@ export default async function RatingTemplatePage({
                         isActive: type.isActive,
                         requiresVerification: type.requiresVerification,
                         entityFirstEntry: type.entityFirstEntry,
+                        splitsAmongGroup: type.splitsAmongGroup,
                         gatesRating: type.gatesRating,
                         licencePositions: parseLicencePositions(type.licencePositions),
                         activityCount: type._count.activities,

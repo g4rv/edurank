@@ -56,6 +56,7 @@ export interface ActivityTypeDraft {
   isActive: boolean;
   requiresVerification: boolean;
   entityFirstEntry: boolean;
+  splitsAmongGroup: boolean;
   gatesRating: boolean;
   licencePositions: LicencePositionLink[];
   fields: EvidenceField[];
@@ -199,6 +200,7 @@ function ActivityTypeForm({
       isActive: draft.isActive,
       requiresVerification: draft.requiresVerification,
       entityFirstEntry: draft.entityFirstEntry,
+      splitsAmongGroup: draft.splitsAmongGroup,
       gatesRating: draft.gatesRating,
       licencePositions: draft.licencePositions,
       evidenceFields: draft.fields,
@@ -210,6 +212,7 @@ function ActivityTypeForm({
   const isActive = watch('isActive');
   const requiresVerification = watch('requiresVerification');
   const entityFirstEntry = watch('entityFirstEntry');
+  const splitsAmongGroup = watch('splitsAmongGroup');
   const gatesRating = watch('gatesRating');
   const licencePositions = watch('licencePositions');
   const inputSource = watch('inputSource') as ActivityTypeDraft['inputSource'];
@@ -557,13 +560,38 @@ function ActivityTypeForm({
               <label className="flex cursor-pointer items-center gap-2">
                 <Switch
                   checked={!!entityFirstEntry}
-                  onCheckedChange={(v) => setValue('entityFirstEntry', v)}
+                  onCheckedChange={(v) => {
+                    setValue('entityFirstEntry', v);
+                    // The page draws one way of entering a group, never both
+                    if (v) setValue('splitsAmongGroup', false);
+                  }}
                 />
                 <span className="text-sm">
                   Внесення групою
                   {!!entityFirstEntry && (
                     <span className="block text-xs text-muted-foreground">
                       Один об’єкт (проєкт, рада, програма) вноситься раз і розподіляється на всіх
+                      учасників
+                    </span>
+                  )}
+                </span>
+              </label>
+            )}
+
+            {inputSource === 'DIVISION_MANAGED' && (
+              <label className="flex cursor-pointer items-center gap-2">
+                <Switch
+                  checked={!!splitsAmongGroup}
+                  onCheckedChange={(v) => {
+                    setValue('splitsAmongGroup', v);
+                    if (v) setValue('entityFirstEntry', false);
+                  }}
+                />
+                <span className="text-sm">
+                  Бали діляться між учасниками групи
+                  {!!splitsAmongGroup && (
+                    <span className="block text-xs text-muted-foreground">
+                      Учасників групи вказують у записі одного НПП; кожен отримує бали ÷ кількість
                       учасників
                     </span>
                   )}

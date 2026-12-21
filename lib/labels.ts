@@ -191,6 +191,8 @@ export const FIELD_LABELS: Record<string, string> = {
   isActive: 'Активний',
   requiresVerification: 'Потребує перевірки',
   entityFirstEntry: 'Внесення групою',
+  splitsAmongGroup: 'Бали діляться між учасниками групи',
+  groupSize: 'Учасників групи',
   gatesRating: 'Обов’язковий для зарахування року',
   closedAt: 'Рік закрито',
   departmentRatingLocked: 'Рейтинг кафедри закрито для змін',

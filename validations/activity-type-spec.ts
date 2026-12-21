@@ -51,6 +51,7 @@ export const evidenceFieldSpecSchema: z.ZodType<EvidenceField> = z.discriminated
     pickFrom: z.literal('aspirants').optional(),
     // 5.1's discipline, chosen from the person's assigned list (2026-11-19)
     fromDisciplines: z.literal(true).optional(),
+    fromProgrammes: z.literal(true).optional(),
     optional: z.boolean().optional(),
     requiredWhen,
     // Display only — never read by the scoring engine or the Характеристика
@@ -119,6 +120,7 @@ export const evidenceFieldSpecSchema: z.ZodType<EvidenceField> = z.discriminated
           value: fieldName,
           label,
           points: z.number().min(0).optional(),
+          parent: fieldName.optional(),
         })
       )
       .min(1, { error: 'Додайте хоча б один варіант' })
@@ -126,6 +128,7 @@ export const evidenceFieldSpecSchema: z.ZodType<EvidenceField> = z.discriminated
     hint: z.string().max(500).optional(),
     optional: z.boolean().optional(),
     span: z.union([z.literal(1), z.literal(2)]).optional(),
+    filterBy: fieldName.optional(),
     requiredWhen,
   }),
 ]) as z.ZodType<EvidenceField>;

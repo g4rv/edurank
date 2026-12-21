@@ -1,5 +1,6 @@
 import { SCOPUS_OR_WOS_HOSTS } from '@/lib/link-hosts';
 import { decimalText } from '@/lib/decimal-input';
+import { LEVEL_FIELD, PROGRAMME_LEVELS } from '@/lib/educational-programmes/levels';
 
 // Evidence field specs — the single source for BOTH the Zod schemas
 // (validations/activity-evidence.ts) and the generic evidence form (M2).
@@ -92,6 +93,15 @@ export type EvidenceField =
        * Everybody else keeps the text box.
        */
       fromDisciplines?: true;
+      /**
+       * 2.6 «Оновлення навчального плану»'s «Освітня програма» (owner,
+       * 2026-12-18): drawn as a select over the university's освітні програми
+       * (`EducationalProgramme`) of the level picked in the `level` select — see
+       * `withProgrammes`. The answer is still stored as the programme's NAME,
+       * so an entry typed before prints as it did, and nothing printed ever
+       * reads the table. Without the expansion it is an ordinary text box.
+       */
+      fromProgrammes?: true;
       requiredWhen?: FieldCondition;
     }
   | {
@@ -228,7 +238,19 @@ export type EvidenceField =
       kind: 'select';
       name: string;
       label: string;
-      options: readonly { value: string; label: string; points?: number }[];
+      /**
+       * `parent` — with `filterBy`, the value of the other select this option
+       * belongs under (a programme's level).
+       */
+      options: readonly { value: string; label: string; points?: number; parent?: string }[];
+      /**
+       * A list narrowed by another select (owner, 2026-12-18): only the options
+       * whose `parent` is that select's answer are offered, nothing until it has
+       * one, and `schemaForFields` refuses an option of another parent. Values
+       * need only be unique under one parent — «Психологія» is a programme of
+       * every level.
+       */
+      filterBy?: string;
       /** A list that may be left unanswered — п.15's «Призове місце» on a jury row */
       optional?: boolean;
       /**
@@ -262,6 +284,7 @@ export const text = (
     rule?: 'cyrillicName';
     requiredWhen?: FieldCondition;
     fromDisciplines?: true;
+    fromProgrammes?: true;
   }
 ): EvidenceField => ({ kind: 'text', name, label, ...opts });
 
@@ -423,6 +446,15 @@ export function fieldShown(f: EvidenceField, values: Record<string, unknown>): b
 }
 
 export const opt = (value: string, label: string) => ({ value, label });
+
+/** «Рівень вищої освіти» — the level an освітня програма belongs to (2026-12-18) */
+export function levelSelect(): EvidenceField {
+  return select(
+    LEVEL_FIELD,
+    'Рівень вищої освіти',
+    PROGRAMME_LEVELS.map((l) => opt(l.value, l.label))
+  );
+}
 
 // Example бібліографічні описи, in ДСТУ 8302:2015 shape.
 //
@@ -774,8 +806,14 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
     text('program', 'Освітня програма'),
     date('date', 'Дата зустрічі', { optional: true }),
   ],
-  curriculum_development: [text('specialty', 'Спеціальність')],
-  curriculum_update: [text('specialty', 'Спеціальність')],
+  // «Спеціальність» became «Освітня програма», with its level (owner, 2026-12-18).
+  // A new curriculum may be for a programme not on any list yet, so «Розробка»
+  // types it; «Оновлення» picks it from the university's list.
+  curriculum_development: [levelSelect(), text('specialty', 'Освітня програма')],
+  curriculum_update: [
+    levelSelect(),
+    text('specialty', 'Освітня програма', { fromProgrammes: true }),
+  ],
   subject_committee: [
     select('option', ROLE_OPTION, [opt('head', 'голова'), opt('member', 'член комісії')]),
     text('committee', 'Назва комісії'),

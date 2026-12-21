@@ -54,6 +54,7 @@ const base = {
   // DIVISION_MANAGED indicators — nobody else has that page — so it needs no
   // guard of its own either.
   entityFirstEntry: z.boolean(),
+  splitsAmongGroup: z.boolean(),
   // Mandatory for the НПП's year to count when it closes (5.1, «Я лектор»)
   gatesRating: z.boolean(),
 };

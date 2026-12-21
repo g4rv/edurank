@@ -431,6 +431,16 @@ pnpm db:rating-1-7-2-6  # one-off (owner, 2026-11-26), every open year: rating 1
                       #   процедурою» — гарант 300, член групи 200; rating 2.6 (both rows) is
                       #   entered by the Навчальний відділ instead of ННЦЗЯО. No entry or score
                       #   moves. Report first; --apply.
+pnpm db:import-programmes  # the university's освітні програми (owner, 2026-12-18) from
+                      #   lib/educational-programmes/programmes-2026-2027.json into
+                      #   EducationalProgramme; upserts on (рівень, назва), never deletes.
+                      #   --file for another year's list. Report first; --apply.
+pnpm db:rating-2-6-group  # one-off (owner, 2026-12-18), every open year, AFTER migrate deploy
+                      #   and db:import-programmes: 2.6's points split among a group
+                      #   (`splitsAmongGroup`), out of the bulk dialog, and «Спеціальність» →
+                      #   «Рівень вищої освіти» + «Освітня програма» (from the list on
+                      #   «Оновлення»). Refuses a form an admin reshaped. No entry or score
+                      #   moves. Report first; --apply.
 pnpm db:rating-3-7-own-sheets  # one-off (owner, 2026-11-29), every open year: rating 3.7 asks «Обсяг усього
                       #   видання» + «Мій обсяг» instead of the co-authors; the 8 chapters the owner
                       #   accepted get their whole book's size (ids in the plan file); every other entry
@@ -846,6 +856,29 @@ db:rating-3-12-role` — the role of old entries by the owner's rule: whoever en
   post; a headship counts as a post. `effectiveAdminPosition` (the highest)
   is no longer what the rating pays.
 - **Closed years are read-only** and render from `RatingEntry.snapshot`. Appeals go through ADMIN `reopenYear` → fix → close again.
+- **A division indicator can split its points among a group** (owner, 2026-12-18; rating
+  2.6, priced «балів / група розробників»). `ActivityType.splitsAmongGroup`, a switch on
+  `/admin/rating/[year]`. The editor enters the work on ONE НПП's cell on «Дані відділу»
+  and names «Інші учасники групи»; `saveGroupActivity` gives everyone the same record
+  worth `round2(N ÷ M) × multiplier` (`lib/rating/group-split.ts`), linked by
+  `Activity.groupId`. Editing any member's entry edits the whole group; taking a member
+  off deletes their entry; `clearDivisionActivity` of one re-splits the rest; a group of
+  one has `groupId` null. All or nothing, a failing member named. A member ADDED who
+  already holds the identical record is refused (it would pay twice). The one-person
+  save and the bulk dialog refuse such an indicator. /moderation never discards a
+  division entry, so it never touches a group. Known: `deleteStaff` cascades a member's
+  entry without re-splitting. 2.4 has the same wording and is NOT switched on (owner:
+  waits for its people's decision).
+- **2.6's «Освітня програма»** (owner, 2026-12-18): «Рівень вищої освіти» then the
+  programme — typed on «Розробка» (a new curriculum may be for a new ОП), picked on
+  «Оновлення» from `EducationalProgramme` (`pnpm db:import-programmes`). The text field
+  carries `fromProgrammes`; `withProgrammes` (`lib/educational-programmes/fields.ts`)
+  expands it at runtime into a select with `filterBy: 'level'` and options carrying
+  their `parent` level — every place that DRAWS or VALIDATES the form calls it (today
+  the /division-data page and its actions). The answer stays the programme's NAME, so
+  old typed entries print as before and must be picked again when edited. The table is
+  the first piece of a coming «Освітні програми» page; until then the list changes
+  through the import script.
 - **ADMIN can multiply ONE entry's points** (owner, 2026-12-01: «instead of duplicating
   the same article details … we would just set a multiplier» — 3.19's журнал issues).
   `Activity.multiplier`, a whole number 1–20, default 1; **`score` stores the multiplied

@@ -116,12 +116,31 @@ describe('entityFirstEntry', () => {
 
   it('marks exactly the division-managed group-entered indicators', () => {
     const flagged = ACTIVITY_TYPES_2026.filter((d) => dbSpecs(d).entityFirstEntry);
-    expect(flagged).toHaveLength(16);
+    // 16 until 2026-12-18, when both 2.6 rows moved to the split group entry
+    expect(flagged).toHaveLength(14);
     // A person is never entered as a group of one: every flagged indicator is
     // one a division fills in on behalf of several НПП at once.
     for (const def of flagged) {
       expect(def.inputSource, def.code).toBe('DIVISION_MANAGED');
     }
+  });
+});
+
+describe('splitsAmongGroup (owner, 2026-12-18)', () => {
+  it('splits exactly the two 2.6 rows, and they leave the bulk dialog', () => {
+    const split = ACTIVITY_TYPES_2026.filter((d) => dbSpecs(d).splitsAmongGroup).map((d) => d.code);
+    expect(split).toEqual(['curriculum_development', 'curriculum_update']);
+    for (const code of split) expect(dbSpecs(defOf(code)).entityFirstEntry).toBe(false);
+  });
+
+  it('asks the level, and the programme from the list only on «Оновлення»', () => {
+    const dev = catalogueType('curriculum_development').evidenceFields;
+    const upd = catalogueType('curriculum_update').evidenceFields;
+    expect(dev.map((f) => f.name)).toEqual(['level', 'specialty']);
+    expect(upd.map((f) => f.name)).toEqual(['level', 'specialty']);
+    expect(dev[1]).toMatchObject({ kind: 'text', label: 'Освітня програма' });
+    expect(dev[1]).not.toHaveProperty('fromProgrammes');
+    expect(upd[1]).toMatchObject({ kind: 'text', label: 'Освітня програма', fromProgrammes: true });
   });
 });
 
