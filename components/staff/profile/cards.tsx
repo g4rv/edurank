@@ -7,8 +7,9 @@ import {
   degreeLevel,
   optionLabel,
 } from '@/lib/staff/academic-options';
-import { Check, FileText } from 'lucide-react';
+import { Check, CircleAlert, FileText } from 'lucide-react';
 import { degreesOf } from '@/lib/staff/academic';
+import { SCAN_MISSING_MESSAGE } from '@/components/staff/academic-form-values';
 import { formatStake } from '@/lib/stake/units';
 import { OrcidField } from '@/components/profile/orcid-field';
 import { Card } from '@/components/aurora/ui/card';
@@ -196,13 +197,21 @@ export function EducationCard({
                   {/* The scan (owner, 2026-10-27): its name for everybody who
                       reads «Освіта», the file itself only for those who may open
                       a person's scans — the certificates' rule. */}
-                  {d.scanName && (
+                  {d.scanName ? (
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-foreground-soft">
                       <FileText className="size-3.5 shrink-0" aria-hidden />
                       <span className="truncate">{d.scanName}</span>
                       {canOpenCertificateFiles && d.id && (
                         <DiplomaFileButton diplomaId={d.id} fileName={d.scanName} />
                       )}
+                    </p>
+                  ) : (
+                    // Every diploma needs a scan (owner, 2026-11-23). Said here
+                    // too, on the profile itself, so it is seen before anybody
+                    // opens the edit form — the same note, a note, not a block.
+                    <p className="mt-1.5 flex items-center gap-1.5 text-base font-bold text-error-strong">
+                      <CircleAlert className="size-5 shrink-0" aria-hidden />
+                      {SCAN_MISSING_MESSAGE}
                     </p>
                   )}
                 </div>
