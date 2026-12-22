@@ -200,6 +200,9 @@ Consequences to keep in mind:
   (owner, 2026-11-16) — «Моя кафедра» without ставки or head tools, and each person's
   profile (no ставка), rating and Характеристика via `canViewAcademicRecord`. Never
   qualifications (`overseesStaff` stays head + декан), never anything decided.
+- **A rating inspector** (`Staff.ratingInspectSections`, not a `Role`): reads every
+  НПП's entries and scores in the granted rating sections, every year, on
+  «Перегляд рейтингу» — and nothing else. See «Перегляд рейтингу» below.
 
 ## Permission model (two layers, both per division, both configured by ADMIN)
 
@@ -441,6 +444,9 @@ pnpm db:rating-2-6-group  # one-off (owner, 2026-12-18), every open year, AFTER 
                       #   «Рівень вищої освіти» + «Освітня програма» (from the list on
                       #   «Оновлення»). Refuses a form an admin reshaped. No entry or score
                       #   moves. Report first; --apply.
+pnpm db:rating-inspector  # who may READ which rating sections on «Перегляд рейтингу»
+                      #   (owner, 2026-12-21). Bare: lists the grants. --email <x> --sections 3
+                      #   (or 3,4; or --clear) reports; --apply writes and audits.
 pnpm db:rating-3-7-own-sheets  # one-off (owner, 2026-11-29), every open year: rating 3.7 asks «Обсяг усього
                       #   видання» + «Мій обсяг» instead of the co-authors; the 8 chapters the owner
                       #   accepted get their whole book's size (ids in the plan file); every other entry
@@ -1054,6 +1060,39 @@ Which indicators satisfy which position is `ActivityType.licencePositions`, a JS
 column and not a list in code — for the same reason `requiresVerification` and
 `entityFirstEntry` are columns: a code list silently excludes every indicator an
 admin builds themselves, and the вчена рада votes new ones in yearly.
+
+## Перегляд рейтингу (built, owner 2026-12-21)
+
+`/rating-inspection`: every НПП's entries and scores in one rating section, every
+year, **read-only**. Asked for by the проректор з наукової роботи (Носаченко В. М.),
+who inspects Розділ 3 and must change nothing. Spec:
+`docs/superpowers/specs/2026-12-21-rating-section-inspection-design.md`.
+
+- **A personal grant, not a role and not a division switch** (owner: «keep it simple,
+  V2 redoes permissions»): `Staff.ratingInspectSections Int[]`, empty = nothing,
+  set by ADMIN with «Перегляд рейтингу» beside the role on `/staff/[id]` (owner,
+  2026-12-22; `setRatingInspectSections`, audited; not on an ADMIN or an archived
+  person) — `pnpm db:rating-inspector` does the same and lists every grant. ADMIN sees every
+  section without it. The one question is `inspectionSectionsFor(session.user)`
+  (`lib/rating/inspection-access.ts`), read from the database on every load —
+  the page and the nav link ask it. A grant opens THIS page alone: `/rating`,
+  `/moderation`, `/staff` and the person's record stay closed to a USER with it.
+- **Nothing on it writes**: no action, no form, no button but navigation. A stored
+  file is named, never opened (`mayOpenRatingFile` is unchanged); ADMIN's
+  multiplier is not shown, only the points.
+- **Master and detail**: the people with their section score on the left, the
+  chosen person's lines on the right, field by field (`evidenceItems`), grouped
+  by indicator, discarded ones struck through with the reason; before anyone is
+  chosen, the section's indicators with counts. The whole view is the URL
+  (`lib/rating/inspection-href.ts`); ← / → walk the list.
+- **An open year reads the activities; a closed year its snapshots** — the
+  snapshot's line ids are not the activities' (2025), so a closed line shows its
+  saved summary, not its fields. The list is `listRatings`, so a closed year keeps
+  whoever was in it and an open one follows `/rating`: on the roster, no external
+  part-timer, no newcomer. Somebody the close zeroed for a missing 5.1 shows 0 with a
+  note saying why, and their lines keep their points.
+- Pure rules in `lib/rating/inspection.ts` (tested), reads in
+  `lib/queries/get-section-inspection.ts`.
 
 ## Рейтинг кафедри (built)
 

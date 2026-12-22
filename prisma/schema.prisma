@@ -322,6 +322,14 @@ model Staff {
   // switching it off brings everything back (`lib/staff/external-part-timer.ts`).
   isExternalPartTimer Boolean @default(false)
 
+  // Rating sections this person may INSPECT — every НПП's entries and scores
+  // there, every year, read-only — on «Перегляд рейтингу» (owner, 2026-12-21:
+  // the проректор з наукової роботи, Розділ 3). A personal grant, not a role
+  // or a division switch: one person asked for it, and V2 redoes permissions.
+  // Empty = nothing. ADMIN sees every section without it. Set by
+  // ADMIN on /staff/[id], or by `pnpm db:rating-inspector`.
+  ratingInspectSections Int[] @default([])
+
   // Off the active roster, without losing a thing. Set when someone leaves, or
   // goes on декретна відпустка: they drop out of the current year's rating and
   // out of every list an editor works from, while all their past activities and

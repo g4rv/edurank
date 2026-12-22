@@ -37,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/aurora/ui/select';
+import { RatingInspectDialog } from '@/components/staff/rating-inspect-dialog';
 import { ROLE_LABELS } from '@/lib/labels';
 import { setPasswordSchema, type SetPasswordSchema } from '@/validations/account';
 import type { Role } from '@/lib/generated/prisma/client';
@@ -222,6 +223,17 @@ export function AccountControls({
             className={bar ? 'rounded-md' : undefined}
             disabled={isPending}
             onConfirm={() => run(() => forceLogout(staffId))}
+          />
+        )}
+
+        {/* An ADMIN reads every section already, so there is nothing to grant */}
+        {!archived && isAdmin && account.role !== 'ADMIN' && (
+          <RatingInspectDialog
+            staffId={staffId}
+            sections={account.inspectSections}
+            size={bar ? 'default' : 'sm'}
+            className={bar ? 'rounded-md' : undefined}
+            disabled={isPending}
           />
         )}
       </div>

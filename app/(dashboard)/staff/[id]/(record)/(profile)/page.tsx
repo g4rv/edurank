@@ -175,7 +175,7 @@ async function AccountBar({
   if (!account) return null;
 
   // The lockout is an ADMIN's to see and clear; an editor's client never gets it.
-  const shown = isAdmin ? account : { ...account, lockedUntil: null };
+  const shown = isAdmin ? account : { ...account, lockedUntil: null, inspectSections: [] };
 
   return (
     <ToolbarGroup>

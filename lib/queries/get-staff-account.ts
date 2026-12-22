@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { db } from '@/lib/db';
+import { allowedSections } from '@/lib/rating/inspection';
 import { emailLockedUntil } from '@/lib/auth/throttle';
 
 // Account state for the staff detail page. Not only the ADMIN card:
@@ -18,6 +19,7 @@ export const getStaffAccount = cache(async function getStaffAccount(id: string) 
     select: {
       email: true,
       role: true,
+      ratingInspectSections: true,
       passwordHash: true,
       activationToken: { select: { createdAt: true, expiresAt: true } },
     },
@@ -27,6 +29,8 @@ export const getStaffAccount = cache(async function getStaffAccount(id: string) 
 
   return {
     role: staff.role,
+    /** «Перегляд рейтингу» — the sections granted; ADMIN's control only */
+    inspectSections: allowedSections('USER', staff.ratingInspectSections),
     isActivated: staff.passwordHash !== null,
     invite: staff.activationToken
       ? {
