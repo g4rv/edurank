@@ -444,6 +444,11 @@ pnpm db:rating-2-6-group  # one-off (owner, 2026-12-18), every open year, AFTER 
                       #   «Рівень вищої освіти» + «Освітня програма» (from the list on
                       #   «Оновлення»). Refuses a form an admin reshaped. No entry or score
                       #   moves. Report first; --apply.
+pnpm db:rating-2-4-programmes  # one-off (owner, 2026-12-22), every open year, AFTER
+                      #   db:import-programmes: 2.4's three rows ask «Рівень вищої освіти» +
+                      #   «Освітня програма» (from the list, typed on «Розробка»). Points are NOT
+                      #   split. Refuses a form an admin reshaped. No entry or score moves.
+                      #   Report first; --apply.
 pnpm db:rating-inspector  # who may READ which rating sections on «Перегляд рейтингу»
                       #   (owner, 2026-12-21). Bare: lists the grants. --email <x> --sections 3
                       #   (or 3,4; or --clear) reports; --apply writes and audits.
@@ -875,9 +880,9 @@ db:rating-3-12-role` — the role of old entries by the owner's rule: whoever en
   division entry, so it never touches a group. Known: `deleteStaff` cascades a member's
   entry without re-splitting. 2.4 has the same wording and is NOT switched on (owner:
   waits for its people's decision).
-- **2.6's «Освітня програма»** (owner, 2026-12-18): «Рівень вищої освіти» then the
+- **2.6's and 2.4's «Освітня програма»** (owner, 2026-12-18; 2.4 on 2026-12-22): «Рівень вищої освіти» then the
   programme — typed on «Розробка» (a new curriculum may be for a new ОП), picked on
-  «Оновлення» from `EducationalProgramme` (`pnpm db:import-programmes`). The text field
+  «Оновлення» and 2.4's self-analysis from `EducationalProgramme` (`pnpm db:import-programmes`). The text field
   carries `fromProgrammes`; `withProgrammes` (`lib/educational-programmes/fields.ts`)
   expands it at runtime into a select with `filterBy: 'level'` and options carrying
   their `parent` level — every place that DRAWS or VALIDATES the form calls it (today
