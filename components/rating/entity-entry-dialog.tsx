@@ -66,7 +66,7 @@ export function EntityEntryDialog({ types, staff }: EntityEntryDialogProps) {
           Групове внесення
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+      <AlertDialogContent className="max-h-[85vh] max-w-2xl">
         <AlertDialogHeader>
           <AlertDialogTitle>Групове внесення</AlertDialogTitle>
           <AlertDialogDescription>
