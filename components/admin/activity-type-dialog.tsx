@@ -132,7 +132,7 @@ export function ActivityTypeDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="flex max-h-[88vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
+      <AlertDialogContent bare className="max-h-[88vh] max-w-3xl overflow-hidden">
         <AlertDialogHeader className="border-b px-6 py-4">
           <AlertDialogTitle>{isEdit ? 'Редагувати показник' : 'Новий показник'}</AlertDialogTitle>
           <AlertDialogDescription>
