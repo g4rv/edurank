@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/aurora/ui/input';
@@ -47,10 +47,22 @@ export function RatingFilters({ faculties, departments }: Props) {
   const facultyId = searchParams.get('faculty') ?? '';
   const departmentId = searchParams.get('dept') ?? '';
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Typed, and not in the URL yet: the search waits 400 ms for the next letter
+  const waiting = useRef<{ timer: ReturnType<typeof setTimeout>; q: string } | null>(null);
+
+  /** Stop the wait and hand over what was typed — `null` when nothing is waiting */
+  function takeWaiting(): string | null {
+    if (!waiting.current) return null;
+    clearTimeout(waiting.current.timer);
+    const { q: typed } = waiting.current;
+    waiting.current = null;
+    return typed;
+  }
 
   function push(overrides: Record<string, string | undefined>) {
     const sp = new URLSearchParams(searchParams.toString());
+    const typed = takeWaiting();
+    if (typed !== null) overrides = { q: typed || undefined, ...overrides };
     for (const [key, value] of Object.entries(overrides)) {
       if (value) sp.set(key, value);
       else sp.delete(key);
@@ -59,9 +71,47 @@ export function RatingFilters({ faculties, departments }: Props) {
   }
 
   function handleSearch(value: string) {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => push({ q: value || undefined }), 400);
+    takeWaiting();
+    waiting.current = { q: value, timer: setTimeout(() => push({}), 400) };
   }
+
+  /**
+   * A link clicked while the search still waits (2026-12-22). The timer used to
+   * fire during that navigation and win: the person just opened closed again,
+   * and on /rating the click landed back on the list. A link to this same page
+   * takes the search with it; a link anywhere else drops it.
+   */
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (!waiting.current) return;
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.target === '_blank' || link.origin !== window.location.origin) return;
+
+      clearTimeout(waiting.current.timer);
+      const typed = waiting.current.q;
+      waiting.current = null;
+      if (link.pathname !== pathname) return;
+
+      // `next/link` leaves a click alone once its default is prevented
+      e.preventDefault();
+      const sp = new URLSearchParams(link.search);
+      if (typed) sp.set('q', typed);
+      else sp.delete('q');
+      router.push(`${pathname}?${sp.toString()}`, { scroll: false });
+    }
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [pathname, router]);
+
+  // Leaving the page any other way must not bring the reader back to it
+  useEffect(
+    () => () => {
+      if (waiting.current) clearTimeout(waiting.current.timer);
+    },
+    []
+  );
 
   // Choosing a факультет narrows the кафедри under it; the кафедра itself is
   // cleared at the same time, or a stale one would filter the list to nobody.
