@@ -28,6 +28,7 @@ export async function listDivisionActivityTypes(divisionId: string) {
       // own checks, so it needs the rule and not only the fields.
       scoring: true,
       entityFirstEntry: true,
+      splitsAmongGroup: true,
       section: { select: { number: true } },
     },
     orderBy: [{ section: { number: 'asc' } }, { order: 'asc' }],
@@ -45,7 +46,14 @@ export async function listDivisionEntries(divisionId: string, year: number) {
       submittedByRole: 'DIVISION',
       activityType: { verifyingDivisionId: divisionId },
     },
-    select: { id: true, staffId: true, activityTypeId: true, score: true, evidence: true },
+    select: {
+      id: true,
+      staffId: true,
+      activityTypeId: true,
+      score: true,
+      evidence: true,
+      groupId: true,
+    },
   });
 }
 

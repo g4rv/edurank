@@ -25,6 +25,7 @@ import {
   MailPlus,
   UserCheck,
   Scale,
+  ScanSearch,
   Table2,
   Trophy,
   UserPlus,
@@ -102,6 +103,8 @@ export interface SidebarProps {
   isScienceDeputy?: boolean;
   /** ADMIN, or exactly ННВ's editors (registryKey, never the moderation flag) */
   canOverseeSciencePlans?: boolean;
+  /** Has rating sections to inspect — ADMIN, or a personal grant (owner, 2026-12-21) */
+  canInspectRating?: boolean;
   /**
    * The open year's score per section, for the rating group. `null` when the
    * person has no entry yet — five zeros would read as a counted record of
@@ -156,6 +159,7 @@ export function Sidebar({
   isDean = false,
   isScienceDeputy = false,
   canOverseeSciencePlans = false,
+  canInspectRating = false,
   ratingTotals = null,
   ratingMarks = {},
   ratingYear = null,
@@ -237,6 +241,10 @@ export function Sidebar({
   }
   if (pageAccess.rating) {
     management.push({ href: '/rating', label: 'Рейтинг НПП', icon: Trophy });
+  }
+  // Read-only, by section — the проректор з наукової роботи's Розділ 3
+  if (canInspectRating) {
+    management.push({ href: '/rating-inspection', label: 'Перегляд рейтингу', icon: ScanSearch });
   }
   if (canOverseeSciencePlans) {
     // Every кафедра's наукова робота plans — ADMIN and «Перевірка науки»

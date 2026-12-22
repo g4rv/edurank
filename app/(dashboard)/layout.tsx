@@ -12,6 +12,7 @@ import { sectionScores } from '@/lib/rating/section-scores';
 import { gatingSectionMarks } from '@/lib/rating/rating-gate';
 import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
 import { Sidebar } from '@/components/sidebar';
+import { inspectionSectionsFor } from '@/lib/rating/inspection-access';
 import { NavDrawer } from '@/components/nav-drawer';
 import { Toaster } from '@/components/ui/sonner';
 import { SavingOverlay } from '@/components/ui/saving-overlay';
@@ -31,6 +32,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // «Перевірка науки» — see lib/science/oversight.ts. The pages enforce it
   // again server-side regardless of what the nav shows.
   const canOverseeSciencePlans = await canOverseeScience(session.user);
+  // «Перегляд рейтингу» — a personal grant of sections (owner, 2026-12-21)
+  const canInspectRating = (await inspectionSectionsFor(session.user)).length > 0;
 
   // Headship is derived from Department.headId / Faculty.deanId rather than
   // from a Role, so the nav has to ask rather than read it off the session.
@@ -85,6 +88,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     isDean,
     isScienceDeputy,
     canOverseeSciencePlans,
+    canInspectRating,
     ratingTotals,
     ratingMarks,
     ratingYear: year,

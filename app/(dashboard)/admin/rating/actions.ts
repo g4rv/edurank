@@ -114,6 +114,7 @@ export async function cloneTemplate(fromYear: number): Promise<RatingAdminState>
               isActive: type.isActive,
               requiresVerification: type.requiresVerification,
               entityFirstEntry: type.entityFirstEntry,
+              splitsAmongGroup: type.splitsAmongGroup,
               gatesRating: type.gatesRating,
             },
           });
@@ -328,6 +329,7 @@ export async function updateActivityType(
       isActive: true,
       requiresVerification: true,
       entityFirstEntry: true,
+      splitsAmongGroup: true,
       gatesRating: true,
       inputSource: true,
       section: { select: { number: true } },
@@ -351,6 +353,21 @@ export async function updateActivityType(
       where: { id: parsed.data.verifyingDivisionId },
     });
     if (!division) return { error: 'Відділ не знайдено' };
+  }
+  // A group's points were divided among its members and they stay linked. With
+  // the switch off, a one-person save would move one member alone while the
+  // others still read «Разом з» — so it is turned off only once no group is left.
+  if (type.splitsAmongGroup && !parsed.data.splitsAmongGroup) {
+    const grouped = await db.activity.count({
+      where: { activityTypeId: id, groupId: { not: null } },
+    });
+    if (grouped > 0) {
+      return {
+        error:
+          `За показником є групи учасників (записів: ${grouped}) — їхні бали вже поділено. ` +
+          'Вимкнути ділення можна, лише коли груп не залишиться',
+      };
+    }
   }
 
   const {
@@ -409,6 +426,7 @@ export async function updateActivityType(
                 // and every save logged it as changed when nobody touched it
                 requiresVerification: type.requiresVerification,
                 entityFirstEntry: type.entityFirstEntry,
+                splitsAmongGroup: type.splitsAmongGroup,
                 gatesRating: type.gatesRating,
                 specs: specsFingerprint(type),
                 licencePositions: positionsFingerprint(type.licencePositions),
@@ -695,6 +713,7 @@ export async function addActivityType(templateId: string, code: string): Promise
           maxPerYear: specs.maxPerYear,
           requiresVerification: specs.requiresVerification,
           entityFirstEntry: specs.entityFirstEntry,
+          splitsAmongGroup: specs.splitsAmongGroup,
           gatesRating: specs.gatesRating,
           evidenceFields: specs.evidenceFields as unknown as Prisma.InputJsonValue,
           scoring: specs.scoring as unknown as Prisma.InputJsonValue,

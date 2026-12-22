@@ -322,6 +322,14 @@ model Staff {
   // switching it off brings everything back (`lib/staff/external-part-timer.ts`).
   isExternalPartTimer Boolean @default(false)
 
+  // Rating sections this person may INSPECT — every НПП's entries and scores
+  // there, every year, read-only — on «Перегляд рейтингу» (owner, 2026-12-21:
+  // the проректор з наукової роботи, Розділ 3). A personal grant, not a role
+  // or a division switch: one person asked for it, and V2 redoes permissions.
+  // Empty = nothing. ADMIN sees every section without it. Set by
+  // ADMIN on /staff/[id], or by `pnpm db:rating-inspector`.
+  ratingInspectSections Int[] @default([])
+
   // Off the active roster, without losing a thing. Set when someone leaves, or
   // goes on декретна відпустка: they drop out of the current year's rating and
   // out of every list an editor works from, while all their past activities and
@@ -615,6 +623,13 @@ model ActivityType {
   // one-cell-at-a-time grid with nothing to explain why.
   entityFirstEntry Boolean @default(false)
 
+  // «Бали діляться між учасниками групи» (owner, 2026-12-18, rating 2.6: the
+  // положення prices it «балів / група розробників»). A division enters the work
+  // on ONE НПП's cell and names the other members; each gets N ÷ M, the entries
+  // linked by `Activity.groupId` and re-split on every change. Division-entered
+  // indicators only. See lib/rating/group-split.ts.
+  splitsAmongGroup Boolean @default(false)
+
   // Mandatory for the year to count (5.1, «Я лектор»; owner, 2026-10-19). An
   // НПП with no entry of an indicator with this switch scores 0 for the year
   // when it CLOSES — entries a division entered for them included. Nothing waits
@@ -660,6 +675,11 @@ model Activity {
   /// includes it, so the base is score ÷ multiplier. See lib/rating/multiplier.ts.
   multiplier    Int   @default(1)
 
+  /// The development group this entry is one share of (owner, 2026-12-18) —
+  /// every live entry with the same id splits the indicator's points equally.
+  /// `null` = a group of one. Set only on an indicator with `splitsAmongGroup`.
+  groupId String?
+
   // Every writer sets this explicitly, so the default is never reached in
   // practice — see the note on ActivityStatus before treating it as a queue
   status          ActivityStatus  @default(PENDING)
@@ -692,6 +712,7 @@ model Activity {
 
   @@index([staffId, year])
   @@index([activityTypeId, status])
+  @@index([groupId])
 }
 
 /// A document uploaded as rating evidence — 3.20's PDF (owner, 2026-11-30). The
@@ -2245,4 +2266,32 @@ model ProfileCheck {
 
   @@unique([staffId, platform])
   @@index([status])
+}
+
+/// Рівень вищої освіти of an освітня програма (owner, 2026-12-18)
+enum ProgrammeLevel {
+  BACHELOR
+  MASTER
+  PHD
+}
+
+/// The university's освітні програми (owner, 2026-12-18) — the first piece of
+/// the coming «Освітні програми» page. Loaded from
+/// lib/educational-programmes/programmes-<рік>.json by `pnpm db:import-programmes`,
+/// which upserts and never deletes: a programme dropped from a later list is made
+/// inactive and leaves every select. Rating 2.6 «Оновлення навчального плану»
+/// picks from it (`fromProgrammes`); entries store the NAME as text, so nothing
+/// printed ever reads this table.
+model EducationalProgramme {
+  id             String         @id @default(cuid())
+  level          ProgrammeLevel
+  name           String
+  /// The спеціальність as the list prints it — «A4», «C4»
+  specialityCode String?
+  isActive       Boolean        @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([level, name])
 }

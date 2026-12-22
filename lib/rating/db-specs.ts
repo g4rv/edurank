@@ -239,6 +239,7 @@ export interface ActivityTypeSpecs {
   maxPerYear: number | null;
   requiresVerification: boolean;
   entityFirstEntry: boolean;
+  splitsAmongGroup: boolean;
   gatesRating: boolean;
   evidenceFields: EvidenceField[];
   scoring: ScoringSpec;
@@ -287,6 +288,7 @@ export function dbSpecs(def: ActivityTypeDef): ActivityTypeSpecs {
     maxPerYear: def.maxPerYear ?? null,
     requiresVerification: def.requiresVerification ?? false,
     entityFirstEntry: def.entityFirstEntry ?? false,
+    splitsAmongGroup: def.splitsAmongGroup ?? false,
     gatesRating: def.gatesRating ?? false,
     evidenceFields,
     scoring: {

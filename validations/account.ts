@@ -42,3 +42,10 @@ export const changeRoleSchema = z.object({
 });
 
 export type ChangeRoleSchema = z.infer<typeof changeRoleSchema>;
+
+/** Rating sections a person may read on «Перегляд рейтингу»; empty takes the access away */
+export const ratingInspectSchema = z.object({
+  sections: z.array(z.number().int().min(1).max(5)).max(5),
+});
+
+export type RatingInspectSchema = z.infer<typeof ratingInspectSchema>;

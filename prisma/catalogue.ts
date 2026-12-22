@@ -173,6 +173,7 @@ async function seedTemplate(
       maxPerYear: specs.maxPerYear,
       requiresVerification: specs.requiresVerification,
       entityFirstEntry: specs.entityFirstEntry,
+      splitsAmongGroup: specs.splitsAmongGroup,
       gatesRating: specs.gatesRating,
       evidenceFields: specs.evidenceFields as unknown as Prisma.InputJsonValue,
       scoring: specs.scoring as unknown as Prisma.InputJsonValue,

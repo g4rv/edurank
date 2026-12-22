@@ -208,6 +208,7 @@ async function main() {
           isActive: a.isActive,
           requiresVerification: a.requiresVerification,
           entityFirstEntry: a.entityFirstEntry,
+          splitsAmongGroup: a.splitsAmongGroup,
           licencePositions: a.licencePositions,
         })),
       })),
@@ -227,6 +228,7 @@ async function main() {
           removedAt: iso(a.removedAt),
           removeReason: a.removeReason,
           verifiedAt: iso(a.verifiedAt),
+          groupId: a.groupId,
           createdAt: iso(a.createdAt)!,
         })),
       ratingEntries: ratingEntries

@@ -18,7 +18,7 @@ vi.mock('@/lib/db', () => ({
     activityType: { findUnique: vi.fn() },
     division: { findUnique: vi.fn() },
     staff: { findMany: vi.fn().mockResolvedValue([]) },
-    activity: { findMany: vi.fn().mockResolvedValue([]) },
+    activity: { findMany: vi.fn().mockResolvedValue([]), count: vi.fn().mockResolvedValue(0) },
     $transaction: vi.fn(),
   },
 }));
@@ -410,6 +410,7 @@ describe('updateActivityType', () => {
     gatesRating: false,
     requiresVerification: false,
     entityFirstEntry: false,
+    splitsAmongGroup: false,
     inputSource: 'DIVISION_MANAGED',
     section: { number: 3 },
     template: {
@@ -434,6 +435,7 @@ describe('updateActivityType', () => {
     isActive: true,
     requiresVerification: false,
     entityFirstEntry: false,
+    splitsAmongGroup: false,
     gatesRating: false,
     licencePositions: [],
   };
@@ -447,6 +449,30 @@ describe('updateActivityType', () => {
     mockTypeFind.mockResolvedValue({ ...type, template: { status: 'CLOSED', year: 2026 } });
     expect(await updateActivityType('type-1', valid)).toEqual({
       error: 'Рейтинговий рік закрито',
+    });
+  });
+
+  // A group's shares were divided by the split; one-person saves would then move
+  // one member alone while the rest still read «Разом з» (2026-12-18)
+  it('refuses to stop splitting while linked groups exist', async () => {
+    mockTypeFind.mockResolvedValue({ ...type, splitsAmongGroup: true });
+    (db.division.findUnique as unknown as Mock).mockResolvedValue({ id: 'div-nnv' });
+    (db.activity.count as unknown as Mock).mockResolvedValueOnce(3);
+    const result = await updateActivityType('type-1', { ...valid, splitsAmongGroup: false });
+    expect('error' in result && result.error).toContain('групи учасників');
+    expect(db.activity.count).toHaveBeenCalledWith({
+      where: { activityTypeId: 'type-1', groupId: { not: null } },
+    });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('stops splitting when no group is left', async () => {
+    mockTypeFind.mockResolvedValue({ ...type, splitsAmongGroup: true });
+    (db.division.findUnique as unknown as Mock).mockResolvedValue({ id: 'div-nnv' });
+    mockTx();
+    expect(await updateActivityType('type-1', { ...valid, splitsAmongGroup: false })).toEqual({
+      success: true,
+      message: 'Збережено',
     });
   });
 
@@ -696,6 +722,7 @@ describe('createActivityType', () => {
     isActive: true,
     requiresVerification: false,
     entityFirstEntry: false,
+    splitsAmongGroup: false,
     gatesRating: false,
     scoring: { kind: 'SELECT' as const },
     evidenceFields: [

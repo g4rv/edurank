@@ -17,11 +17,17 @@ vi.mock('@/lib/freeze/state', () => ({
   isFreezeExempt: vi.fn().mockResolvedValue(false),
   FREEZE_SETTINGS_ID: 'default',
 }));
+vi.mock('@/lib/queries/list-educational-programmes', () => ({
+  listActiveProgrammes: vi.fn().mockResolvedValue([
+    { level: 'MASTER', name: 'Психологія' },
+    { level: 'BACHELOR', name: 'Психологія' },
+  ]),
+}));
 vi.mock('@/lib/db', () => ({
   db: {
     staff: { findUnique: vi.fn(), findMany: vi.fn() },
     activityType: { findUnique: vi.fn() },
-    activity: { findUnique: vi.fn() },
+    activity: { findUnique: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn(),
   },
 }));
@@ -33,6 +39,7 @@ import {
   upsertDivisionActivity,
   clearDivisionActivity,
   batchUpsertDivisionActivity,
+  saveGroupActivity,
 } from './actions';
 
 const mockAuth = auth as unknown as Mock;
@@ -469,5 +476,267 @@ describe('while the section is closed', () => {
     expect(await upsertDivisionActivity('staff-1', 'type-1', { value: 20 })).toMatchObject({
       success: true,
     });
+  });
+});
+
+// ── 2.6: points split among a development group (owner, 2026-12-18) ─────────
+
+const groupType = {
+  id: 'type-26',
+  code: 'curriculum_update',
+  label: 'Оновлення навчального плану',
+  coefficient: 80,
+  inputSource: 'DIVISION_MANAGED',
+  isActive: true,
+  splitsAmongGroup: true,
+  maxPerYear: null,
+  verifyingDivisionId: 'div-navch',
+  licencePositions: [],
+  section: { number: 2, lockedAt: null },
+  evidenceFields: [
+    {
+      kind: 'select',
+      name: 'level',
+      label: 'Рівень вищої освіти',
+      options: [
+        { value: 'bachelor', label: 'Б' },
+        { value: 'master', label: 'М' },
+      ],
+    },
+    { kind: 'text', name: 'specialty', label: 'Освітня програма', fromProgrammes: true },
+  ],
+  scoring: { kind: 'FIXED' },
+  template: { year: 2026, isActive: true, status: 'OPEN' },
+};
+const ev = { level: 'master', specialty: 'Психологія' };
+
+type Row = {
+  id: string;
+  staffId: string;
+  score: number;
+  evidence: unknown;
+  multiplier: number;
+  groupId: string | null;
+};
+
+/** A transaction over these rows: findMany answers by `groupId` or by `staffId` */
+function groupTx(rows: Row[]) {
+  const tx = {
+    activity: {
+      findMany: vi
+        .fn()
+        .mockImplementation(
+          async (args: {
+            where: { groupId?: string; staffId?: { in: string[] }; id?: { not: string } };
+            select?: Record<string, unknown>;
+          }) => {
+            if (args.select?.activityType) return []; // the rating rollup
+            const w = args.where;
+            if (w.groupId) return rows.filter((r) => r.groupId === w.groupId && r.id !== w.id?.not);
+            if (w.staffId) return rows.filter((r) => w.staffId!.in.includes(r.staffId));
+            return rows;
+          }
+        ),
+      create: vi.fn().mockImplementation(async (a: { data: { staffId: string } }) => ({
+        id: `new-${a.data.staffId}`,
+      })),
+      update: vi.fn().mockResolvedValue({}),
+      delete: vi.fn().mockResolvedValue({}),
+    },
+    auditLog: { create: vi.fn().mockResolvedValue({}) },
+    activityType: { findMany: vi.fn().mockResolvedValue([]) },
+    ratingEntry: { upsert: vi.fn().mockResolvedValue({}) },
+  };
+  mockTransaction.mockImplementation(async (fn: (t: unknown) => Promise<unknown>) => fn(tx));
+  return tx;
+}
+
+const person = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  isNpp: true,
+  isExternalPartTimer: false,
+  archivedAt: null,
+  lastName: `Прізвище-${id}`,
+  firstName: 'І',
+  patronymic: 'П',
+  ...extra,
+});
+
+describe('saveGroupActivity', () => {
+  beforeEach(() => {
+    mockTypeFind.mockResolvedValue(groupType);
+    mockStaffFindMany.mockImplementation(async (a: { where: { id: { in: string[] } } }) =>
+      a.where.id.in.map((id) => person(id))
+    );
+  });
+
+  it('gives each of three new members a third, linked by one group', async () => {
+    const tx = groupTx([]);
+    const result = await saveGroupActivity('a', 'type-26', ev, ['b', 'c']);
+    expect(result).toEqual({ success: true, score: 26.67, members: 3 });
+    const created = tx.activity.create.mock.calls.map((c) => c[0].data);
+    expect(created.map((d) => d.staffId)).toEqual(['a', 'b', 'c']);
+    expect(created.every((d) => d.score === 26.67)).toBe(true);
+    const groups = new Set(created.map((d) => d.groupId));
+    expect(groups.size).toBe(1);
+    expect([...groups][0]).toEqual(expect.any(String));
+  });
+
+  it('re-splits when a member is taken out, deleting their entry', async () => {
+    const rows: Row[] = ['a', 'b', 'c'].map((id) => ({
+      id: `act-${id}`,
+      staffId: id,
+      score: 26.67,
+      evidence: ev,
+      multiplier: 1,
+      groupId: 'g1',
+    }));
+    const tx = groupTx(rows);
+    const result = await saveGroupActivity('a', 'type-26', ev, ['b'], 'act-a');
+    expect(result).toEqual({ success: true, score: 40, members: 2 });
+    expect(tx.activity.delete).toHaveBeenCalledWith({ where: { id: 'act-c' } });
+    const updated = tx.activity.update.mock.calls.map((c) => [c[0].where.id, c[0].data.score]);
+    expect(updated).toEqual([
+      ['act-a', 40],
+      ['act-b', 40],
+    ]);
+  });
+
+  it("can be edited from another member's cell without doubling anyone", async () => {
+    const rows: Row[] = ['a', 'b'].map((id) => ({
+      id: `act-${id}`,
+      staffId: id,
+      score: 40,
+      evidence: ev,
+      multiplier: 1,
+      groupId: 'g1',
+    }));
+    const tx = groupTx(rows);
+    const result = await saveGroupActivity('b', 'type-26', ev, ['a', 'c'], 'act-b');
+    expect(result).toEqual({ success: true, score: 26.67, members: 3 });
+    expect(tx.activity.create.mock.calls.map((c) => c[0].data.staffId)).toEqual(['c']);
+    expect(tx.activity.update).toHaveBeenCalledTimes(2);
+  });
+
+  it('a group left with one person gives them the whole points and no group', async () => {
+    const rows: Row[] = ['a', 'b'].map((id) => ({
+      id: `act-${id}`,
+      staffId: id,
+      score: 40,
+      evidence: ev,
+      multiplier: 1,
+      groupId: 'g1',
+    }));
+    const tx = groupTx(rows);
+    const result = await saveGroupActivity('a', 'type-26', ev, [], 'act-a');
+    expect(result).toEqual({ success: true, score: 80, members: 1 });
+    expect(tx.activity.update.mock.calls[0][0].data).toMatchObject({ score: 80, groupId: null });
+  });
+
+  it("keeps ADMIN's multiplier on the entry it was set on", async () => {
+    const rows: Row[] = [
+      { id: 'act-a', staffId: 'a', score: 80, evidence: ev, multiplier: 2, groupId: null },
+    ];
+    const tx = groupTx(rows);
+    await saveGroupActivity('a', 'type-26', ev, ['b'], 'act-a');
+    expect(tx.activity.update.mock.calls[0][0].data.score).toBe(80); // 40 × 2
+    expect(tx.activity.create.mock.calls[0][0].data.score).toBe(40);
+  });
+
+  it('refuses the whole group when one member is archived, naming them', async () => {
+    mockStaffFindMany.mockResolvedValue([person('a'), person('b', { archivedAt: new Date() })]);
+    groupTx([]);
+    const result = await saveGroupActivity('a', 'type-26', ev, ['b']);
+    expect(result).toEqual({ error: 'Прізвище-b І П — запис архівовано' });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('keeps a member archived since, who is not on the grid, in the group', async () => {
+    const rows: Row[] = ['a', 'b', 'c'].map((id) => ({
+      id: `act-${id}`,
+      staffId: id,
+      score: 26.67,
+      evidence: ev,
+      multiplier: 1,
+      groupId: 'g1',
+    }));
+    mockActivityFind.mockResolvedValue({ groupId: 'g1' });
+    (db.activity.findMany as unknown as Mock).mockResolvedValue(rows);
+    mockStaffFindMany.mockResolvedValue([
+      person('a'),
+      person('b'),
+      person('c', { archivedAt: new Date() }),
+    ]);
+    const tx = groupTx(rows);
+    const result = await saveGroupActivity('a', 'type-26', ev, ['b', 'c'], 'act-a');
+    expect(result).toEqual({ success: true, score: 26.67, members: 3 });
+    expect(tx.activity.delete).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member added who already holds the same record', async () => {
+    const tx = groupTx([
+      { id: 'old-b', staffId: 'b', score: 80, evidence: ev, multiplier: 1, groupId: null },
+    ]);
+    const result = await saveGroupActivity('a', 'type-26', ev, ['b']);
+    expect(result).toEqual({ error: 'У Прізвище-b І П уже є такий самий запис' });
+    expect(tx.activity.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses a programme of another level', async () => {
+    groupTx([]);
+    const result = await saveGroupActivity(
+      'a',
+      'type-26',
+      { level: 'phd', specialty: 'Психологія' },
+      []
+    );
+    expect(result).toEqual({ error: 'Невірні дані форми' });
+  });
+
+  it('refuses an indicator whose points are not split', async () => {
+    mockTypeFind.mockResolvedValue({ ...groupType, splitsAmongGroup: false });
+    expect(await saveGroupActivity('a', 'type-26', ev, [])).toEqual({
+      error: 'Цей показник не ділиться між учасниками групи',
+    });
+  });
+
+  it('the one-person and bulk saves refuse a split indicator', async () => {
+    expect(await upsertDivisionActivity('a', 'type-26', ev)).toEqual({
+      error: 'Бали цього показника діляться між учасниками групи — відкрийте запис НПП',
+    });
+    expect(await batchUpsertDivisionActivity('type-26', [{ staffId: 'a', evidence: ev }])).toEqual({
+      error: 'Бали цього показника діляться між учасниками групи — відкрийте запис НПП',
+    });
+  });
+});
+
+describe('clearDivisionActivity on a group member', () => {
+  it('re-splits the members left', async () => {
+    mockActivityFind.mockResolvedValue({
+      id: 'act-c',
+      staffId: 'c',
+      year: 2026,
+      score: 26.67,
+      status: 'APPROVED',
+      submittedByRole: 'DIVISION',
+      groupId: 'g1',
+      activityType: { ...groupType },
+    });
+    const rows: Row[] = ['a', 'b', 'c'].map((id) => ({
+      id: `act-${id}`,
+      staffId: id,
+      score: 26.67,
+      evidence: ev,
+      multiplier: 1,
+      groupId: 'g1',
+    }));
+    const tx = groupTx(rows);
+    expect(await clearDivisionActivity('act-c')).toEqual({ success: true });
+    expect(tx.activity.delete).toHaveBeenCalledWith({ where: { id: 'act-c' } });
+    const updated = tx.activity.update.mock.calls.map((c) => [c[0].where.id, c[0].data.score]);
+    expect(updated).toEqual([
+      ['act-a', 40],
+      ['act-b', 40],
+    ]);
   });
 });

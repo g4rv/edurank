@@ -311,7 +311,9 @@ export function fieldSchema(
         : z.boolean({ error: 'Оберіть значення' }).default(false);
     }
     case 'select': {
-      const values = f.options.map((o) => o.value) as [string, ...string[]];
+      // Deduplicated: a list narrowed by another select (`filterBy`) repeats a
+      // value under each parent — «Психологія» is a programme of every level
+      const values = [...new Set(f.options.map((o) => o.value))] as [string, ...string[]];
       const base = z.enum(values, { error: 'Оберіть значення зі списку' });
       if (f.requiredWhen) return z.preprocess(emptyToUndefined, base.optional());
       // An optional list is a real case, not a contradiction: п.15's «Призове
@@ -377,7 +379,7 @@ export function schemaForFields(
       : "Обов'язкове поле";
   // A legacy box is never drawn, so it goes through the same drop as a hidden one
   const hasLegacy = fields.some((f) => f.kind === 'url' && f.legacy);
-  const object =
+  const plainObject =
     conditional.length === 0 && !hasLegacy
       ? baseObject
       : baseObject
@@ -426,6 +428,31 @@ export function schemaForFields(
             for (const f of fields) if (!fieldShown(f, value)) delete value[f.name];
             return value;
           });
+
+  // A list narrowed by another select (`filterBy`, owner 2026-12-18): the answer
+  // must be an option of the parent's CURRENT answer — a programme of the chosen
+  // level. The enum above only knows the value is somewhere on the list.
+  const narrowed = fields.filter(
+    (f): f is Extract<EvidenceField, { kind: 'select' }> => f.kind === 'select' && !!f.filterBy
+  );
+  const object =
+    narrowed.length === 0
+      ? plainObject
+      : plainObject.superRefine((v, ctx) => {
+          const value = v as Record<string, unknown>;
+          for (const f of narrowed) {
+            const answer = value[f.name];
+            if (typeof answer !== 'string' || answer === '') continue;
+            const parent = value[f.filterBy!];
+            if (!f.options.some((o) => o.value === answer && o.parent === parent)) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [f.name],
+                message: `Цього значення немає у списку для обраного «${labelOf(f.filterBy!)}» — оберіть інше`,
+              });
+            }
+          }
+        });
 
   // A монографія's personal share has a floor (owner, 2026-10-16): the book
   // divided between its authors, rounded to 0,1, must reach `minShare`. A row

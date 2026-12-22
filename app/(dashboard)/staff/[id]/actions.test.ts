@@ -107,6 +107,7 @@ import {
   forceLogout,
   unlockLogin,
   changeRole,
+  setRatingInspectSections,
 } from './actions';
 
 const mockAuth = auth as unknown as Mock;
@@ -2033,5 +2034,64 @@ describe('updateStaff — writes only what was sent', () => {
     expect(written).not.toContain('honoraryTitles');
     expect(written).not.toContain('adminPositions');
     expect(written).toContain('lastName');
+  });
+});
+
+describe('setRatingInspectSections', () => {
+  const target = { ...person, role: 'USER', archivedAt: null, ratingInspectSections: [] };
+
+  it('refuses anybody but ADMIN', async () => {
+    mockAuth.mockResolvedValue(editorSession);
+    expect(await setRatingInspectSections('staff-1', { sections: [3] })).toEqual({
+      error: 'Недостатньо прав',
+    });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses a section that does not exist', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    expect(await setRatingInspectSections('staff-1', { sections: [6] })).toEqual({
+      error: 'Некоректні дані',
+    });
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['an archived person', { archivedAt: new Date() }],
+    ['an ADMIN, who reads everything already', { role: 'ADMIN' }],
+  ])('refuses %s', async (_, over) => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockStaffFind.mockResolvedValue({ ...target, ...over });
+    expect(await setRatingInspectSections('staff-1', { sections: [3] })).toHaveProperty('error');
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+
+  it('writes the sections alone, sorted and once each, and audits them', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockStaffFind.mockResolvedValue(target);
+    const tx = mockTx();
+    expect(await setRatingInspectSections('staff-1', { sections: [4, 3, 3] })).toHaveProperty(
+      'success',
+      true
+    );
+    expect(tx.staff.update).toHaveBeenCalledWith({
+      where: { id: 'staff-1' },
+      data: { ratingInspectSections: [3, 4] },
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          userId: 'admin-1',
+          changes: { ratingInspectSections: { from: 'нічого', to: 'Розділ 3, Розділ 4' } },
+        }),
+      })
+    );
+  });
+
+  it('writes nothing when nothing changed', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockStaffFind.mockResolvedValue({ ...target, ratingInspectSections: [3] });
+    expect(await setRatingInspectSections('staff-1', { sections: [3] })).toHaveProperty('success');
+    expect(mockTransaction).not.toHaveBeenCalled();
   });
 });

@@ -10,12 +10,15 @@ import { staffUpdateSchema, type StaffUpdateSchema } from '@/validations/staff';
 import {
   setPasswordSchema,
   changeRoleSchema,
+  ratingInspectSchema,
   type SetPasswordSchema,
   type ChangeRoleSchema,
+  type RatingInspectSchema,
 } from '@/validations/account';
 import { issueAndEmailLink, staffFullName } from '@/lib/mail/invite';
 import { mailAllowance, retryMessage } from '@/lib/mail/allowance';
 import { unlockEmail } from '@/lib/auth/throttle';
+import { allowedSections, sectionListText } from '@/lib/rating/inspection';
 import { diffChanges, type DiffValue } from '@/lib/audit';
 import { activeYear } from '@/lib/queries/get-active-template';
 import { syncEmploymentRate } from '@/lib/stake/employment-rate';
@@ -1311,4 +1314,74 @@ export async function changeRole(id: string, data: ChangeRoleSchema): Promise<Ac
 
   revalidatePath(`/staff/${id}`);
   return { success: true, message: 'Роль змінено' };
+}
+
+/**
+ * Which rating sections a person may READ on «Перегляд рейтингу» (owner,
+ * 2026-12-22, replacing «only by the script»). ADMIN only, never a division's
+ * grant. The page reads the column on every load, so no session has to end.
+ */
+export async function setRatingInspectSections(
+  id: string,
+  data: RatingInspectSchema
+): Promise<AccountActionState> {
+  const session = await requireAdmin();
+  if (!session) return { error: 'Недостатньо прав' };
+
+  const parsed = ratingInspectSchema.safeParse(data);
+  if (!parsed.success) return { error: 'Некоректні дані' };
+
+  const staff = await db.staff.findUnique({
+    where: { id },
+    select: {
+      role: true,
+      archivedAt: true,
+      lastName: true,
+      firstName: true,
+      patronymic: true,
+      ratingInspectSections: true,
+    },
+  });
+  if (!staff) return { error: 'Запис не знайдено' };
+  if (staff.archivedAt) return { error: 'Запис архівовано — спершу відновіть людину' };
+  if (staff.role === 'ADMIN') return { error: 'Адміністратор і так бачить усі розділи' };
+
+  const before = allowedSections('USER', staff.ratingInspectSections);
+  const after = allowedSections('USER', parsed.data.sections);
+  const changes = diffChanges(
+    { ratingInspectSections: sectionListText(before) },
+    { ratingInspectSections: sectionListText(after) }
+  );
+  if (Object.keys(changes).length === 0) return { success: true, message: 'Змін немає' };
+
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.staff.update({ where: { id }, data: { ratingInspectSections: after } });
+      await tx.auditLog.create({
+        data: {
+          action: 'UPDATE',
+          entity: 'Staff',
+          entityId: id,
+          label: staffFullName(staff),
+          userId: session.user.id,
+          changes,
+        },
+      });
+    });
+  } catch (e) {
+    return {
+      error: parseDbError(
+        e,
+        'Не вдалося зберегти. Зміни не застосовано',
+        'staff.setRatingInspectSections',
+        { userId: session.user.id, entityId: id }
+      ),
+    };
+  }
+
+  revalidatePath(`/staff/${id}`);
+  return {
+    success: true,
+    message: after.length === 0 ? 'Доступ до перегляду рейтингу забрано' : 'Доступ збережено',
+  };
 }
