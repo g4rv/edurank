@@ -33,7 +33,7 @@ function canonical(v: unknown): unknown {
   }
   return v;
 }
-const same = (a: unknown, b: unknown) =>
+export const same = (a: unknown, b: unknown) =>
   JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
 function isOldForm(fields: unknown): boolean {

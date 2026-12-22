@@ -35,6 +35,17 @@ async function formFieldsOf(fields: EvidenceField[]): Promise<EvidenceField[]> {
   return hasProgrammeField(fields) ? withProgrammes(fields, await listActiveProgrammes()) : fields;
 }
 
+/**
+ * What a save checks an answer against. A form with a programme list is judged
+ * by the list it was drawn with, so a programme that is not on it — or not of
+ * the chosen level — is refused here too, not only in the browser.
+ */
+async function formSchemaOf(specs: ReturnType<typeof parseTypeSpecs>) {
+  return hasProgrammeField(specs.fields)
+    ? schemaForFields(await formFieldsOf(specs.fields), specs.scoring)
+    : specs.schema;
+}
+
 export type UpsertDivisionActivityState = { error: string } | { success: true; score: number };
 
 // A division enters (or corrects) one of its managed values for one NPP in the
@@ -126,10 +137,11 @@ export async function upsertDivisionActivity(
     return { error: 'Невідомий показник' };
   }
 
-  const parsed = specs.schema.safeParse(evidence);
+  const year = type.template.year;
+  const formSchema = await formSchemaOf(specs);
+  const parsed = formSchema.safeParse(evidence);
   if (!parsed.success) return { error: 'Невірні дані форми' };
 
-  const year = type.template.year;
   const { computedValue, score } = computeScore(
     {
       code: type.code,
@@ -458,8 +470,9 @@ export async function batchUpsertDivisionActivity(
     score: number;
     summary: string;
   }[] = [];
+  const formSchema = await formSchemaOf(specs);
   for (const row of rows) {
-    const parsed = specs.schema.safeParse(row.evidence);
+    const parsed = formSchema.safeParse(row.evidence);
     if (!parsed.success) return { error: 'Невірні дані форми' };
     const { computedValue, score } = computeScore(scorable, parsed.data);
     const s = staffById.get(row.staffId)!;

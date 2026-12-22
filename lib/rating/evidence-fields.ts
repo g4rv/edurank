@@ -799,9 +799,17 @@ export const EVIDENCE_FIELDS: Record<string, readonly EvidenceField[]> = {
     text('program', 'Освітня програма'),
     text('discipline', 'Дисципліна'),
   ],
-  accreditation_self_analysis: [text('program', 'Освітня програма')],
-  edu_program_development: [text('program', 'Освітня програма')],
-  edu_program_update: [text('program', 'Освітня програма')],
+  // 2.4 asks the programme the way 2.6 does (owner, 2026-12-22): picked from the
+  // university's list, except on «Розробка» — a new programme is not on it yet.
+  accreditation_self_analysis: [
+    levelSelect(),
+    text('program', 'Освітня програма', { fromProgrammes: true }),
+  ],
+  edu_program_development: [levelSelect(), text('program', 'Освітня програма')],
+  edu_program_update: [
+    levelSelect(),
+    text('program', 'Освітня програма', { fromProgrammes: true }),
+  ],
   accreditation_expert_meeting: [
     text('program', 'Освітня програма'),
     date('date', 'Дата зустрічі', { optional: true }),

@@ -144,6 +144,26 @@ describe('splitsAmongGroup (owner, 2026-12-18)', () => {
   });
 });
 
+it('2.4 asks the programme like 2.6, still in the bulk dialog and not split (owner, 2026-12-22)', () => {
+  const picked = {
+    accreditation_self_analysis: true,
+    edu_program_development: false,
+    edu_program_update: true,
+  };
+  for (const [code, fromList] of Object.entries(picked)) {
+    const fields = catalogueType(code).evidenceFields;
+    expect(
+      fields.map((f) => f.name),
+      code
+    ).toEqual(['level', 'program']);
+    expect('fromProgrammes' in fields[1], code).toBe(fromList);
+    expect(dbSpecs(defOf(code)), code).toMatchObject({
+      entityFirstEntry: true,
+      splitsAmongGroup: false,
+    });
+  }
+});
+
 function defOf(code: string) {
   const def = ACTIVITY_TYPES_2026.find((d) => d.code === code);
   if (!def) throw new Error(`no catalogue def for ${code}`);

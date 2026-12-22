@@ -479,6 +479,37 @@ describe('while the section is closed', () => {
   });
 });
 
+// ── 2.4: the programme from the list, points not split (owner, 2026-12-22) ───
+
+describe('a programme picked from the list, on the two ordinary saves', () => {
+  const selfAnalysis = {
+    ...divisionType,
+    id: 'type-24',
+    code: 'accreditation_self_analysis',
+    evidenceFields: catalogueType('accreditation_self_analysis').specs.evidenceFields,
+    scoring: { kind: 'FIXED' },
+  };
+  const refusal = { error: 'Невірні дані форми' };
+
+  beforeEach(() => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockTypeFind.mockResolvedValue(selfAnalysis);
+    mockStaffFind.mockResolvedValue({ id: 'staff-1', ...npp });
+    mockStaffFindMany.mockResolvedValue([{ id: 'staff-1', ...npp }]);
+  });
+
+  it.each([
+    ['not on the list', { level: 'master', program: 'Вигадана програма' }],
+    ['with no level', { program: 'Психологія' }],
+  ])('refuses a programme %s', async (_, evidence) => {
+    expect(await upsertDivisionActivity('staff-1', 'type-24', evidence)).toEqual(refusal);
+    expect(
+      await batchUpsertDivisionActivity('type-24', [{ staffId: 'staff-1', evidence }])
+    ).toEqual(refusal);
+    expect(mockTransaction).not.toHaveBeenCalled();
+  });
+});
+
 // ── 2.6: points split among a development group (owner, 2026-12-18) ─────────
 
 const groupType = {
