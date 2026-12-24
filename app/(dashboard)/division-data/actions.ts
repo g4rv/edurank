@@ -774,7 +774,7 @@ export async function saveGroupActivity(
   // Somebody already in the group stays in it even if archived since (or made
   // an external part-timer): the grid cannot list them, and refusing would lock
   // the whole group, dropping them would delete their entry — a returning person
-  // must find their history (CLAUDE.md, archive). Only a NEW member must be on the roster.
+  // must find their history (.claude/rules/staff-profile.md). Only a NEW member must be on the roster.
   const already = await groupStaffOf(activityId);
   for (const id of people) {
     const s = staffById.get(id);

@@ -5,9 +5,16 @@ import nextTs from 'eslint-config-next/typescript';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // `.agents/` is vendored tooling (the security-audit skill's CommonJS
-  // validators) — not app code, and not ours to reformat to this repo's rules.
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', '.agents/**']),
+  // Not app code: the vendored security-audit skill's CommonJS validators, and
+  // the Chrome profile the local Scholar fetcher keeps, which is gitignored.
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    '.claude/**',
+    'scholar-selenium/**',
+  ]),
   {
     rules: {
       '@typescript-eslint/no-unused-vars': [

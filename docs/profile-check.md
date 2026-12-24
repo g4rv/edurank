@@ -1,7 +1,7 @@
 # Перевірка профілів — where it stands (2026-11-06)
 
-Read this to get the context back. The rules are also in CLAUDE.md under
-«Перевірка профілів»; this file is the history, the open problems and how to
+Read this to get the context back. The rules are in
+`.claude/rules/profile-check.md` and `profile-check-platforms.md`; this file is the history, the open problems and how to
 test. No secrets here: the Scopus key lives in `.env` and Coolify only.
 
 ## What it is

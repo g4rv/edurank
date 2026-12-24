@@ -1,5 +1,8 @@
 # Work remaining
 
+> **Open work is in [`todo.md`](./todo.md).** This file is kept for the reasons and
+> history behind the items.
+
 State as of **2026-08-17**. This is the single list of what is left to build. It
 replaces reading four documents at once: `audit-2026-07-29.md` is now a
 historical snapshot (accurate for its date, wrong about current code in several
@@ -260,8 +263,8 @@ university-wide (D28). Post-check moderation (D20/D21) — ННВ (by
 `registryKey`, `lib/science/oversight.ts`) or ADMIN decline a record with a
 reason on `/moderation`'s «Наукова робота» section, never a gate; every sum
 over `hoursHundredths` filters `status: 'APPROVED'`, so a decline frees its
-hours back into the pool by construction. See CLAUDE.md's «Планування
-наукової роботи» section for the rules easy to get wrong.
+hours back into the pool by construction. See `science-plan.md`, `science-records.md` and
+`science-evidence.md` in `.claude/rules/` for the rules easy to get wrong.
 
 **Repaired after the pre-ship QA pass (2026-09-20).** The browser walk-through
 found seven blockers no test could see, and they are fixed: evidence files are

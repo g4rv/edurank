@@ -75,7 +75,7 @@ describe('describeAudit', () => {
     expect(describeAudit('Staff', 'UPDATE', null)).toEqual({ label: 'Оновлено', tone: 'update' });
   });
 
-  // «A person is never deleted — they are archived» (CLAUDE.md). Archiving IS
+  // «A person is never deleted — they are archived» (.claude/rules/staff-profile.md). Archiving IS
   // the deletion, and the log called it «Оновлено».
   it('calls archiving a deletion, and restoring a creation', () => {
     expect(

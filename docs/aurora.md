@@ -85,8 +85,7 @@ they sit on a coloured wash without going muddy.
 | `--chart-*`         | Charts, and only charts                                                          |
 
 **Every colour in the app is a token. There are no Tailwind palette classes.**
-`/admin/style-guide` renders the whole set, painted from the live custom
-properties, with each value and its measured contrast beside it.
+The tokens and their values are in `app/globals.css`.
 
 ### One hue, and chroma says what a colour is for
 
@@ -991,7 +990,7 @@ The same mistake, one level up, and it caught us the same week.
 
 Every control in `components/aurora/ui/` was exported as `AuroraButton`,
 `AuroraInput`, `AuroraSelect` — 62 identifiers. The prefix existed to solve **one
-file's** problem: `/admin/style-guide/gallery.tsx` imports both sets side by side to
+file's** problem: a style-guide page, since removed, imported both sets side by side to
 compare them, and two `Button`s cannot live in one module.
 
 So one file's collision renamed 62 exports that every other file imports. And the

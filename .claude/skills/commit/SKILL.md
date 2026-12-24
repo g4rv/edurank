@@ -1,8 +1,8 @@
 ---
 name: commit
-description: Stage and commit current changes with a descriptive commit message. Use when the user wants to commit, save changes, or create a checkpoint.
+description: Stage and commit current changes with a descriptive commit message. Use when the owner asks to commit; finishing a task is not a request to commit.
 allowed-tools: Bash(git status *) Bash(git diff *) Bash(git add *) Bash(git commit *) Bash(git log *)
-model: Haiku
+model: haiku
 ---
 
 Review changes and create a commit.
@@ -18,7 +18,7 @@ Review changes and create a commit.
 - First line: 72 characters or less, no trailing period
 - Imperative mood: "add", "fix", "update" — not "added", "fixed"
 - Focus on WHAT changed and WHY — not HOW
-- No AI attribution lines, co-author lines, or any mention of AI/Claude — ever
+- No AI attribution or co-author lines, because the owner keeps them out of the history
 
 ### Types
 
@@ -30,13 +30,13 @@ Review changes and create a commit.
 | `refactor` | Code restructure with no behavior change     |
 | `style`    | Formatting or CSS-only changes               |
 | `test`     | Adding or updating tests                     |
-| `docs`     | CLAUDE.md, comments, documentation files     |
+| `docs`     | CLAUDE.md, .claude/rules, documentation      |
 | `db`       | Prisma schema changes, migrations, seed data |
 
 ### Scopes
 
 Use the affected area of the app. Common scopes:
-`auth`, `staff`, `faculty`, `department`, `division`, `permissions`, `layout`, `dashboard`, `profile`, `achievements`, `seed`, `docker`, `deps`
+`auth`, `staff`, `faculty`, `department`, `division`, `permissions`, `layout`, `dashboard`, `profile`, `rating`, `science`, `stakes`, `claude`, `seed`, `docker`, `deps`
 
 ### Examples
 

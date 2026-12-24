@@ -231,7 +231,7 @@ export async function getPersonSectionEntries(
       indicatorKey: r.activityTypeId,
       itemNumber: r.activityType.itemNumber,
       label: r.activityType.label,
-      // The points alone: ADMIN's multiplier is ADMIN's to see (CLAUDE.md)
+      // The points alone: ADMIN's multiplier is ADMIN's to see (.claude/rules/rating.md)
       score: r.score,
       counted: r.status === 'APPROVED' && r.activityType.isActive,
       discarded: r.status === 'REMOVED',
