@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Plus } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogBody,
@@ -17,8 +17,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
-import { Switch } from '@/components/aurora/ui/switch';
+} from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { staffCreateSchema, type StaffCreateSchema } from '@/validations/staff';
 import { createStaff } from '@/app/(dashboard)/staff/actions';
 import { RaiseLimitDialog } from '@/components/staff/raise-limit-dialog';

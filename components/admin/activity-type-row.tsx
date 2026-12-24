@@ -15,8 +15,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import {
   ActivityTypeDialog,
   type ActivityTypeDraft,

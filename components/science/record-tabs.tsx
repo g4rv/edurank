@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import { LinkTabs } from '@/components/ui/link-tabs';
 
 export type PlanTab = 'plan' | 'done';
 
@@ -42,52 +41,20 @@ export function RecordTabs({
   ];
 
   return (
-    <div className="flex w-fit gap-1 rounded-lg border bg-card p-1 shadow-xs">
-      {tabs.map((tab) => {
-        const isActive = tab.key === active;
-
+    <LinkTabs
+      tabs={tabs.map((tab) => ({
+        // `?dept=` is carried, or a сумісник switching tabs would be thrown
+        // back to their other кафедра.
+        href: `${basePath}?dept=${departmentId}${tab.key === 'done' ? '&tab=done' : ''}`,
+        label: tab.label,
+        count: tab.count,
+        active: tab.key === active,
         // Not a link at all while the plan is open, and it says why on hover.
         // A tab that looks live and refuses on arrival is worse than one that
         // plainly is not ready yet.
-        if (tab.key === 'done' && doneLocked) {
-          return (
-            <span
-              key={tab.key}
-              aria-disabled="true"
-              title="Спочатку збережіть план"
-              className="flex h-8 cursor-not-allowed items-center rounded-md px-3 text-sm font-medium text-muted-foreground"
-            >
-              {tab.label}
-            </span>
-          );
-        }
-
-        return (
-          <Link
-            key={tab.key}
-            // `?dept=` is carried, or a сумісник switching tabs would be thrown
-            // back to their other кафедра.
-            href={`${basePath}?dept=${departmentId}${tab.key === 'done' ? '&tab=done' : ''}`}
-            aria-current={isActive ? 'page' : undefined}
-            className={cn(
-              'flex h-8 items-center rounded-md px-3 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-brand text-brand-foreground shadow-sm'
-                : 'text-foreground hover:bg-brand/10 hover:text-brand-strong'
-            )}
-          >
-            {tab.label}
-            <span
-              className={cn(
-                'ml-1.5 tabular-nums',
-                isActive ? 'text-brand-foreground/70' : 'text-foreground-soft'
-              )}
-            >
-              {tab.count}
-            </span>
-          </Link>
-        );
-      })}
-    </div>
+        disabled: tab.key === 'done' && doneLocked,
+        title: tab.key === 'done' && doneLocked ? 'Спочатку збережіть план' : undefined,
+      }))}
+    />
   );
 }

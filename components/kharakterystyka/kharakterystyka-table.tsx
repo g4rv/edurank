@@ -1,6 +1,6 @@
 import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
@@ -31,6 +31,7 @@ import type {
 import { ManualEntries, type ManualEntry } from './manual-entries';
 import { EvidenceText } from './evidence-text';
 import { RemoveLineButton } from './remove-line-button';
+import { Badge } from '@/components/ui/badge';
 
 // The printed document is a three-column table — № з/п, Показник активності,
 // Дані підтвердження показника — and this keeps that shape, because the point of
@@ -138,15 +139,10 @@ function Pill({
   children: React.ReactNode;
 }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        tone === 'met' ? 'bg-success-surface text-success' : 'bg-warning-surface text-warning'
-      )}
-    >
+    <Badge tone={tone === 'met' ? 'ok' : 'warn'}>
       {icon}
       {children}
-    </span>
+    </Badge>
   );
 }
 

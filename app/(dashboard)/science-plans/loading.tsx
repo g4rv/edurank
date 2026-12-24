@@ -1,6 +1,8 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 const CRUMBS = [{ label: 'Управління' }, { label: 'Наукова робота' }];
 const FIGURE_COLUMN = 'calc(6ch + 2rem)';
@@ -18,7 +20,7 @@ export default function AllSciencePlansLoading() {
     <div className="flex h-full min-h-0 flex-col gap-5">
       <Breadcrumbs items={CRUMBS} />
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+        <PageTitle>Наукова робота</PageTitle>
         <Skeleton className="mt-1.5 h-4 w-48" />
       </div>
 
@@ -29,14 +31,14 @@ export default function AllSciencePlansLoading() {
         <Skeleton className="h-9 w-full sm:w-48" />
       </div>
 
-      <div className="grid grid-cols-2 rounded-xl border bg-card sm:grid-cols-5">
+      <Card padding="none" className="grid grid-cols-2 sm:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="space-y-2 px-4 py-3.5">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-16" />
           </div>
         ))}
-      </div>
+      </Card>
 
       <Table
         fill

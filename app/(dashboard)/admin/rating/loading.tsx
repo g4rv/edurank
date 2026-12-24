@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 
 export default function RatingAdminLoading() {
   return (
@@ -7,7 +8,7 @@ export default function RatingAdminLoading() {
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-4 w-96" />
       </div>
-      <div className="divide-y rounded-xl border bg-card">
+      <Card padding="none" className="divide-y">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-4 px-5 py-4">
             <Skeleton className="h-4 w-12" />
@@ -16,7 +17,7 @@ export default function RatingAdminLoading() {
             <Skeleton className="ml-auto h-8 w-72" />
           </div>
         ))}
-      </div>
+      </Card>
     </div>
   );
 }

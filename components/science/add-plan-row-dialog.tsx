@@ -8,9 +8,9 @@ import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { savePlanRow } from '@/app/(dashboard)/science-plan/actions';
 import { attempt } from '@/lib/science/attempt';
-import { Button } from '@/components/aurora/ui/button';
-import { Label } from '@/components/aurora/ui/label';
-import { Textarea } from '@/components/aurora/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
   DialogBody,
@@ -20,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import { typedErrors } from '@/components/science/typed-errors';
 import { WorkTypeCombobox } from '@/components/science/work-type-combobox';

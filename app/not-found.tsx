@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { AuroraWash } from '@/components/ui/aurora-wash';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * The 404 for anything outside the dashboard shell — a mistyped `/login`, a
@@ -24,7 +25,7 @@ export default function NotFound() {
             piece of colour on a page that is otherwise an apology, and it keeps
             this screen in the same family as the login it usually follows. */}
         <p className="text-6xl font-semibold text-brand/70 tabular-nums">404</p>
-        <h1 className="mt-3 text-2xl font-semibold">Сторінку не знайдено</h1>
+        <PageTitle className="mt-3">Сторінку не знайдено</PageTitle>
         <p className="mt-2 text-sm text-muted-foreground">
           Можливо, адресу введено з помилкою або сторінку перенесено.
         </p>

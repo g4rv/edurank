@@ -414,7 +414,7 @@ empty bars is the real fix and is part of the sweep above.
   looks descriptive. Once G1 is done these names disappear rather than get
   renamed, which is the point.
 - **`record-toolbar.tsx`** holds only `ToolbarGroup` / `ToolbarDivider` /
-  `ToolbarRow` and belongs at `components/aurora/ui/toolbar.tsx`. Noted since
+  `ToolbarRow` and belongs at `components/ui/toolbar.tsx`. Noted since
   2026-09-09 and still true.
 - **`muted` on `TableCell`** meant «an id, a source, a count» and was used for a
   programme name, because the docstring was vague enough to invite it. Tightened
@@ -986,7 +986,7 @@ charts page, the `/dashboard` shape ADMIN has, scoped to their кафедра or
 
 ### C8. One tab bar — refactor, not urgent
 
-`components/aurora/ui/link-tabs.tsx` (2026-09-24, «Мій факультет») is the
+`components/ui/link-tabs.tsx` (2026-09-24, «Мій факультет») is the
 shared link-tab bar. `StaffTabs` and the science `RecordTabs` still draw the
 same bar by hand; move them onto it (§11).
 

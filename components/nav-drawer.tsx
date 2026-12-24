@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { Sheet, SheetContent, SheetTitle } from '@/components/aurora/ui/sheet';
-import { Logo } from '@/components/aurora/logo';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Sidebar, type SidebarProps } from '@/components/sidebar';
 

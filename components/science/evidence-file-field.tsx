@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { FileInput } from '@/components/aurora/ui/file-input';
+import { FileInput } from '@/components/ui/file-input';
 import { discardUpload, presignUpload } from '@/app/(dashboard)/science-plan/file-actions';
 import { registerPending, releaseKey, type FileUploader } from '@/lib/files/pending-upload';
 import { ACCEPT_FILE_TYPES, fileProblem } from '@/lib/science/file-limits';

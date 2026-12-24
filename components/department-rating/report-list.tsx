@@ -1,6 +1,6 @@
-import { Badge } from '@/components/aurora/ui/badge';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { decimalText } from '@/lib/decimal-input';
 import type { DepartmentReportRow } from '@/lib/queries/list-department-reports';

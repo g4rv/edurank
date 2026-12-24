@@ -1,8 +1,9 @@
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { cn } from '@/lib/utils';
 import type { RatingRow } from '@/lib/queries/list-ratings';
+import { Badge } from '@/components/ui/badge';
 
 /**
  * One CSS width per column, in the order they are rendered.
@@ -90,12 +91,13 @@ export function RatingRollupTable({
                   §3 of `docs/aurora.md` allows a hue on a badge that reports
                   one condition. */}
               {row.partTimeDepartments.length > 0 && (
-                <span
-                  className="ml-2 inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning"
+                <Badge
+                  tone="warn"
+                  className="ml-2"
                   title={`Також працює за сумісництвом: ${row.partTimeDepartments.join(', ')}`}
                 >
                   Сумісник
-                </span>
+                </Badge>
               )}
             </TableCell>
 

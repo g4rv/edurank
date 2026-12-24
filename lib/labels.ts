@@ -45,6 +45,25 @@ export const SCIENTIFIC_DEGREE_LABELS: Record<ScientificDegree, string> = {
 };
 
 /**
+ * «Доцент, Кандидат наук» — a person's rank and degree on one line, «—» when
+ * neither is set. Each half stands on its own: a candidate of sciences with no
+ * rank yet still shows the degree.
+ */
+export function rankAndDegree(person: {
+  academicRank: AcademicRank | null;
+  scientificDegree: ScientificDegree | null;
+}): string {
+  return (
+    [
+      person.academicRank && ACADEMIC_RANK_LABELS[person.academicRank],
+      person.scientificDegree && SCIENTIFIC_DEGREE_LABELS[person.scientificDegree],
+    ]
+      .filter(Boolean)
+      .join(', ') || '—'
+  );
+}
+
+/**
  * The three student enums, in the words the claim screens have used since
  * August. Lifted out of components/stake/{claims-review,my-claims}.tsx, which
  * each carried their own copy — /admin/students would have made a third.

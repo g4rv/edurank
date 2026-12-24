@@ -1,18 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+import { CreateDialog } from '@/components/ui/create-dialog';
 import { DivisionForm } from './division-form';
 import { createDivision } from '@/app/(dashboard)/divisions/actions';
 
@@ -29,35 +17,13 @@ import { createDivision } from '@/app/(dashboard)/divisions/actions';
  * відділ, and the form needs no dropdown data of its own.
  */
 export function CreateDivisionDialog() {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus />
-          Додати відділ
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Новий відділ</DialogTitle>
-          <DialogDescription>Заповніть дані нового відділу</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          <DivisionForm
-            action={createDivision}
-            submitLabel="Створити"
-            flat
-            onCancel={() => setOpen(false)}
-            onSuccess={() => {
-              setOpen(false);
-              router.refresh();
-            }}
-          />
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+    <CreateDialog
+      trigger="Додати відділ"
+      title="Новий відділ"
+      description="Заповніть дані нового відділу"
+    >
+      {(dialog) => <DivisionForm action={createDivision} submitLabel="Створити" flat {...dialog} />}
+    </CreateDialog>
   );
 }

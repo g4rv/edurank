@@ -1,7 +1,8 @@
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import type { Crumb } from '@/components/ui/breadcrumbs';
 import { SECTION_TITLES } from '@/lib/rating/activity-types';
 import { GateMark } from '@/components/rating/gate-mark';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Everything above «Розділ N» in the trail.
@@ -62,9 +63,9 @@ export function SectionHeader({
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-[-0.01em]">
+        <PageTitle className="min-w-0">
           Розділ {section}. {SECTION_TITLES[section]}
-        </h1>
+        </PageTitle>
         {/* `ml-auto`, not `justify-between` alone. Розділ 5's title fills the
             line by itself, so this group wraps onto a second one — and
             `justify-between` puts a LONE item on a line at flex-START. «Бали»

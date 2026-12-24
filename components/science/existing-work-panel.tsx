@@ -1,9 +1,10 @@
 'use client';
 
 import { CalendarClock, Users } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { DialogBody, DialogFooter } from '@/components/aurora/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import type { WorkConflict } from '@/app/(dashboard)/science-plan/record-actions';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * The work is already in the system — who has it, and what to do about it.
@@ -29,7 +30,7 @@ export function ExistingWorkPanel({
   return (
     <>
       <DialogBody className="flex flex-col gap-4">
-        <div className="rounded-lg border bg-warning-surface px-4 py-3">
+        <Notice tone="warn">
           <p className="text-warning-strong flex items-center gap-2 font-medium">
             {fromOtherYear ? (
               <CalendarClock className="size-4 shrink-0" />
@@ -49,7 +50,7 @@ export function ExistingWorkPanel({
             // know.
             <p className="mt-1.5 text-sm text-foreground-soft">Додано: {conflict.createdByName}</p>
           )}
-        </div>
+        </Notice>
 
         {fromOtherYear ? (
           <p className="text-sm text-foreground-soft">

@@ -39,9 +39,14 @@ export function Card({
   action,
   className,
   children,
-}: {
+  as: Tag = 'div',
+  ref,
+  ...props
+}: Omit<React.HTMLAttributes<HTMLElement>, 'title'> & {
+  /** The element drawn — a `section` or a `details` keeps its meaning as a card. */
+  as?: 'div' | 'section' | 'details' | 'ul';
   padding?: keyof typeof PADDING;
-  /** Uppercase heading. Omit for a card that is only a container. */
+  /** Uppercase heading — not the HTML tooltip attribute. Omit for a card that is only a container. */
   title?: string;
   /**
    * Sits opposite the title — a link, a count, a step number, a small control.
@@ -50,11 +55,15 @@ export function Card({
    * it (`trailing`, `step`, `action`) and drew it in the same place.
    */
   action?: React.ReactNode;
-  className?: string;
   children: React.ReactNode;
+  ref?: React.Ref<HTMLDivElement>;
 }) {
   return (
-    <div className={cn('rounded-xl border bg-card shadow-card', PADDING[padding], className)}>
+    <Tag
+      ref={ref as React.Ref<never>}
+      {...props}
+      className={cn('rounded-xl border bg-card shadow-card', PADDING[padding], className)}
+    >
       {title && (
         // `items-baseline`, not `items-center`. What goes opposite the title is
         // usually type — the ставка total, the `01` step — and type that misses
@@ -67,14 +76,22 @@ export function Card({
         </div>
       )}
       {children}
-    </div>
+    </Tag>
   );
 }
 
 /** Standalone, for a card whose heading needs more than a string. */
-export function CardTitle({ children }: { children: React.ReactNode }) {
+export function CardTitle({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">{children}</h2>
+    <h2 className={cn('text-sm font-semibold tracking-wide text-foreground uppercase', className)}>
+      {children}
+    </h2>
   );
 }
 

@@ -130,10 +130,10 @@ checked again; confirm an item before you build it.
 - **T-088 · Refactor backlog (§G).** G1: skeletons are second copies — `FigureShell`, `FormShell`,
   `FieldShell`, `PickerShell`, `TableShell` still used in `achievements/students/loading.tsx`,
   `kharakterystyka-table.tsx`, `rating-table.tsx`, `my-claims.tsx`. G2: `record-toolbar.tsx`
-  still in `components/staff/`, belongs in `components/aurora/ui/`. G4: 259 explicit
+  still in `components/staff/`, belongs in `components/ui/`. G4: 259 explicit
   `text-foreground` uses (154 when written). Not before the redesign is finished. OPEN.
 - **T-089 · One tab bar (C8).** The science `RecordTabs` (`components/science/record-tabs.tsx`) and
-  `StaffTabs` should use `components/aurora/ui/link-tabs.tsx`. OPEN.
+  `StaffTabs` should use `components/ui/link-tabs.tsx`. OPEN.
 - **T-090 · Small ones from the audits:** `/staff` slices pages after fetching all rows (fine at
   ~300); export routes let any EDITOR download every НПП's workbook (matches «editors see nearly
   everything», confirm). UNSURE.

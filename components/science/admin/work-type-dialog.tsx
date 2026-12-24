@@ -14,17 +14,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/aurora/ui/dialog';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
-import { Textarea } from '@/components/aurora/ui/textarea';
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { FormField } from '@/components/ui/form-field';
 import { RequiredFields } from '@/components/ui/required-fields';
 import { AddFieldSelect, EvidenceFieldBuilder } from '@/components/admin/evidence-field-builder';

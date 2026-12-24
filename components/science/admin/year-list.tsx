@@ -13,20 +13,20 @@ import {
   updateScienceYearSettings,
   type ScienceYearState,
 } from '@/app/(dashboard)/admin/science-plan/actions';
-import { Button } from '@/components/aurora/ui/button';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Input } from '@/components/aurora/ui/input';
-import { Label } from '@/components/aurora/ui/label';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { EmptyState } from '@/components/aurora/ui/card';
+} from '@/components/ui/select';
+import { EmptyState } from '@/components/ui/card';
 import { SHOW_EXECUTION_PERIOD } from '@/lib/science/execution-month';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import {
   Dialog,
   DialogBody,
@@ -36,7 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +47,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 
 export interface ScienceYearRow {
   id: string;

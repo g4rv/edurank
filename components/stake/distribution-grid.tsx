@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Save, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,10 +17,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Input } from '@/components/aurora/ui/input';
-import { Card } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableHead, TableRow } from '@/components/aurora/ui/table';
+} from '@/components/ui/alert-dialog';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { Table, TableBody, TableHead, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { round2 } from '@/lib/round';
 import {
@@ -59,6 +59,8 @@ import {
 import type { AdminPosition } from '@/lib/generated/prisma/client';
 import { saveDistribution, setStaffLimits } from '@/app/(dashboard)/stakes/actions';
 import { KYIV } from '@/lib/kyiv-time';
+import { Badge } from '@/components/ui/badge';
+import { Notice } from '@/components/ui/notice';
 
 /** The two bounds of one row, as typed */
 type LimitDraft = { min: string; max: string };
@@ -627,18 +629,14 @@ export function DistributionGrid({
       />
 
       {!view.computable && (
-        <p className="rounded-lg border border-warning/40 bg-warning-surface px-4 py-2 text-xs text-warning">
+        <Notice tone="warn">
           {view.knpp === 0
             ? 'Кнпп = 0 — на кафедрі немає НПП із 4+ позиціями ліцензійних умов, тому формула не рахується. Усі отримують мінімальну ставку, доки це не зміниться.'
             : 'Ні в кого немає рейтингових балів за цей рік, тому формула не рахується.'}
-        </p>
+        </Notice>
       )}
 
-      {error && (
-        <p className="rounded-lg border border-error/40 bg-error/5 px-4 py-2 text-sm text-error-strong">
-          {error}
-        </p>
-      )}
+      {error && <Notice tone="error">{error}</Notice>}
 
       {/* Raised by the first edit, not shown beside the table. Asked once: after
           «Продовжити» the rest of the session edits freely, because repeating it
@@ -1328,12 +1326,13 @@ function Row({
             {/* Under the name, not beside it: beside it the badge squeezed a long
                 ПІБ down to two letters in the narrow name column. */}
             {row.isExternalPartTimer && (
-              <span
-                className="mt-1 block w-fit rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning"
+              <Badge
+                tone="warn"
+                className="mt-1 flex"
                 title="Зовнішній сумісник: рейтингу немає, ставка за Мін, якщо не задано інакше"
               >
                 Зовнішній сумісник
-              </span>
+              </Badge>
             )}
           </span>
           {/* On every row, not only the ones falling short: the head is looking

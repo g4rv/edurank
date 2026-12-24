@@ -2,14 +2,14 @@
 
 import { CopyButton } from '@/components/ui/copy-button';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
-import { cn } from '@/lib/utils';
 import { ROLE_LABELS, STAFF_POSITION_LABELS } from '@/lib/labels';
 import { degreeName } from '@/lib/staff/academic-options';
 import type { AcademicTitle } from '@/lib/generated/prisma/client';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import type { StaffListItem } from '@/lib/queries/list-staff';
 import { formatStakeValue } from '@/lib/stake/units';
+import { Badge } from '@/components/ui/badge';
 
 function fullName(s: Pick<TableStaffItem, 'lastName' | 'firstName' | 'patronymic'>) {
   return `${s.lastName} ${s.firstName} ${s.patronymic}`;
@@ -137,38 +137,19 @@ export function StaffTable({ staff, head, isAdmin, footer, fill }: Props) {
                         same three letters down every row (owner, 2026-09-21).
                         On the name it is an attribute of the person, which is
                         what it always was. */}
-                    <span
-                      className={cn(
-                        'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                        member.isNpp
-                          ? 'bg-brand/10 text-brand-strong'
-                          : 'bg-muted text-muted-foreground'
-                      )}
-                    >
+                    <Badge tone={member.isNpp ? 'brand' : 'muted'}>
                       {member.isNpp ? 'НПП' : 'Адм.'}
-                    </span>
-                    {member.isExternalPartTimer && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                        Зовнішній сумісник
-                      </span>
-                    )}
+                    </Badge>
+                    {member.isExternalPartTimer && <Badge tone="warn">Зовнішній сумісник</Badge>}
                     {/* Only ever shown in the archive view, where every row
                         carries it — but the name is where a reader looks first,
                         and «архів» is the one thing that changes how the rest
                         of the row reads. */}
-                    {member.archivedAt && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        Архів
-                      </span>
-                    )}
+                    {member.archivedAt && <Badge tone="muted">Архів</Badge>}
                     {/* Shown to every viewer (owner, 2026-10-12): who has not
                         come in yet is something an editor or a head can act on
                         by asking, not just ADMIN by inviting. */}
-                    {member.isActivated === false && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                        Не активований
-                      </span>
-                    )}
+                    {member.isActivated === false && <Badge tone="warn">Не активований</Badge>}
                   </>
                 }
               >

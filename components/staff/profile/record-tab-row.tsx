@@ -1,8 +1,8 @@
 import { StaffTabs } from '@/components/staff/staff-tabs';
 import { FileDown, ChevronDown } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/aurora/ui/button';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { ToolbarGroup, ToolbarDivider, ToolbarRow } from '@/components/staff/record-toolbar';
 
 /**

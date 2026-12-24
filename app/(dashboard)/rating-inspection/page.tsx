@@ -23,17 +23,18 @@ import {
 import { listRatings } from '@/lib/queries/list-ratings';
 import { listFaculties } from '@/lib/queries/list-faculties';
 import { listDepartments } from '@/lib/queries/list-departments';
-import { Button } from '@/components/aurora/ui/button';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { LinkTabs } from '@/components/aurora/ui/link-tabs';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/card';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { ListHeader } from '@/components/ui/list-header';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { RatingFilters } from '@/components/rating/rating-filters';
 import { YearSelect } from '@/components/rating/year-select';
 import { IndicatorFilter } from '@/components/rating-inspection/indicator-filter';
 import { PeopleTable } from '@/components/rating-inspection/people-table';
 import { PersonPanel, SectionOverview } from '@/components/rating-inspection/panel';
 import { PersonKeys } from '@/components/rating-inspection/person-keys';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * «Перегляд рейтингу» (owner, 2026-12-21): every НПП's entries and scores in the
@@ -66,7 +67,7 @@ export default async function RatingInspectionPage({
   if (years.length === 0) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Перегляд рейтингу</h1>
+        <PageTitle>Перегляд рейтингу</PageTitle>
         <EmptyState>Рейтинговий рік ще не налаштовано.</EmptyState>
       </div>
     );
@@ -85,7 +86,7 @@ export default async function RatingInspectionPage({
   if (!data) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Перегляд рейтингу</h1>
+        <PageTitle>Перегляд рейтингу</PageTitle>
         <EmptyState>
           У {year} році немає розділу {section}.
         </EmptyState>

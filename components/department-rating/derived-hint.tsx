@@ -4,11 +4,11 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
-import { Input } from '@/components/aurora/ui/input';
-import { Textarea } from '@/components/aurora/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
   DialogBody,
@@ -18,7 +18,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { TYPED_AUTHOR, type MatchKind } from '@/lib/department-rating/group-works';
 import type {
   DepartmentDerived,

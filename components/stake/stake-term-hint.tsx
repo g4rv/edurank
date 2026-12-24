@@ -1,12 +1,7 @@
 'use client';
 
 import { Info } from 'lucide-react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/aurora/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DEFAULT_LIMITS } from '@/lib/stake/formula';
 import { formatStake } from '@/lib/stake/units';
 

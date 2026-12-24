@@ -1,17 +1,16 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft, Pencil, SlidersHorizontal } from 'lucide-react';
+import { Pencil, SlidersHorizontal } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { requirePageAccess } from '@/lib/divisions/start-page-state';
 import { pageAccessFor } from '@/lib/divisions/page-access-state';
 import { personHref } from '@/lib/divisions/page-access';
 import { PersonName } from '@/components/ui/person-name';
 import { db } from '@/lib/db';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { DeleteDepartmentButton } from '@/components/department/delete-button';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
-import { cn } from '@/lib/utils';
-import { ACADEMIC_RANK_LABELS, SCIENTIFIC_DEGREE_LABELS } from '@/lib/labels';
+import { rankAndDegree } from '@/lib/labels';
 import { getEditorEntityPermissions } from '@/lib/queries/get-editor-permissions';
 import { getActiveTemplate } from '@/lib/queries/get-active-template';
 import { getDepartmentKnpp } from '@/lib/queries/get-department-knpp';
@@ -19,6 +18,11 @@ import { scopeOf } from '@/lib/queries/scope';
 import { ON_ROSTER } from '@/lib/queries/roster';
 import { KnppSummary } from '@/components/kharakterystyka/knpp-summary';
 import { UK } from '@/lib/plural';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardTitle } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 
 function fullName(p: { lastName: string; firstName: string; patronymic: string }) {
   return `${p.lastName} ${p.firstName} ${p.patronymic}`;
@@ -116,17 +120,13 @@ export default async function DepartmentDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/departments"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ChevronLeft className="size-4" />
-        Кафедри
-      </Link>
+      <Breadcrumbs
+        items={[{ label: 'Кафедри', href: '/departments' }, { label: department.name }]}
+      />
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">{department.name}</h1>
+          <PageTitle>{department.name}</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             {UK.primary(department.primaryStaff.length)} ·{' '}
             {UK.partTimer(department.partTimeStaff.length)}
@@ -149,10 +149,8 @@ export default async function DepartmentDetailPage({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border bg-card p-5">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Факультет
-          </p>
+        <Card>
+          <CardTitle className="mb-2">Факультет</CardTitle>
           {access.faculties ? (
             <Link
               href={`/faculties/${department.faculty.id}`}
@@ -163,12 +161,10 @@ export default async function DepartmentDetailPage({
           ) : (
             <p className="text-sm font-medium">{department.faculty.name}</p>
           )}
-        </div>
+        </Card>
 
-        <div className="rounded-xl border bg-card p-5">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Завідувач
-          </p>
+        <Card>
+          <CardTitle className="mb-2">Завідувач</CardTitle>
           {department.head ? (
             <PersonName
               href={personHref(access, department.head.id)}
@@ -177,13 +173,11 @@ export default async function DepartmentDetailPage({
           ) : (
             <p className="text-sm text-muted-foreground">Не призначено</p>
           )}
-        </div>
+        </Card>
 
         {/* Fills Рейтинг кафедри beside the завідувач (2026-10-21) */}
-        <div className="rounded-xl border bg-card p-5">
-          <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Заступник з наукової роботи
-          </p>
+        <Card>
+          <CardTitle className="mb-2">Заступник з наукової роботи</CardTitle>
           {department.scienceDeputy ? (
             <PersonName
               href={personHref(access, department.scienceDeputy.id)}
@@ -192,7 +186,7 @@ export default async function DepartmentDetailPage({
           ) : (
             <p className="text-sm text-muted-foreground">Не призначено</p>
           )}
-        </div>
+        </Card>
       </div>
 
       {/* Кнпп and the pool's own minimum — the two ставка inputs this кафедра
@@ -214,59 +208,37 @@ export default async function DepartmentDetailPage({
       )}
 
       {allStaff.length > 0 && (
-        <div className="rounded-xl border bg-card">
-          <div className="border-b px-4 py-3">
-            <p className="text-sm font-medium">Штат кафедри</p>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-muted/40">
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">ПІБ</th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                  Звання / ступінь
-                </th>
-                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Тип</th>
-              </tr>
-            </thead>
-            <tbody>
-              {allStaff.map((member) => (
-                <tr
-                  key={member.id}
-                  className="border-b transition-colors last:border-0 hover:bg-muted/30"
-                >
-                  <RowLinkCell href={personHref(access, member.id)}>{fullName(member)}</RowLinkCell>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {member.academicRank
-                      ? [
-                          ACADEMIC_RANK_LABELS[member.academicRank],
-                          member.scientificDegree
-                            ? SCIENTIFIC_DEGREE_LABELS[member.scientificDegree]
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')
-                      : '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                        member.type === 'primary'
-                          ? 'bg-brand/10 text-brand'
-                          : // Amber: a сумісник is the row on this кафедра that
-                            // needs a second look — their ставка comes out of two
-                            // pools and they raise this кафедра's own minimum.
-                            'bg-warning-surface text-warning'
-                      )}
-                    >
-                      {member.type === 'primary' ? 'Основний' : 'Сумісник'}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          title="Штат кафедри"
+          // One table under other content: the page scrolls, so the table does
+          // not cap its own height and open a second scrollbar inside it.
+          containerClassName="max-h-none"
+          columns={[null, '20rem', '9rem']}
+          head={
+            <TableRow>
+              <TableHead>ПІБ</TableHead>
+              <TableHead>Звання / ступінь</TableHead>
+              <TableHead>Тип</TableHead>
+            </TableRow>
+          }
+        >
+          <TableBody>
+            {allStaff.map((member) => (
+              <TableRow key={member.id} hoverable>
+                <RowLinkCell href={personHref(access, member.id)}>{fullName(member)}</RowLinkCell>
+                <TableCell muted>{rankAndDegree(member)}</TableCell>
+                <TableCell>
+                  {/* Amber for a сумісник: the row on this кафедра that needs a
+                      second look — their ставка comes out of two pools and they
+                      raise this кафедра's own minimum. */}
+                  <Badge tone={member.type === 'primary' ? 'brand' : 'warn'}>
+                    {member.type === 'primary' ? 'Основний' : 'Сумісник'}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </div>
   );

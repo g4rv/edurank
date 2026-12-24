@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
 
 export interface Kpi {
   label: string;
@@ -19,7 +20,7 @@ export function KpiCards({ items, className }: { items: Kpi[]; className?: strin
   return (
     <dl className={cn('grid grid-cols-2 gap-4 lg:grid-cols-4', className)}>
       {items.map((item) => (
-        <div key={item.label} className="rounded-xl border bg-card p-5 shadow-card">
+        <Card key={item.label}>
           <dt className="text-sm text-muted-foreground">{item.label}</dt>
           <dd
             className={cn(
@@ -38,7 +39,7 @@ export function KpiCards({ items, className }: { items: Kpi[]; className?: strin
             </div>
           )}
           {item.hint && <p className="mt-2 text-xs text-muted-foreground">{item.hint}</p>}
-        </div>
+        </Card>
       ))}
     </dl>
   );

@@ -9,6 +9,9 @@ import { BulkRevertInvite } from '@/components/admin/bulk-revert-invite';
 import { DepartmentSelect } from '@/components/department-select';
 import { DomainFilter } from '@/components/admin/domain-filter';
 import { KYIV } from '@/lib/kyiv-time';
+import { PageTitle } from '@/components/ui/page-title';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { RowLinkCell } from '@/components/ui/row-link-cell';
 
 /**
  * «Запрошення» — everyone who still has no account, and one button to write to
@@ -102,7 +105,7 @@ export default async function InvitesPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Запрошення</h1>
+        <PageTitle>Запрошення</PageTitle>
         <p className="mt-0.5 max-w-3xl text-sm text-foreground-soft">
           Люди, які ще не активували обліковий запис. Лист містить посилання для встановлення
           пароля. Тим, хто вже активувався, повторний лист не надсилається.
@@ -196,43 +199,41 @@ export default async function InvitesPage({
       </div>
 
       {people.length > 0 && (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground uppercase">
-                <th className="px-4 py-2.5 font-medium">НПП</th>
-                <th className="px-4 py-2.5 font-medium">Пошта</th>
-                <th className="px-4 py-2.5 font-medium">Кафедра</th>
-                <th className="px-4 py-2.5 font-medium">Останнє запрошення</th>
-              </tr>
-            </thead>
-            <tbody>
-              {people.map((p) => (
-                <tr key={p.id} className="border-b last:border-0">
-                  <td className="px-4 py-2.5">
-                    <Link href={`/staff/${p.id}`} className="font-medium hover:underline">
-                      {p.fullName}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{p.email}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{p.departmentName ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">
-                    {p.invitedAt ? (
-                      <span className="inline-flex items-center gap-1">
-                        {p.invitedAt.toLocaleDateString('uk-UA', KYIV)}
-                        {/* Only where there is something to revert — somebody
-                            already reading «не надсилалося» has no token. */}
-                        <RevertInviteButton staffId={p.id} fullName={p.fullName} />
-                      </span>
-                    ) : (
-                      <span className="text-warning">не надсилалося</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          columns={['18rem', null, '16rem', '13rem']}
+          head={
+            <TableRow>
+              <TableHead>НПП</TableHead>
+              <TableHead>Пошта</TableHead>
+              <TableHead>Кафедра</TableHead>
+              <TableHead>Останнє запрошення</TableHead>
+            </TableRow>
+          }
+        >
+          <TableBody>
+            {people.map((p) => (
+              <TableRow key={p.id} hoverable>
+                <RowLinkCell href={`/staff/${p.id}`}>{p.fullName}</RowLinkCell>
+                <TableCell muted className="break-all">
+                  {p.email}
+                </TableCell>
+                <TableCell muted>{p.departmentName ?? '—'}</TableCell>
+                <TableCell muted>
+                  {p.invitedAt ? (
+                    <span className="inline-flex items-center gap-1">
+                      {p.invitedAt.toLocaleDateString('uk-UA', KYIV)}
+                      {/* Only where there is something to revert — somebody
+                          already reading «не надсилалося» has no token. */}
+                      <RevertInviteButton staffId={p.id} fullName={p.fullName} />
+                    </span>
+                  ) : (
+                    <span className="text-warning">не надсилалося</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </div>
   );

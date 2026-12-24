@@ -17,7 +17,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
+import { withParams } from '@/lib/url-params';
 
 /**
  * The rating year, on six screens (`/rating`, `/dashboard`, `/moderation`,
@@ -43,9 +44,9 @@ export function YearSelect({ years, value }: { years: number[]; value: number })
 
   function onChange(next: string) {
     if (next === String(value)) return;
-    const params = new URLSearchParams(searchParams);
-    params.set('year', next);
-    startTransition(() => router.push(`${pathname}?${params.toString()}`));
+    startTransition(() =>
+      router.push(withParams(pathname, searchParams, { year: next }, { keepPage: true }))
+    );
   }
 
   return (

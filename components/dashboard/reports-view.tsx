@@ -3,15 +3,15 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, FileDown, FileSpreadsheet } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { SegmentedControl } from '@/components/aurora/ui/segmented-control';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { ReportDepartment } from '@/lib/queries/get-rating-chart';
 import type { DepartmentReportRow } from '@/lib/queries/list-department-reports';
@@ -25,6 +25,7 @@ import {
 import { departmentRows, reportRows, staffRows, topStaffRows } from '@/lib/dashboard/ranking';
 import { DepartmentCombobox } from '@/components/department-combobox';
 import { RankingRows } from '@/components/dashboard/ranking-rows';
+import { Card } from '@/components/ui/card';
 
 // «Рейтинг кафедр». Two rankings of the same кафедри behind one switch: the
 // staff's (each кафедра's НПП, any показник, with a PDF — the printed sheet's
@@ -112,7 +113,7 @@ export function ReportsView({
     view === 'staff' && isAll && metricIdx === null && universityAverage !== undefined;
 
   return (
-    <section className="min-w-0 rounded-xl border bg-card shadow-card">
+    <Card as="section" padding="none" className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b px-5 py-4">
         <div className="space-y-0.5">
           <h2 className="text-base font-semibold">Рейтинг</h2>
@@ -279,7 +280,7 @@ export function ReportsView({
           Показано {shown.length} з {rows.length}
         </span>
       </div>
-    </section>
+    </Card>
   );
 }
 

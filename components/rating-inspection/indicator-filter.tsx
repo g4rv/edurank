@@ -8,7 +8,8 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
+import { withParams } from '@/lib/url-params';
 
 interface Option {
   value: string;
@@ -40,10 +41,7 @@ export function IndicatorFilter({
   const chosen = items.find((i) => i.value === current);
 
   function choose(value: string) {
-    const sp = new URLSearchParams(searchParams.toString());
-    if (value) sp.set('ind', value);
-    else sp.delete('ind');
-    router.push(`${pathname}?${sp.toString()}`);
+    router.push(withParams(pathname, searchParams, { ind: value }, { keepPage: true }));
   }
 
   return (

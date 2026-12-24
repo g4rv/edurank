@@ -4,7 +4,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { LockOpen } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import { unlockPlan } from '@/app/(dashboard)/science-plans/actions';
 
 /**

@@ -7,12 +7,12 @@ import { useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { FormField } from '@/components/ui/form-field';
-import { Button } from '@/components/aurora/ui/button';
-import { EmailInput } from '@/components/aurora/ui/email-input';
-import { PassInput } from '@/components/aurora/ui/pass-input';
+import { Button } from '@/components/ui/button';
+import { EmailInput } from '@/components/ui/email-input';
+import { PassInput } from '@/components/ui/pass-input';
 import { loginSchema, type LoginSchema } from '@/validations/login';
 import { RequiredFields } from '@/components/ui/required-fields';
-import { Logo } from '@/components/aurora/logo';
+import { Logo } from '@/components/logo';
 import { loginAction } from './actions';
 
 export function LoginForm() {

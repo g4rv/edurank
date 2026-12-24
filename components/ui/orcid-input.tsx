@@ -3,35 +3,39 @@
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ORCID_LENGTH, formatOrcid, orcidLength, orcidState } from '@/lib/orcid';
+import { fieldSurfaceInner, fieldSurfaceWrapper, type FieldSize } from './field-surface';
+import { MaskGhost, ORCID_MASK } from './mask-ghost';
 
 /**
- * An ORCID, and nothing else can be typed into it.
+ * «Аврора»'s ORCID field — a drop-in replacement for
+ * `components/ui/orcid-input`.
  *
- * The hyphens belong to the field, not to the value: they are put in as the
- * person types, so `0000000218250097` and `0000-0002-1825-0097` cannot both end
- * up in the column. Anything that is not a digit — or an `X` outside the last
- * place — never appears, rather than appearing and then being complained about.
- * A pasted `https://orcid.org/…` address is reduced to the identifier.
+ * Behaviour verbatim: the hyphens belong to the field and not to the value, so
+ * `0000000218250097` and `0000-0002-1825-0097` cannot both end up in the
+ * column; a pasted `https://orcid.org/…` address is reduced to the identifier;
+ * a partial survives the round trip, for the reason spelled out on
+ * `TelInput`.
  *
- * **Controlled, like `TelInput` and unlike `IsbnInput`.** A field that reformats
- * on every keystroke cannot stay uncontrolled without the caret jumping, so call
- * it through a react-hook-form `Controller`.
+ * The tick is a real check, not a length — an ORCID carries an ISO 7064 check
+ * digit — so the error only ever means «the digits do not add up». The mask has
+ * already made every other kind of wrong impossible.
  *
- * The value handed out is what is shown, fragment included. A partial must
- * survive the round trip — `TelInput` reported `null` below nine digits, which
- * came back empty and threw away every keystroke, so nothing could be typed at
- * all (2026-08-24). The schema refuses an incomplete ORCID on submit instead.
+ * The surface is `fieldSurfaceWrapper()`, replacing a grey `ring-1` and the
+ * `opacity-50` disabled state. Two things that are NOT just the surface:
  *
- * The tick is a real check, not a length: an ORCID carries an ISO 7064 check
- * digit, so `0000-0002-1825-0097` is a person and `…0098` is nobody. The error
- * therefore only ever means «the digits do not add up» — the mask has already
- * made every other kind of wrong impossible.
+ * - **The mask is drawn** — `____-____-____-____` behind the value, so what is
+ *   still missing is visible while you type. It replaces a `0000-0000-0000-0000`
+ *   placeholder that looked like a value already in the box. See `MaskGhost`.
+ * - **The invalid state shows the destructive ring**, not only the border,
+ *   because the wrapper carries `aria-invalid` itself — before, an ORCID whose
+ *   checksum failed changed one hairline and nothing else.
  */
 export function OrcidInput({
   value,
   onChange,
   disabled,
   id,
+  size = 'default',
   className,
   'aria-invalid': ariaInvalid,
 }: {
@@ -39,36 +43,39 @@ export function OrcidInput({
   onChange: (next: string) => void;
   disabled?: boolean;
   id?: string;
+  size?: FieldSize;
   className?: string;
   'aria-invalid'?: boolean;
 }) {
   const shown = formatOrcid(value ?? '');
   const state = orcidState(shown);
   const count = orcidLength(shown);
+  const invalid = ariaInvalid || state === 'invalid';
 
   return (
     <div className="space-y-1">
-      <div
-        className={cn(
-          'flex h-9 items-center rounded-md border border-input bg-transparent pr-2 pl-3 shadow-xs',
-          'focus-within:ring-1 focus-within:ring-ring',
-          disabled && 'cursor-not-allowed opacity-50',
-          (ariaInvalid || state === 'invalid') && 'border-error',
-          className
-        )}
-      >
-        <input
-          id={id}
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
-          disabled={disabled}
-          aria-invalid={ariaInvalid || state === 'invalid'}
-          placeholder="0000-0000-0000-0000"
-          value={shown}
-          onChange={(e) => onChange(formatOrcid(e.target.value))}
-          className="h-full min-w-0 flex-1 bg-transparent font-mono text-sm outline-none placeholder:font-sans disabled:cursor-not-allowed"
-        />
+      <div aria-invalid={invalid} className={cn(fieldSurfaceWrapper(size, 'gap-1.5'), className)}>
+        {/* The ghost is positioned against this span, not against the padded
+            wrapper, so it needs no padding of its own to stay aligned. */}
+        <span className="relative flex h-full min-w-0 flex-1 items-center">
+          <input
+            id={id}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            disabled={disabled}
+            aria-invalid={invalid}
+            placeholder={ORCID_MASK}
+            value={shown}
+            onChange={(e) => onChange(formatOrcid(e.target.value))}
+            className={cn(fieldSurfaceInner, 'font-mono tabular-nums placeholder:text-transparent')}
+          />
+          <MaskGhost
+            template={ORCID_MASK}
+            typed={shown}
+            className={size === 'lg' ? 'text-base' : 'text-base md:text-sm'}
+          />
+        </span>
         {state === 'valid' && <Check className="size-4 shrink-0 text-success" />}
       </div>
 

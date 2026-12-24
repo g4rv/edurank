@@ -13,9 +13,10 @@ import {
   type AdmittedFilters,
   type AdmittedSort,
 } from '@/lib/queries/list-admitted-students';
-import { DataTable } from '@/components/ui/data-table';
-import { Pagination } from '@/components/aurora/ui/pagination';
-import { SortTh } from '@/components/ui/sort-th';
+import { EmptyState } from '@/components/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
+import { Pagination } from '@/components/ui/pagination';
+import { SortHead, Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { AdmittedStudentsFilters } from '@/components/admin/admitted-students-filters';
 import { AddAdmittedStudent } from '@/components/admin/add-admitted-student';
 import { DeleteAdmittedStudent } from '@/components/admin/delete-admitted-student';
@@ -53,10 +54,10 @@ function oneOf(value: string | string[] | undefined, allowed: Set<string>): stri
  * two lines is still legible, a person's name split across two is not.
  */
 const COLUMNS: { key: AdmittedSort; label: string; title?: string; width: string }[] = [
-  { key: 'name', label: 'ПІБ', width: 'w-[32%]' },
-  { key: 'funding', label: 'Фінансування', width: 'w-[13%]' },
-  { key: 'form', label: 'Форма', width: 'w-[9%]' },
-  { key: 'degree', label: 'Ступінь', width: 'w-[10%]' },
+  { key: 'name', label: 'ПІБ', width: '26%' },
+  { key: 'funding', label: 'Фінансування', width: '17%' },
+  { key: 'form', label: 'Форма', width: '13%' },
+  { key: 'degree', label: 'Ступінь', width: '13%' },
   {
     key: 'speciality',
     label: 'Спеціальність',
@@ -66,6 +67,9 @@ const COLUMNS: { key: AdmittedSort; label: string; title?: string; width: string
     width: '',
   },
 ];
+
+/** The delete button's column: one icon button wide. */
+const ACTION_COLUMN = '3rem';
 
 /**
  * Реєстр зарахованих — the admin's view of who an НПП may claim.
@@ -92,13 +96,14 @@ export default async function AdmittedStudentsPage({
   if (years.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-2xl font-semibold">Здобувачі</h1>
-          <ImportAdmittedStudents defaultYear={new Date().getFullYear()} />
-        </div>
-        <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
+        <ListHeader
+          title="Здобувачі"
+          subtitle="Реєстр зарахованих"
+          actions={<ImportAdmittedStudents defaultYear={new Date().getFullYear()} />}
+        />
+        <EmptyState>
           Реєстр порожній. Імпортуйте наказ, щоб НПП могли заявляти залучених здобувачів.
-        </div>
+        </EmptyState>
       </div>
     );
   }
@@ -172,79 +177,93 @@ export default async function AdmittedStudentsPage({
     // The table takes whatever is left after the header, filters and pager,
     // and scrolls its rows inside the card — so the pager stays on screen
     // instead of sitting thirty rows below the fold. Same shell as /staff.
-    <div className="flex h-full min-h-0 flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Здобувачі</h1>
-          <p className="mt-0.5 max-w-3xl text-sm text-foreground-soft">
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <ListHeader
+        title="Здобувачі"
+        subtitle={
+          <>
             Реєстр зарахованих — з-поміж них НПП обирають залучених здобувачів. Один рядок — один
             вступ: людину, зараховану на дві спеціальності, тут видно двічі.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ImportAdmittedStudents defaultYear={year} />
-          <AddAdmittedStudent
-            year={year}
+          </>
+        }
+        actions={
+          <>
+            <ImportAdmittedStudents defaultYear={year} />
+            <AddAdmittedStudent
+              year={year}
+              specialities={specialities.map((s) => ({ id: s.id, label: specialityLabel(s.name) }))}
+            />
+          </>
+        }
+        filters={
+          <AdmittedStudentsFilters
+            years={years}
             specialities={specialities.map((s) => ({ id: s.id, label: specialityLabel(s.name) }))}
+            value={{ year, degree, form, funding, speciality, q, sort, dir }}
           />
-        </div>
-      </div>
-
-      <AdmittedStudentsFilters
-        years={years}
-        specialities={specialities.map((s) => ({ id: s.id, label: specialityLabel(s.name) }))}
-        value={{ year, degree, form, funding, speciality, q, sort, dir }}
+        }
       />
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-          Нічого не знайдено. Спробуйте змінити фільтри.
-        </div>
+        <EmptyState>Нічого не знайдено. Спробуйте змінити фільтри.</EmptyState>
       ) : (
-        <DataTable fill className="table-fixed">
-          <thead>
-            <tr className="border-b bg-muted/40">
+        <Table
+          columns={[...COLUMNS.map((column) => column.width || null), ACTION_COLUMN]}
+          fill
+          footerClassName="bg-card"
+          head={
+            <TableRow>
               {COLUMNS.map((column) => (
-                <SortTh
+                <SortHead
                   key={column.key}
                   label={column.label}
                   title={column.title}
-                  className={column.width}
                   href={sortHref(column.key)}
                   active={sort === column.key}
                   dir={sort === column.key ? dir : 'asc'}
                 />
               ))}
-              <th className="w-12" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id} className="transition-colors">
-                <td className="px-4 py-3 font-medium break-words">{row.name}</td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {STUDENT_FUNDING_LABELS[row.funding]}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap">{STUDY_FORM_LABELS[row.form]}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{STUDENT_DEGREE_LABELS[row.degree]}</td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {specialityLabel(row.speciality)}
-                </td>
-                <td className="px-4 py-1 text-right">
-                  <DeleteAdmittedStudent student={row} />
+              <TableHead>
+                <span className="sr-only">Дії</span>
+              </TableHead>
+            </TableRow>
+          }
+          footer={
+            totalPages > 1 && (
+              <tr>
+                <td colSpan={COLUMNS.length + 1} className="px-4 py-2">
+                  <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    align="center"
+                    hrefFor={(p) => buildHref({ page: p })}
+                    summary={UK.student(total)}
+                  />
                 </td>
               </tr>
+            )
+          }
+        >
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.id}>
+                <TableCell className="font-medium break-words">{row.name}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {STUDENT_FUNDING_LABELS[row.funding]}
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{STUDY_FORM_LABELS[row.form]}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {STUDENT_DEGREE_LABELS[row.degree]}
+                </TableCell>
+                <TableCell muted>{specialityLabel(row.speciality)}</TableCell>
+                <TableCell className="py-1" align="right">
+                  <DeleteAdmittedStudent student={row} />
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </DataTable>
+          </TableBody>
+        </Table>
       )}
-
-      <Pagination
-        page={page}
-        totalPages={totalPages}
-        hrefFor={(p) => buildHref({ page: p })}
-        summary={UK.student(total)}
-      />
     </div>
   );
 }

@@ -4,8 +4,10 @@ import { formatPhoneDisplay } from '@/lib/phone';
 import { Avatar } from '@/components/ui/avatar';
 import { avatarSrc } from '@/lib/staff/avatar';
 import { CopyButton } from '@/components/ui/copy-button';
-import { Badge } from '@/components/aurora/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { fullName } from './primitives';
+import { Card } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Who this is — the band the whole page hangs from.
@@ -58,12 +60,12 @@ export function IdentityBand({
   const isPartTimeOnly = !staff.department && staff.partTimeDepartments.length > 0;
 
   return (
-    <div className="flex flex-wrap items-center gap-5 rounded-xl border bg-card p-5 shadow-card">
+    <Card className="flex flex-wrap items-center gap-5">
       <Avatar name={fullName(staff)} src={avatarSrc(staff)} size="lg" />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl font-semibold tracking-[-0.01em]">{fullName(staff)}</h1>
+          <PageTitle>{fullName(staff)}</PageTitle>
           <Badge tone={staff.isNpp ? 'brand' : 'muted'}>
             {staff.isNpp ? 'НПП' : 'Адміністративний'}
           </Badge>
@@ -117,7 +119,7 @@ export function IdentityBand({
           belongs to the corner of the card, and dropping it to the middle of a
           tall band leaves it floating with nothing to align to. */}
       {actions && <div className="flex shrink-0 items-center gap-2 self-start">{actions}</div>}
-    </div>
+    </Card>
   );
 }
 
@@ -133,7 +135,7 @@ export function IdentityBand({
  * condition. Amber and not red: a person who has not set a password yet is a
  * normal state on a roster of 300, not a fault.
  *
- * The pill itself is `components/aurora/ui/badge.tsx` since 2026-09-10, when
+ * The pill itself is `components/ui/badge.tsx` since 2026-09-10, when
  * the claims table became its second caller.
  *
  * Shown to everyone who can read the record, and the ROUTE decides that —

@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Combobox,
   ComboboxContent,
@@ -12,11 +12,12 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import { addFreezeExemption, removeFreezeExemption } from '@/app/(dashboard)/admin/freeze/actions';
 import type { FreezePerson } from '@/lib/queries/list-freeze-exemptions';
 import { fullStaffName } from '@/lib/staff-name';
 import { KYIV } from '@/lib/kyiv-time';
+import { Card, CardTitle } from '@/components/ui/card';
 
 type Listed = FreezePerson & { createdAt: Date; createdBy: string | null };
 
@@ -59,9 +60,9 @@ export function FreezeExemptions({
     p.department ? `${fullStaffName(p)} — ${p.department}` : fullStaffName(p);
 
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-5">
+    <Card as="section" className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold tracking-wide uppercase">Винятки</h2>
+        <CardTitle>Винятки</CardTitle>
         <p className="mt-1 text-sm text-foreground-soft">
           Ці люди працюють як звичайно, хоч би які заморозки були увімкнені. Адміністраторів
           додавати не потрібно — їх заморозка не стосується.
@@ -141,6 +142,6 @@ export function FreezeExemptions({
           </tbody>
         </table>
       )}
-    </section>
+    </Card>
   );
 }

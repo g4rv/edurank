@@ -11,11 +11,12 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { SegmentedControl } from '@/components/aurora/ui/segmented-control';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart';
 import { ScoreDistribution } from '@/components/dashboard/score-distribution';
 import type { ScoreBand } from '@/lib/queries/get-dashboard';
 import { TREND_YEARS, type YearPoint } from '@/lib/dashboard/trend';
+import { Card } from '@/components/ui/card';
 
 // One card, three questions about the same scores, a button for each:
 //  · «Розподіл» — where the crowd sits this year;
@@ -75,7 +76,7 @@ export function ScoreCharts({
   };
 
   return (
-    <section className="min-w-0 rounded-xl border bg-card shadow-card">
+    <Card as="section" padding="none" className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b px-5 py-4">
         <div className="space-y-0.5">
           <h2 className="text-base font-semibold">Бали</h2>
@@ -105,7 +106,7 @@ export function ScoreCharts({
           ))}
         {view === 'sections' && <SectionsChart sections={sections} />}
       </div>
-    </section>
+    </Card>
   );
 }
 

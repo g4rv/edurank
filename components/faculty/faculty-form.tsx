@@ -8,8 +8,8 @@ import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import {
   Combobox,
@@ -18,7 +18,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import { facultySchema, type FacultySchema } from '@/validations/faculty';
 import type { FacultyActionState } from '@/app/(dashboard)/faculties/actions';
 import { RequiredFields } from '@/components/ui/required-fields';
@@ -93,7 +93,7 @@ export function FacultyForm({
   return (
     <RequiredFields schema={facultySchema}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className={cn('space-y-4', !flat && 'rounded-xl border bg-card p-5')}>
+        <div className={cn('space-y-4', !flat && 'rounded-xl border bg-card p-5 shadow-card')}>
           <FormField htmlFor="name" label="Назва" error={errors.name}>
             <Input id="name" disabled={isPending} {...register('name')} />
           </FormField>

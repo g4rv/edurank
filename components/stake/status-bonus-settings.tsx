@@ -2,12 +2,13 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Input } from '@/components/aurora/ui/input';
+import { Input } from '@/components/ui/input';
 import { formatStake } from '@/lib/stake/units';
 import { PRICED_POSITIONS } from '@/lib/stake/status-bonus';
 import { ADMIN_POSITION_LABELS } from '@/lib/labels';
 import { setStatusBonus } from '@/app/(dashboard)/admin/stakes/actions';
 import type { AdminPosition } from '@/lib/generated/prisma/client';
+import { Card } from '@/components/ui/card';
 
 /**
  * What each administrative position is worth, set once for the whole year.
@@ -27,7 +28,7 @@ export function StatusBonusSettings({
   year: number;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <Card padding="none" className="overflow-hidden">
       <div className="border-b px-5 py-3">
         <h2 className="text-sm font-medium">Надбавки за адміністративні посади</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -40,7 +41,7 @@ export function StatusBonusSettings({
           <StatusRow key={position} position={position} value={values[position]} year={year} />
         ))}
       </div>
-    </div>
+    </Card>
   );
 }
 

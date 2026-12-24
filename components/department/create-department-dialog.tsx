@@ -1,18 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+import { CreateDialog } from '@/components/ui/create-dialog';
 import { DepartmentForm } from './department-form';
 import { createDepartment } from '@/app/(dashboard)/departments/actions';
 
@@ -23,51 +11,29 @@ interface CreateDepartmentDialogProps {
   knownNames: readonly string[];
 }
 
-/**
- * «Додати кафедру» — the create form, in a dialog over the list.
- *
- * Same move as `CreateStaffDialog` for `/staff/new` (owner, 2026-09-21):
- * `/departments/new` is deleted rather than kept as a second way in. Unlike
- * staff, `DepartmentForm` itself stays shared — it still has one other
- * caller, `/departments/[id]/edit`, so there is nothing to duplicate here.
- */
+/** Every кафедра name the довідник already links to a спеціальність. */
 export function CreateDepartmentDialog({
   faculties,
   staff,
   knownNames,
 }: CreateDepartmentDialogProps) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus />
-          Додати кафедру
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Нова кафедра</DialogTitle>
-          <DialogDescription>Заповніть дані нової кафедри</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          <DepartmentForm
-            faculties={faculties}
-            staff={staff}
-            knownNames={knownNames}
-            action={createDepartment}
-            submitLabel="Створити"
-            flat
-            onCancel={() => setOpen(false)}
-            onSuccess={() => {
-              setOpen(false);
-              router.refresh();
-            }}
-          />
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+    <CreateDialog
+      trigger="Додати кафедру"
+      title="Нова кафедра"
+      description="Заповніть дані нової кафедри"
+    >
+      {(dialog) => (
+        <DepartmentForm
+          faculties={faculties}
+          staff={staff}
+          knownNames={knownNames}
+          action={createDepartment}
+          submitLabel="Створити"
+          flat
+          {...dialog}
+        />
+      )}
+    </CreateDialog>
   );
 }

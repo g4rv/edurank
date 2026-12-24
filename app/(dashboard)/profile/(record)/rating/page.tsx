@@ -13,7 +13,7 @@ import {
   toAchievementGroups,
 } from '@/lib/rating/achievement-rows';
 import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { RatingTable } from '@/components/rating/rating-table';
 import { EmptyRowsSwitch } from '@/components/rating/rating-view';
 import { YearSelect } from '@/components/rating/year-select';

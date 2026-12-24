@@ -7,8 +7,8 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { saveRecord, type WorkConflict } from '@/app/(dashboard)/science-plan/record-actions';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { ExecutionPeriodField } from '@/components/science/execution-period-field';
 import { monthOptions, SHOW_EXECUTION_PERIOD } from '@/lib/science/execution-month';
@@ -22,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import { typedErrors } from '@/components/science/typed-errors';
 import { WorkTypeCombobox } from '@/components/science/work-type-combobox';

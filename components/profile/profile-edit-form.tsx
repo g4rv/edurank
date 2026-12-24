@@ -10,12 +10,12 @@ import { saveWithUploads } from '@/lib/files/pending-upload';
 // «Аврора» controls: these are the same nine fields the staff form uses, and a
 // shadcn input beside an Аврора one is the half-swapped look the redesign
 // exists to end.
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { AvatarEditor } from '@/components/profile/avatar-editor';
-import { Input } from '@/components/aurora/ui/input';
-import { TelInput } from '@/components/aurora/ui/tel-input';
-import { OrcidInput } from '@/components/aurora/ui/orcid-input';
+import { Input } from '@/components/ui/input';
+import { TelInput } from '@/components/ui/tel-input';
+import { OrcidInput } from '@/components/ui/orcid-input';
 import { FieldGroup } from '@/components/ui/field';
 import { FormField } from '@/components/ui/form-field';
 import { ownProfileSchema, type OwnProfileSchema } from '@/validations/staff';
@@ -35,6 +35,7 @@ import type {
   CertificateScans,
   CertificatesFormValues,
 } from '@/components/staff/certificate-form-values';
+import { PageTitle } from '@/components/ui/page-title';
 
 /** Empty strings, not nulls: an <input> with a null value is uncontrolled */
 type FormValues = {
@@ -340,7 +341,7 @@ export function ProfileEditForm({
           />
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-semibold tracking-[-0.01em]">{name}</h1>
+            <PageTitle>{name}</PageTitle>
             <p className="mt-1 text-sm text-foreground-soft">Редагування профілю</p>
           </div>
 

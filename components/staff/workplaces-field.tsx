@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { DepartmentCombobox } from '@/components/department-combobox';
 import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/aurora/ui/input';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { formatStake } from '@/lib/stake/units';
 import { toStorage, toWorkplaces, workplaceProblem, type Workplace } from '@/lib/staff/workplaces';

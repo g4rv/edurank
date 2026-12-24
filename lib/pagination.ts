@@ -16,7 +16,7 @@ export type PageItem = number | typeof ELLIPSIS;
  * gives them somewhere to go without moving the ellipsis under their cursor.
  *
  * **Logic, not drawing**, which is why it lives here rather than beside either
- * pager. `components/aurora/ui/pagination.tsx` used to import it from
+ * pager. `components/ui/pagination.tsx` used to import it from
  * `components/ui/pagination.tsx` — deliberately, so there was one copy — and
  * that import was the last thing keeping the old component alive once every
  * caller had moved to the Аврора one.

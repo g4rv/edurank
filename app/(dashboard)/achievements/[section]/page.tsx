@@ -30,7 +30,7 @@ import { AddAchievementForm } from '@/components/rating/add-achievement-form';
 import { SectionHeader } from '@/components/rating/section-header';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { RATING_CRUMBS } from '@/components/rating/section-header';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { SECTION_TITLES } from '@/lib/rating/activity-types';
 import { toAchievementGroups } from '@/lib/rating/achievement-rows';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';

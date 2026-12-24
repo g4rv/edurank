@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { aspirantKey } from '@/lib/aspirants/source';
 import type { PersonOption } from '@/lib/aspirants/pick';
 

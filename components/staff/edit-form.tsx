@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import Link from 'next/link';
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Avatar } from '@/components/ui/avatar';
 import { fullName } from '@/components/staff/profile/primitives';
 import { staffUpdateSchema, type StaffUpdateSchema } from '@/validations/staff';
@@ -30,6 +30,7 @@ import {
   staffToFormValues,
   type RawStaffFormValues,
 } from '@/components/staff/staff-form-fields';
+import { PageTitle } from '@/components/ui/page-title';
 
 interface StaffEditFormProps {
   staff: StaffDetail;
@@ -187,7 +188,7 @@ export function StaffEditForm({
             <Avatar name={fullName(staff)} size="lg" />
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-semibold tracking-[-0.01em]">{fullName(staff)}</h1>
+              <PageTitle>{fullName(staff)}</PageTitle>
               <p className="mt-1 text-sm text-foreground-soft">Редагування профілю</p>
             </div>
 

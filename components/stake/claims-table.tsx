@@ -3,8 +3,8 @@
 import { useTransition } from 'react';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,14 +15,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/aurora/ui/tooltip';
+} from '@/components/ui/alert-dialog';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatBonus } from '@/lib/stake/units';
 import { formatSpeciality } from '@/lib/specialities/codes';
 import {
@@ -282,7 +277,7 @@ export function ClaimsTable({ claims, canDelete }: { claims: MyClaim[]; canDelet
  *
  * Local to this file, per §11: one caller means it is not shared yet. If the
  * review screen ever wants the same icon-and-confirm it moves to
- * `components/aurora/ui/` and this call site is repointed in that commit.
+ * `components/ui/` and this call site is repointed in that commit.
  */
 function DeleteClaimButton({
   studentName,

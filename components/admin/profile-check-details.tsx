@@ -3,8 +3,8 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Check as CheckIcon, TriangleAlert, X } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogBody,
@@ -13,14 +13,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { recheckPerson } from '@/app/(dashboard)/admin/profile-check/actions';
 import { CHECK_FIELD_LABELS, METRIC_LABELS, PLATFORM_LABELS } from '@/lib/profile-check/labels';
 import { cyrillicRuns } from '@/lib/profile-check/latin';

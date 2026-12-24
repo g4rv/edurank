@@ -3,19 +3,12 @@
 import { useMemo, useState, useTransition } from 'react';
 import { AlertTriangle, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import {
-  SortHead,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-} from '@/components/aurora/ui/table';
-import { Pagination } from '@/components/aurora/ui/pagination';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
+import { SortHead, Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { Pagination } from '@/components/ui/pagination';
 import { ClaimsFilters, type ClaimStatusFilter } from '@/components/stake/claims-filters';
 import { formatBonus } from '@/lib/stake/units';
 import {

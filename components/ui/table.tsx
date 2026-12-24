@@ -1,14 +1,13 @@
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CardTitle } from '@/components/ui/card';
 
 /**
  * «Аврора»'s table.
  *
- * The app had two table looks and neither was this one: the shared `DataTable`
- * (zebra rows plus a divider between every column) and, on the rating, ставки
- * and кафедра screens, a hand-rolled grid with `border border-border` on every
- * single cell. The second reads as a spreadsheet — four boxed compartments per
+ * The app's one table look. A hand-rolled grid with `border border-border` on
+ * every single cell reads as a spreadsheet — four boxed compartments per
  * row, a rule under every value — which is the 1990s-form look §7 already
  * refuses for form fields, arriving through the back door.
  *
@@ -41,9 +40,8 @@ import { cn } from '@/lib/utils';
  * read across, while the columns keep the guide a dense table of figures needs.
  *
  * Dividers were tried and dropped here first (2026-09-08), on the argument that
- * alignment already separates a column. It does — but `DataTable` draws them on
- * the app's nine other lists, so leaving them out would have re-created the two
- * table looks this component exists to end.
+ * alignment already separates a column. They came back because the dense lists
+ * of figures need the guide.
  *
  * **2. The header carries no fill of its own.** `--muted` is `oklch(0.97)`
  * against a `--card` of `oklch(1)`: enough for a band you scan past, not enough
@@ -54,8 +52,7 @@ import { cn } from '@/lib/utils';
  * §1 bans `--muted` for separation on the PAGE, where the ground is `oklch(.977)`
  * and the pair measured 1.01:1 — a fact about the page ground, not the token.
  *
- * **4. Hover is opt-in.** `DataTable` lights every row because its rows are
- * links. A read-only table that highlights under the cursor promises a click
+ * **4. Hover is opt-in.** A row that is a link lights up. A read-only table that highlights under the cursor promises a click
  * that does nothing, so `hoverable` is a prop and defaults off.
  *
  * **5. Section headings stick inside the scroll box, and they STACK.** A heading
@@ -67,6 +64,7 @@ import { cn } from '@/lib/utils';
  * piling up with it.
  */
 export function Table({
+  title,
   columns,
   head,
   footer,
@@ -77,6 +75,11 @@ export function Table({
   containerClassName,
   children,
 }: {
+  /**
+   * A heading strip inside the table's own card, above the column names — so a
+   * titled table is still one card, never a table card inside another card.
+   */
+  title?: string;
   /**
    * One CSS width per column, in order. `null` means «take what is left» — give
    * it to the column that should absorb the slack, usually the label.
@@ -195,6 +198,11 @@ export function Table({
         containerClassName
       )}
     >
+      {title && (
+        <div className="shrink-0 border-b px-4 py-3">
+          <CardTitle>{title}</CardTitle>
+        </div>
+      )}
       {/* **One horizontal scroller around all three tables.** Each of them is
           its own scroll container vertically, and none of them may be one
           horizontally: the header would stay put while the rows slid under it.
@@ -290,9 +298,6 @@ const FLOOR = 'min-w-(--table-min-w)';
  * have to opt in by hand. `:not(:last-child)` keeps the right-hand edge clear:
  * the card's own border is already there, and a second line beside it reads as
  * a seam.
- *
- * Same declaration as `components/ui/data-table.tsx`, deliberately — the two
- * have to agree until the lists move onto this component.
  *
  * **`--border` at full strength, not `/60`.** Both wore the alpha until
  * 2026-09-21, which put the densest lines in the app at 1.26 on a card — below
@@ -463,10 +468,9 @@ export function TableCell({
 /**
  * A column heading that sorts.
  *
- * `TableHead` with a link and a chevron in it. It replaces
- * `components/ui/sort-th.tsx`, which drew its label in `--muted-foreground` —
- * §4 of `docs/aurora.md` says a column heading is ink, because it is read once
- * and then used as a landmark for sixty rows.
+ * `TableHead` with a link or a button and a chevron in it. The label is ink,
+ * not `--muted-foreground`: §4 of `docs/aurora.md` says a column heading is
+ * read once and then used as a landmark for sixty rows.
  *
  * **Here because there were two of it.** `department-plans-table.tsx` grew one
  * privately in September and `/staff` wrote the same thing again three weeks
@@ -496,6 +500,8 @@ type SortHeadProps = {
   numeric?: boolean;
   align?: keyof typeof ALIGN;
   className?: string;
+  /** A tooltip on the heading — says how the column sorts when the cells do not show it. */
+  title?: string;
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });
 
 export function SortHead({
@@ -507,6 +513,7 @@ export function SortHead({
   numeric = false,
   align,
   className,
+  title,
 }: SortHeadProps) {
   const inner = cn(
     'inline-flex items-center gap-1 transition-colors hover:text-brand',
@@ -555,6 +562,7 @@ export function SortHead({
       numeric={numeric}
       align={align}
       className={className}
+      title={title}
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
     >
       {href ? (

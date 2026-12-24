@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 
 /**
  * The staff list's own shape while it loads.
@@ -29,7 +30,7 @@ const CELL = ['w-96', 'w-84', 'flex-1', 'w-40', 'w-36', 'w-24'] as const;
 
 export function StaffTableSkeleton() {
   return (
-    <div className="flex max-h-fit min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-card">
+    <Card padding="none" className="flex max-h-fit min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex shrink-0 items-center gap-4 border-b px-4 py-3">
         <div className={CELL[0]}>
           <Skeleton className="h-4 w-16" />
@@ -78,6 +79,6 @@ export function StaffTableSkeleton() {
           </div>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }

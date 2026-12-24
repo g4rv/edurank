@@ -1,5 +1,5 @@
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { InspectedPerson } from '@/lib/rating/inspection';

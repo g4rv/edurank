@@ -4,10 +4,10 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronUp, Lock, LockOpen, Pencil, Plus } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { Badge } from '@/components/aurora/ui/badge';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import {
   reorderWorkTypes,
   toggleWorkTypeActive,
@@ -139,7 +139,7 @@ export function WorkTypeList({
   return (
     // A flex column that gives its height away to the table below, so the
     // twenty-six rows scroll inside the card and the PAGE does not — see the
-    // note on `fill` in `components/aurora/ui/table.tsx`. Inert unless every
+    // note on `fill` in `components/ui/table.tsx`. Inert unless every
     // ancestor up to the shell's `main` is the same shape, which the page is.
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex justify-end">

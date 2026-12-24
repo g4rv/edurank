@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { findStaffByActivationToken } from '@/lib/activation';
-import { Logo } from '@/components/aurora/logo';
-import { Button } from '@/components/aurora/ui/button';
+import { Logo } from '@/components/logo';
+import { Button } from '@/components/ui/button';
 import { ActivateForm } from './activate-form';
 
 export default async function ActivatePage({ params }: { params: Promise<{ token: string }> }) {

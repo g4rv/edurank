@@ -29,7 +29,7 @@ export function StatStrip({ stats, className }: { stats: Stat[]; className?: str
       className={cn(
         // `overflow-hidden`: an active tile carries a fill, and without this it
         // squares off the strip's own rounded corners.
-        'grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0',
+        'grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border bg-card shadow-card sm:grid-cols-4 sm:divide-x sm:divide-y-0',
         className
       )}
     >

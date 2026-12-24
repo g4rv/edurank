@@ -1,9 +1,9 @@
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
-import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ENTITY_FIELD_LABELS, FIELD_LABELS } from '@/lib/labels';
 import { AUDIT_ENTITY_LABELS, describeAudit, type AuditChanges } from '@/lib/audit/describe';
 import { KYIV } from '@/lib/kyiv-time';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
 
 /**
  * One CSS width per column. **`null` is «Зміни»**, the only column whose
@@ -23,11 +23,11 @@ const USER_COLUMN = '14rem';
 const CHANGES_FLOOR = '18rem';
 
 /** §3's status trio. «delete» is the one the old page never showed. */
-const TONE_CLASSES = {
-  create: 'bg-success-surface text-success',
-  update: 'bg-brand/10 text-brand-strong',
-  delete: 'bg-error-surface text-error-strong',
-} as const;
+const TONES = {
+  create: 'ok',
+  update: 'brand',
+  delete: 'destructive',
+} as const satisfies Record<string, BadgeTone>;
 
 export type AuditEntry = {
   id: string;
@@ -98,14 +98,7 @@ export function AuditLogTable({
               </TableCell>
 
               <TableCell>
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                    TONE_CLASSES[tone]
-                  )}
-                >
-                  {actionLabel}
-                </span>
+                <Badge tone={TONES[tone]}>{actionLabel}</Badge>
               </TableCell>
 
               <TableCell>

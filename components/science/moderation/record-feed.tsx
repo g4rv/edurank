@@ -1,8 +1,8 @@
 import { ExternalLink } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Pagination } from '@/components/aurora/ui/pagination';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { formatHours } from '@/lib/science/hours';
 import { monthLabel, monthRangeLabel, SHOW_EXECUTION_PERIOD } from '@/lib/science/execution-month';
 import type { ScienceRecordFeedRow } from '@/lib/queries/list-science-records';
@@ -17,8 +17,7 @@ const COLUMNS = [null, '11rem', 'calc(7ch + 2rem)', '10rem', '8rem', '9rem'];
  * ННВ's / ADMIN's post-check feed for наукова робота (D20) — every
  * `ScienceRecord` university-wide, newest first, no year or кафедра scope
  * (see `lib/queries/list-science-records.ts`). Follows `ModerationList`'s own
- * discard-with-reason shape for the rating; drawn with «Аврора»'s table
- * rather than the older `DataTable`, since this screen is new.
+ * discard-with-reason shape for the rating.
  *
  * **No `'use client'` here.** The table itself needs no state — sorting and
  * filtering are not asked for by the spec, and paging is a real navigation

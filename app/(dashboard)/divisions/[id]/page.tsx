@@ -1,11 +1,11 @@
 import { notFound, redirect } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { DeleteDivisionButton } from '@/components/division/delete-button';
 import { DivisionSettingsForm } from '@/components/division/division-settings-form';
 import { toSettings } from '@/lib/divisions/settings';
+import { PageTitle } from '@/components/ui/page-title';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 
 /**
  * «Налаштування відділу» — every right ADMIN gives a division, on one page and
@@ -51,17 +51,11 @@ export default async function DivisionSettingsPage({
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link
-        href="/divisions"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ChevronLeft className="size-4" />
-        Відділи
-      </Link>
+      <Breadcrumbs items={[{ label: 'Відділи', href: '/divisions' }, { label: division.name }]} />
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">{division.name}</h1>
+          <PageTitle>{division.name}</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             Налаштування · {division._count.staff} співробітників
           </p>

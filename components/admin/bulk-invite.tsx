@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,11 +13,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import type { PendingInvite } from '@/lib/queries/list-pending-invites';
 import { inviteBatch } from '@/app/(dashboard)/admin/invites/actions';
 import { INVITE_BATCH_SIZE, type InviteOutcome } from '@/app/(dashboard)/admin/invites/shared';
+import { EmptyState, Card } from '@/components/ui/card';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * Drives the bulk send one batch at a time.
@@ -76,11 +78,7 @@ export function BulkInvite({ people }: { people: PendingInvite[] }) {
   }
 
   if (people.length === 0 && outcomes.length === 0) {
-    return (
-      <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-        Усі активували облікові записи. Запрошувати нікого.
-      </div>
-    );
+    return <EmptyState>Усі активували облікові записи. Запрошувати нікого.</EmptyState>;
   }
 
   const progress = outcomes.length;
@@ -122,14 +120,10 @@ export function BulkInvite({ people }: { people: PendingInvite[] }) {
         </div>
       )}
 
-      {fatal && (
-        <p className="rounded-lg border border-error/40 bg-error/5 px-3 py-2 text-sm text-error-strong">
-          {fatal}
-        </p>
-      )}
+      {fatal && <Notice tone="error">{fatal}</Notice>}
 
       {outcomes.length > 0 && (
-        <div className="rounded-xl border bg-card">
+        <Card padding="none">
           <div className="flex flex-wrap gap-4 border-b px-4 py-3 text-sm">
             <span className="font-medium text-success">Надіслано: {sent.length}</span>
             {failed.length > 0 && (
@@ -153,7 +147,7 @@ export function BulkInvite({ people }: { people: PendingInvite[] }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
 
       {/* Mail cannot be recalled, and this one goes to hundreds of colleagues */}

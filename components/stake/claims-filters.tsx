@@ -1,16 +1,15 @@
 'use client';
 
-import { Search } from 'lucide-react';
-import { Input } from '@/components/aurora/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Switch } from '@/components/aurora/ui/switch';
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { SearchInput } from '@/components/ui/search-input';
 
 /** «Усі» plus the three states a claim can be in */
 export type ClaimStatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'REJECTED';
@@ -161,18 +160,12 @@ function SearchBox({
   label: string;
 }) {
   return (
-    <div className="relative max-w-88 min-w-40 flex-1">
-      <Search
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={label}
-        className="pl-9"
-      />
-    </div>
+    <SearchInput
+      className="max-w-88 min-w-40 flex-1"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      aria-label={label}
+    />
   );
 }

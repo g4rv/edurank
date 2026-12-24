@@ -6,12 +6,13 @@ import { listRatings, type RatingSortField } from '@/lib/queries/list-ratings';
 import { listFaculties } from '@/lib/queries/list-faculties';
 import { listDepartments } from '@/lib/queries/list-departments';
 import { DownloadButton } from '@/components/ui/download-button';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { RatingFilters } from '@/components/rating/rating-filters';
 import { RatingRollupTable } from '@/components/rating/rating-rollup-table';
 import { YearSelect } from '@/components/rating/year-select';
+import { PageTitle } from '@/components/ui/page-title';
 
 export default async function RatingRollupPage({
   searchParams,
@@ -30,7 +31,7 @@ export default async function RatingRollupPage({
   if (!template) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Рейтинг НПП</h1>
+        <PageTitle>Рейтинг НПП</PageTitle>
         <EmptyState>Рейтинговий рік ще не налаштовано.</EmptyState>
       </div>
     );

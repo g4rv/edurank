@@ -5,10 +5,10 @@ import { format, parseISO } from 'date-fns';
 import { uk } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
-import { Calendar } from '@/components/aurora/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/aurora/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { stepRange, type RangeEnd } from '@/lib/forms/date-range';
-import { fieldSurface } from '@/components/aurora/ui/field-surface';
+import { fieldSurface } from '@/components/ui/field-surface';
 import { cn } from '@/lib/utils';
 import { RANGE_MIN_DAY, rangeMaxDay } from '@/validations/activity-evidence';
 

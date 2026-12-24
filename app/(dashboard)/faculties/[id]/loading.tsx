@@ -1,4 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
+import { ListTableSkeleton } from '@/components/ui/list-table-skeleton';
 
 export default function FacultyDetailLoading() {
   return (
@@ -17,11 +19,11 @@ export default function FacultyDetailLoading() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2 rounded-xl border bg-card p-5">
+        <Card className="space-y-2">
           <Skeleton className="h-3 w-12" />
           <Skeleton className="h-4 w-40" />
-        </div>
-        <div className="space-y-3 rounded-xl border bg-card p-5">
+        </Card>
+        <Card className="space-y-3">
           <Skeleton className="h-3 w-20" />
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex justify-between">
@@ -29,44 +31,15 @@ export default function FacultyDetailLoading() {
               <Skeleton className="h-4 w-10" />
             </div>
           ))}
-        </div>
+        </Card>
       </div>
 
-      <div className="rounded-xl border bg-card">
-        <div className="border-b px-4 py-3">
-          <Skeleton className="h-4 w-28" />
-        </div>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b bg-muted/40">
-              <th className="px-4 py-3">
-                <Skeleton className="h-4 w-12" />
-              </th>
-              <th className="px-4 py-3">
-                <Skeleton className="h-4 w-16" />
-              </th>
-              <th className="px-4 py-3">
-                <Skeleton className="h-4 w-24" />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <tr key={i} className="border-b last:border-0">
-                <td className="px-4 py-3">
-                  <Skeleton className="h-4 w-44" />
-                </td>
-                <td className="px-4 py-3">
-                  <Skeleton className="h-4 w-32" />
-                </td>
-                <td className="px-4 py-3">
-                  <Skeleton className="h-4 w-36" />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ListTableSkeleton
+        titled
+        columns={['flex-1', 'basis-80', 'basis-80']}
+        headWidths={['w-12', 'w-16', 'w-24']}
+        rows={Array.from({ length: 6 }, () => ['w-44', 'w-32', 'w-36'])}
+      />
     </div>
   );
 }

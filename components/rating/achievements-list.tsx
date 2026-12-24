@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import { GateMark, rowDone } from '@/components/rating/gate-mark';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Card, EmptyState } from '@/components/aurora/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Card, EmptyState } from '@/components/ui/card';
 import { DeleteActivityButton } from '@/components/rating/delete-activity-button';
 import { RatingFileButton } from '@/components/rating/rating-file-button';
 

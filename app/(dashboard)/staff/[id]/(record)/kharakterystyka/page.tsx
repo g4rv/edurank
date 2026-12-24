@@ -9,7 +9,7 @@ import { listManualKharakterystyka } from '@/lib/queries/list-manual-kharakterys
 import { recordTabsFor } from '@/lib/queries/scope';
 import { adminFreezeNote } from '@/lib/kharakterystyka/freeze';
 import { isFreezeExempt, loadFreezeSettings } from '@/lib/freeze/state';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { FrozenNote } from '@/components/kharakterystyka/frozen-note';
 import {
   KharakterystykaTable,

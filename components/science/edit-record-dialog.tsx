@@ -18,8 +18,8 @@ import {
   linkLabel,
   linkProblem,
 } from '@/lib/science/evidence-rule';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import { ExecutionPeriodField } from '@/components/science/execution-period-field';
 import { SHOW_EXECUTION_PERIOD } from '@/lib/science/execution-month';
@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
 import { splitAtLink } from '@/lib/science/field-order';

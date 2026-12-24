@@ -15,6 +15,8 @@ import { KpiCards } from '@/components/dashboard/kpi-cards';
 import { OrgTree } from '@/components/dashboard/org-tree';
 import { ScoreCharts } from '@/components/dashboard/score-charts';
 import { ReportsView } from '@/components/dashboard/reports-view';
+import { EmptyState, Card } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 const full = new Intl.NumberFormat('uk-UA');
 
@@ -39,21 +41,22 @@ export default async function DashboardPage({
   if (!template) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Графіки</h1>
-        <div className="rounded-xl border bg-card px-6 py-12 text-center">
-          <p className="text-sm text-muted-foreground">
-            Рейтинговий рік ще не налаштовано, тому показувати поки нічого.
-          </p>
-          {session.user.role === 'ADMIN' && (
-            <Link
-              href="/admin/rating"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
-            >
-              Налаштувати рейтинговий рік
-              <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
+        <PageTitle>Графіки</PageTitle>
+        <EmptyState
+          action={
+            session.user.role === 'ADMIN' && (
+              <Link
+                href="/admin/rating"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline"
+              >
+                Налаштувати рейтинговий рік
+                <ArrowRight className="size-4" />
+              </Link>
+            )
+          }
+        >
+          Рейтинговий рік ще не налаштовано, тому показувати поки нічого.
+        </EmptyState>
       </div>
     );
   }
@@ -81,7 +84,7 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Графіки</h1>
+          <PageTitle>Графіки</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             {year} рік · {shown.status === 'CLOSED' ? 'закрито' : 'активний'}
           </p>
@@ -147,7 +150,7 @@ export default async function DashboardPage({
 
       {/* Eleven факультети and some forty кафедри make the longest block on the
             page, and it is a directory, not a figure: closed until somebody wants it. */}
-      <details className="group min-w-0 rounded-xl border bg-card shadow-card">
+      <Card as="details" padding="none" className="group min-w-0">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 marker:hidden [&::-webkit-details-marker]:hidden">
           <span className="space-y-0.5">
             <span className="block text-base font-semibold">Структура</span>
@@ -179,7 +182,7 @@ export default async function DashboardPage({
             </div>
           )}
         </div>
-      </details>
+      </Card>
     </div>
   );
 }

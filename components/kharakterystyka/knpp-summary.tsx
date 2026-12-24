@@ -1,7 +1,7 @@
 import { REQUIRED_POSITIONS } from '@/lib/kharakterystyka/positions';
 import type { DepartmentKnpp } from '@/lib/queries/get-department-knpp';
 import { UK } from '@/lib/plural';
-import { Card } from '@/components/aurora/ui/card';
+import { Card, CardTitle } from '@/components/ui/card';
 
 /**
  * The кафедра's two head counts, side by side — because they are different
@@ -26,9 +26,7 @@ export function KnppSummary({ data, year }: { data: DepartmentKnpp; year: number
     // its own muted micro-title, the one card on the кафедра pages that did
     // not match the ones around it.
     <Card className="shrink-0">
-      <h2 className="mb-3 text-sm font-semibold tracking-wide uppercase">
-        Ліцензійні показники — {year}
-      </h2>
+      <CardTitle className="mb-3">Ліцензійні показники — {year}</CardTitle>
 
       <div className="flex flex-wrap gap-x-8 gap-y-3">
         <Figure

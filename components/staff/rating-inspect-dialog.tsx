@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ScanSearch } from 'lucide-react';
 import { setRatingInspectSections } from '@/app/(dashboard)/staff/[id]/actions';
-import { Button } from '@/components/aurora/ui/button';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogBody,
@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { RATING_SECTIONS } from '@/lib/rating/inspection';
 
 /**

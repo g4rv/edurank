@@ -10,6 +10,8 @@ import { DepartmentPools } from '@/components/stake/department-pools';
 import { PoolSummary } from '@/components/stake/pool-summary';
 import { StatusBonusSettings } from '@/components/stake/status-bonus-settings';
 import type { AdminPosition } from '@/lib/generated/prisma/client';
+import { EmptyState } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * Розподіл ставок — every кафедра and its two pools.
@@ -52,10 +54,8 @@ export default async function StakesPage() {
   if (!template) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Розподіл ставок</h1>
-        <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-          Рейтинговий рік ще не налаштовано.
-        </div>
+        <PageTitle>Розподіл ставок</PageTitle>
+        <EmptyState>Рейтинговий рік ще не налаштовано.</EmptyState>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default async function StakesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-2xl font-semibold">Розподіл ставок</h1>
+          <PageTitle>Розподіл ставок</PageTitle>
           <span className="text-sm text-muted-foreground">{year} рік</span>
         </div>
 

@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
+import { LinkTabs } from '@/components/ui/link-tabs';
 import { staffTabList, type StaffTabKey as TabKey } from '@/components/staff/staff-tab-list';
 
 interface StaffTabsProps {
@@ -138,51 +137,16 @@ export function StaffTabs({
     }, 'profile');
 
   return (
-    // White, like every other surface on the page.
-    //
-    // Three attempts got here the long way. `bg-muted/70` measured 1.01:1
-    // against the page — `--muted` is rgb(245,245,245) and the page is
-    // rgb(246,247,250), the same colour. A foreground tint separated but came
-    // out grey, because a black tint on a white page is grey by definition. A
-    // brand tint carried hue but was still a one-off treatment invented for
-    // this one control.
-    //
-    // The cards below already solve it: `bg-card` on the tinted ground, held by
-    // a border. The bar is lighter than the page rather than darker, and it
-    // reads as a sibling of the cards instead of a grey box sitting on top of
-    // them. Nothing new to justify.
-    <div className="flex w-fit gap-1 rounded-lg border bg-card p-1 shadow-xs">
-      {tabs.map((tab) =>
+    <LinkTabs
+      tabs={tabs.map((tab) => ({
+        href: tab.href,
+        label: tab.label,
+        active: current === tab.key,
         // Only the rating's own tabs are shut while the year is prepared; a
-        // qualification record is not rating data.
-        frozen && (tab.key === 'rating' || tab.key === 'kharakterystyka') ? (
-          // A span, not a styled `<Link>`: `pointer-events-none` still leaves
-          // the route in the DOM for a prefetch and for anything that walks
-          // links, and this one must not be followed at all. Same treatment the
-          // sidebar gives the same two entries.
-          <span
-            key={tab.key}
-            aria-disabled
-            className="cursor-not-allowed rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground/60"
-          >
-            {tab.label}
-          </span>
-        ) : (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            aria-current={current === tab.key ? 'page' : undefined}
-            className={cn(
-              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-              current === tab.key
-                ? 'bg-brand text-brand-foreground shadow-sm'
-                : 'text-foreground hover:bg-brand/10 hover:text-brand-strong'
-            )}
-          >
-            {tab.label}
-          </Link>
-        )
-      )}
-    </div>
+        // qualification record is not rating data. Same treatment the sidebar
+        // gives the same two entries.
+        disabled: frozen && (tab.key === 'rating' || tab.key === 'kharakterystyka'),
+      }))}
+    />
   );
 }

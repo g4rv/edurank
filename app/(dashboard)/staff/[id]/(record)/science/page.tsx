@@ -8,7 +8,7 @@ import { recordTabsFor } from '@/lib/queries/scope';
 import { canSeeQualificationsTab } from '@/lib/qualifications/access';
 import { pickPlanDepartment } from '@/lib/science/plan-department';
 import { toPlanWorkType } from '@/lib/science/to-plan-work-type';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { PlanView } from '@/components/science/plan-view';
 import type { PlanTab } from '@/components/science/record-tabs';
 import { RecordTabRow } from '@/components/staff/profile/record-tab-row';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus, X } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Combobox,
   ComboboxContent,
@@ -10,9 +10,9 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxMore,
-} from '@/components/aurora/ui/combobox';
-import { Input } from '@/components/aurora/ui/input';
-import { Label } from '@/components/aurora/ui/label';
+} from '@/components/ui/combobox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { formatHours } from '@/lib/science/hours';
 import { personMatches, type CoauthorRow } from '@/lib/science/coauthors';
 import type { CoauthorCandidate } from '@/lib/queries/list-coauthor-candidates';

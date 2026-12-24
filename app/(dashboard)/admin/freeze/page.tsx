@@ -7,6 +7,7 @@ import {
 } from '@/lib/queries/list-freeze-exemptions';
 import { FreezeSettingsForm } from '@/components/admin/freeze-settings-form';
 import { FreezeExemptions } from '@/components/admin/freeze-exemptions';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * «Заморозка» (owner, 2026-11-11): the four switches and the whitelist, in
@@ -27,7 +28,7 @@ export default async function FreezePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Заморозка</h1>
+        <PageTitle>Заморозка</PageTitle>
         <p className="mt-0.5 max-w-3xl text-sm text-foreground-soft">
           Тимчасово закриває характеристику, пов’язані показники рейтингу або профіль для змін. Усе
           лишається доступним для перегляду.

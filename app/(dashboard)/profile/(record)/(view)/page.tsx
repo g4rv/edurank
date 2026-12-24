@@ -4,7 +4,7 @@ import { pageAccessFor } from '@/lib/divisions/page-access-state';
 import { getStaff } from '@/lib/queries/get-staff';
 import { getStakeBreakdown } from '@/lib/queries/get-stake-breakdown';
 import { getLanguageCertificates } from '@/lib/queries/get-language-certificates';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { ProfileDetails } from '@/components/staff/profile/profile-details';
 import { ProfileTabRow } from '@/components/staff/profile/profile-tab-row';
 

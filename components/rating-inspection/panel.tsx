@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ExternalLink, FileText, X } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CellLink } from '@/components/ui/cell-link';
 import { Field } from '@/components/staff/profile/primitives';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,8 @@ import type {
   InspectedEntry,
   InspectionItem,
 } from '@/lib/rating/inspection';
+import { Card } from '@/components/ui/card';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * The right-hand side of «Перегляд рейтингу» (owner, 2026-12-21): a card whose
@@ -27,13 +29,15 @@ function PanelShell({
   children: React.ReactNode;
 }) {
   return (
-    <section
+    <Card
+      as="section"
+      padding="none"
       aria-label={label}
-      className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-card lg:min-h-0 lg:flex-1"
+      className="flex flex-col overflow-hidden lg:min-h-0 lg:flex-1"
     >
       <header className="shrink-0 border-b px-5 py-4">{head}</header>
       <div className="px-5 py-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">{children}</div>
-    </section>
+    </Card>
   );
 }
 
@@ -120,12 +124,13 @@ export function PersonPanel({
               .filter(Boolean)
               .join(' · ') || '—'}
             {person.partTimeDepartments.length > 0 && (
-              <span
-                className="ml-2 inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning"
+              <Badge
+                tone="warn"
+                className="ml-2"
                 title={`За сумісництвом: ${person.partTimeDepartments.join(', ')}`}
               >
                 Сумісник
-              </span>
+              </Badge>
             )}
           </p>
         </div>
@@ -164,7 +169,7 @@ export function PersonPanel({
   return (
     <PanelShell label={`Записи: ${person.name}`} head={head}>
       {indicator && (
-        <p className="mb-4 rounded-lg bg-brand/10 px-3 py-2 text-sm text-brand-strong">
+        <Notice tone="info" className="mb-4">
           Показано лише {indicator.itemNumber} «{indicator.label}».{' '}
           <Link
             href={allIndicatorsHref}
@@ -173,16 +178,13 @@ export function PersonPanel({
           >
             Показати всі показники
           </Link>
-        </p>
+        </Notice>
       )}
       {zeroed && (
-        <p
-          role="note"
-          className="mb-4 rounded-lg bg-warning-surface px-3 py-2 text-sm text-warning"
-        >
+        <Notice role="note" tone="warn" className="mb-4">
           П. 5.1 не заповнено — {year} рік не зараховано, тому загальні бали дорівнюють 0. Нижче
           показано бали, які мав кожен запис.
-        </p>
+        </Notice>
       )}
       {closed && (
         <p className="mb-4 text-sm text-foreground-soft">

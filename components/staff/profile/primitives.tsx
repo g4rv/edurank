@@ -17,11 +17,11 @@ import Link from 'next/link';
  * The `<dl>` a profile card holds — `Field` rows, in one column or two.
  *
  * This was the inside of `InfoCard`, which also drew a card around it. The card
- * is `Card` now (`components/aurora/ui/card.tsx`); what was actually specific to
+ * is `Card` now (`components/ui/card.tsx`); what was actually specific to
  * a profile was never the surface, it was the list. So the list stayed and kept
  * the surface's caller: `<Card title><Fields columns={2}>…`.
  *
- * It lives here rather than in `aurora/ui/` because it has one screen's worth of
+ * It lives here rather than in `components/ui/` because it has one screen's worth of
  * callers — the four cards in `cards.tsx`. §11 of `docs/aurora.md`: one caller
  * means it is not shared yet, and moving it up early is how three cards happened
  * in the first place.

@@ -2,16 +2,15 @@
 
 import { useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Search, X } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { AuditDateFilter } from '@/components/admin/audit-date-filter';
 import {
   ACTION_LABELS,
@@ -19,6 +18,8 @@ import {
   AUDIT_ENTITIES,
   AUDIT_ENTITY_LABELS,
 } from '@/lib/audit/describe';
+import { SearchInput } from '@/components/ui/search-input';
+import { withParams } from '@/lib/url-params';
 
 const ALL = '__all__';
 
@@ -62,17 +63,7 @@ export function AuditFilters({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function push(overrides: Record<string, string | undefined>) {
-    const sp = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(overrides)) {
-      if (value) sp.set(key, value);
-      else sp.delete(key);
-    }
-    // Any change to a filter puts you back on page one. Staying on page 7 of a
-    // result set that no longer has seven pages shows an empty table and reads
-    // as «nothing matched».
-    sp.delete('page');
-    const qs = sp.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    router.push(withParams(pathname, searchParams, overrides));
   }
 
   function handleSearch(value: string) {
@@ -84,19 +75,13 @@ export function AuditFilters({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative max-w-72 min-w-40 flex-1">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          placeholder="Пошук за об'єктом або користувачем"
-          defaultValue={q}
-          onChange={(e) => handleSearch(e.target.value)}
-          aria-label="Пошук за назвою об'єкта або email користувача"
-          className="pl-9"
-        />
-      </div>
+      <SearchInput
+        className="max-w-72 min-w-40 flex-1"
+        placeholder="Пошук за об'єктом або користувачем"
+        defaultValue={q}
+        onChange={(e) => handleSearch(e.target.value)}
+        aria-label="Пошук за назвою об'єкта або email користувача"
+      />
 
       {/* A declared width so the bar does not rearrange when a value is chosen
           — a select sizes to its content otherwise. «Оновлено» is the widest

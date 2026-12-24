@@ -1,8 +1,9 @@
 import { TriangleAlert } from 'lucide-react';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatHours } from '@/lib/science/hours';
 import { NO_RATE_DETAIL, type PlanTarget } from '@/lib/science/target';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * The band an НПП checks their year against, folded INTO the page header.
@@ -42,7 +43,7 @@ export function PlanHeader({
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+          <PageTitle>Наукова робота</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             {academicYear} навчальний рік
             {orderRef && ` · наказ ${orderRef}`}

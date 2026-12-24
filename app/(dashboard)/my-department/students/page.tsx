@@ -6,9 +6,10 @@ import { db } from '@/lib/db';
 import { getActiveTemplate } from '@/lib/queries/get-active-template';
 import { listClaimsForReview } from '@/lib/queries/list-student-claims';
 import { headOf } from '@/lib/queries/scope';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { ClaimsReview } from '@/components/stake/claims-review';
 import { DepartmentSelect } from '@/components/department-select';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * ADMIN rules on the students staff claim; everybody else reads.
@@ -54,7 +55,7 @@ export default async function DepartmentStudentsPage({
   if (!template) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Залучені здобувачі</h1>
+        <PageTitle>Залучені здобувачі</PageTitle>
         <EmptyState>Рейтинговий рік ще не налаштовано.</EmptyState>
       </div>
     );

@@ -9,7 +9,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import { cn } from '@/lib/utils';
 
 /** Stands for «every кафедра». Not `''` — that is «nothing chosen» to the primitive. */

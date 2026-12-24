@@ -643,7 +643,7 @@ small panel and ruinous on a full-height sidebar.
 
 ## 7. Form controls
 
-**One definition, worn by all of them.** `components/aurora/ui/field-surface.ts`
+**One definition, worn by all of them.** `components/ui/field-surface.ts`
 holds every Tailwind part — sizes, focus ring, invalid state, disabled
 behaviour. The surface itself (fill, border, inner shadow) is `.aurora-field` in
 `globals.css`, because a light and a dark variant of the same thing must sit
@@ -722,7 +722,7 @@ surface — so they could not have matched.
 
 A masked field keeps saying what is missing **while you type** — the part still
 to come stays on screen behind the caret
-(`components/aurora/ui/mask-ghost.tsx`).
+(`components/ui/mask-ghost.tsx`).
 
 **Every mask is drawn in zeros, not underscores** (owner, 2026-09-08).
 Underscores were tried first, on the argument that `0000-0000-0000-0000` looks
@@ -792,7 +792,7 @@ separators.
 
 A select and a combobox are the same control to somebody filling a form. The
 only real difference is that a combobox lets you type. They share
-`components/aurora/ui/listbox.ts`; neither styles its own panel or rows.
+`components/ui/listbox.ts`; neither styles its own panel or rows.
 
 - **Rows are full-bleed** — no inset, no rounding. The panel's own corners do the
   clipping. Panel padding leaves a pale sliver above and below a single
@@ -922,7 +922,7 @@ its form screen does not.
 and a «Закрити» button eating half the footer — for a screen whose job was
 to list typed rows and offer one more.
 
-**The scrim is one value, in `components/aurora/ui/overlay.ts`.** It was
+**The scrim is one value, in `components/ui/overlay.ts`.** It was
 `bg-black/50` on the alert dialog and `bg-black/40` on the sheet — nobody chose
 that, and nobody can see it either, which is exactly why the next one would pick
 a third number. Two tints, light and dark, because a scrim's job is relative:
@@ -954,7 +954,7 @@ a pager is the same fact about the same kind of row.
 
 **A shared component lands with its first two callers, in the same commit.**
 
-`Card` was written on 2026-09-07 in `components/aurora/ui/card.tsx`, with this
+`Card` was written on 2026-09-07 in `components/ui/card.tsx`, with this
 in its own docstring:
 
 > Nothing has been migrated onto this yet — it is here so the swap, when it
@@ -980,15 +980,36 @@ Two consequences, both practical:
   there was anything to share it with. Local and unexported is the right answer
   to «only this screen needs it».
 - **A second screen wanting it is the trigger.** It moves into
-  `components/aurora/ui/` **and the first screen is repointed in the same
+  `components/ui/` **and the first screen is repointed in the same
   commit.** Moving it alone leaves the original copy in place, which is how
   three cards happen.
+
+### What is already there
+
+Look here before drawing any of these by hand. Every row was once written out
+on several screens and drifted (owner, 2026-12-24).
+
+| Drawing                                     | Use                                                            |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| a card, or a `section`/`details` as one     | `Card` (`as`, `padding`, `title`), `CardTitle` for its heading |
+| nothing to show                             | `EmptyState`                                                   |
+| a page's `h1`                               | `PageTitle`; a list screen's whole header is `ListHeader`      |
+| the way back up                             | `Breadcrumbs`                                                  |
+| a data table, sortable column, its skeleton | `Table` (`title`, `fill`), `SortHead`, `ListTableSkeleton`     |
+| the name cell that opens a record           | `RowLinkCell`; any other link in a cell is `CellLink`          |
+| a state pill                                | `Badge`                                                        |
+| tabs that are links                         | `LinkTabs` (a tab can be `disabled`)                           |
+| a warning, error or note strip              | `Notice`                                                       |
+| a search box                                | `SearchInput`                                                  |
+| «Додати …» opening a form in a dialog       | `CreateDialog`                                                 |
+| «Відхилити» with a reason                   | `DiscardWithReasonButton`                                      |
+| a filter writing to the URL                 | `withParams` (`lib/url-params.ts`)                             |
 
 ### A name says what a thing is, never when it was written
 
 The same mistake, one level up, and it caught us the same week.
 
-Every control in `components/aurora/ui/` was exported as `AuroraButton`,
+Every control in the redesign's own folder was exported as `AuroraButton`,
 `AuroraInput`, `AuroraSelect` — 62 identifiers. The prefix existed to solve **one
 file's** problem: a style-guide page, since removed, imported both sets side by side to
 compare them, and two `Button`s cannot live in one module.
@@ -999,14 +1020,17 @@ have **no** prefix, because no shadcn component of that name existed to collide
 with. «Prefixed if an old one happens to exist» is a fact about the transition,
 written permanently into the export names.
 
-**A collision belongs to the importer.** The gallery aliases the legacy side —
-`import { Button as LegacyButton } from '@/components/ui/button'` — because the
-legacy side is the temporary one. Everything else imports `Button`.
+**A collision belongs to the importer.** Had a page needed both sets side by
+side, it would have aliased the legacy one, because the legacy side was the
+temporary one. Everything else imports `Button`.
 
-These are the app's controls. When the old set goes, nothing is renamed: the
-re-point is a path change, and a path change is what `components/ui/*` can absorb
-by re-exporting. Had the prefix stayed, every one of those sites would have
-needed an edit, and there would be several hundred by then instead of 46.
+That is why the end of the transition (owner, 2026-12-24) was only a path
+change: the unused shadcn copies in `components/ui/` were deleted and the
+redesign's folder `components/aurora/ui/` moved into its place, with no export
+renamed. **Shared controls live in `components/ui/` and nowhere else**, which is
+also where `components.json` sends `shadcn add` — so a component added from
+shadcn lands beside the ones it must match, and is restyled there before its
+first caller, never kept as a parallel copy.
 
 `AuroraWash` keeps its name. That one is named **after the design** — it paints
 the wash §1 describes — not after a component it had to avoid.

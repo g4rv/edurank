@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Card } from '@/components/aurora/ui/card';
-import { Input } from '@/components/aurora/ui/input';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+} from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { UnsavedChangesGuard } from '@/components/unsaved-changes-guard';
 import { NarrativeSections } from '@/components/department-rating/narrative-sections';
 import { DerivedHint } from '@/components/department-rating/derived-hint';

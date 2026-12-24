@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import { formatStake } from '@/lib/stake/units';
 import type { PoolTotals } from '@/lib/stake/pool-totals';
 import { StakeTermHint } from '@/components/stake/stake-term-hint';
+import { Card } from '@/components/ui/card';
 
 /**
  * The top bar of /stakes — what the проректор is accountable for, in one line.
@@ -21,7 +22,7 @@ import { StakeTermHint } from '@/components/stake/stake-term-hint';
  */
 export function PoolSummary({ totals }: { totals: PoolTotals }) {
   return (
-    <div className="flex flex-wrap items-start gap-x-10 gap-y-4 rounded-xl border bg-card px-5 py-4 text-sm">
+    <Card padding="compact" className="flex flex-wrap items-start gap-x-10 gap-y-4 text-sm">
       <div>
         <span className="text-muted-foreground">Кафедр: </span>
         <span className="font-medium tabular-nums">{totals.departments}</span>
@@ -48,7 +49,7 @@ export function PoolSummary({ totals }: { totals: PoolTotals }) {
           <span className="font-medium tabular-nums">{totals.unfunded}</span>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 

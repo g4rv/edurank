@@ -4,19 +4,18 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Search, X } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Input } from '@/components/aurora/ui/input';
+import { X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState, Card, CardTitle } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import {
   ALL,
   NO_FILTERS,
@@ -35,7 +34,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import {
   hideYearCheckEntries,
   previewYearCheckHide,
@@ -44,6 +43,8 @@ import {
 } from '@/app/(dashboard)/admin/kharakterystyka-check/actions';
 import type { YearCheckRow } from '@/lib/queries/list-kharakterystyka-year-check';
 import { KYIV } from '@/lib/kyiv-time';
+import { SearchInput } from '@/components/ui/search-input';
+import { Notice } from '@/components/ui/notice';
 
 type Mode = 'suspects' | 'duplicates' | 'hidden';
 
@@ -245,18 +246,15 @@ export function YearCheckList({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
+      <Card padding="none" className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-soft" />
-            <Input
-              value={filters.q}
-              onChange={(e) => narrow({ q: e.target.value })}
-              placeholder="Пошук за прізвищем або ПІБ…"
-              aria-label="Пошук за ПІБ"
-              className="pl-9"
-            />
-          </div>
+          <SearchInput
+            className="w-full sm:w-72"
+            value={filters.q}
+            onChange={(e) => narrow({ q: e.target.value })}
+            placeholder="Пошук за прізвищем або ПІБ…"
+            aria-label="Пошук за ПІБ"
+          />
           <FilterSelect
             label="Факультет"
             value={filters.faculty}
@@ -306,9 +304,12 @@ export function YearCheckList({
             </Button>
           )}
         </div>
-      </div>
+      </Card>
 
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-card">
+      <Card
+        padding="none"
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3"
+      >
         <label className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox
             checked={everything}
@@ -337,7 +338,7 @@ export function YearCheckList({
             </Button>
           )}
         </div>
-      </div>
+      </Card>
 
       {visible.length === 0 && (
         <EmptyState
@@ -359,7 +360,7 @@ export function YearCheckList({
               onCheckedChange={(v) => toggle(facultyIds(faculty), v === true)}
               aria-label={`Обрати всі записи: ${faculty.faculty}`}
             />
-            <h2 className="text-sm font-semibold tracking-wide uppercase">{faculty.faculty}</h2>
+            <CardTitle>{faculty.faculty}</CardTitle>
             <span className="text-xs text-foreground-soft tabular-nums">
               {facultyIds(faculty).length}
             </span>
@@ -367,7 +368,7 @@ export function YearCheckList({
           {faculty.departments.map((department) => {
             const departmentIds = department.people.flatMap((p) => p.rows.map((r) => r.id));
             return (
-              <div key={department.name} className="rounded-xl border bg-card shadow-card">
+              <Card padding="none" key={department.name}>
                 <div className="flex items-center gap-3 border-b px-4 py-2.5">
                   <Checkbox
                     checked={departmentIds.every((id) => picked.has(id))}
@@ -427,14 +428,14 @@ export function YearCheckList({
                                 )}
                               </div>
                               {r.duplicateOf && (
-                                <div className="rounded-lg border border-brand/25 bg-brand/5 px-3 py-2 text-sm">
+                                <Notice tone="info">
                                   <p className="mb-1 text-xs font-medium text-brand-strong">
                                     Те саме в рейтингу {r.duplicateOf.year} · п.{' '}
                                     {r.duplicateOf.itemNumber} {r.duplicateOf.label} — цей запис
                                     лишається
                                   </p>
                                   <p className="break-words">{r.duplicateOf.text}</p>
-                                </div>
+                                </Notice>
                               )}
                             </div>
                           </li>
@@ -443,7 +444,7 @@ export function YearCheckList({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
             );
           })}
         </section>
@@ -465,11 +466,11 @@ export function YearCheckList({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {lost.length > 0 && (
-            <p className="rounded-lg bg-warning-surface px-3 py-2 text-sm text-warning">
+            <Notice tone="warn">
               Після цього {lost.length} {plural(lost.length, 'людина', 'людини', 'людей')}{' '}
               {lost.length === 1 ? 'перестане' : 'перестануть'} відповідати вимозі «4 з 20»:{' '}
               {lost.map((p) => p.name).join(', ')}.
-            </p>
+            </Notice>
           )}
           <div className="max-h-72 overflow-auto rounded-lg border">
             <table className="w-full text-sm">

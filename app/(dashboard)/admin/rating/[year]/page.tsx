@@ -1,6 +1,4 @@
 import { notFound, redirect } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { ActivityTypeRow, type EditableActivityType } from '@/components/admin/activity-type-row';
@@ -10,7 +8,11 @@ import { ACTIVITY_TYPES_2026 } from '@/lib/rating/activity-types';
 import { RATING_YEAR_STATUS_LABELS } from '@/lib/rating/labels';
 import { parseTypeSpecs } from '@/validations/activity-type-spec';
 import { parseLicencePositions } from '@/validations/licence-positions';
-import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * The next free number in a section — «3.1» after nothing, «3.25» after 3.24.
@@ -117,33 +119,18 @@ export default async function RatingTemplatePage({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/admin/rating"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ChevronLeft className="size-4" />
-        Рейтингові роки
-      </Link>
+      <Breadcrumbs
+        items={[{ label: 'Рейтингові роки', href: '/admin/rating' }, { label: template.name }]}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{template.name}</h1>
-            <span
-              className={cn(
-                'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                template.status === 'OPEN'
-                  ? 'bg-success-surface text-success'
-                  : 'bg-muted text-muted-foreground'
-              )}
-            >
+            <PageTitle>{template.name}</PageTitle>
+            <Badge tone={template.status === 'OPEN' ? 'ok' : 'muted'}>
               {RATING_YEAR_STATUS_LABELS[template.status]}
-            </span>
-            {template.isActive && (
-              <span className="inline-flex items-center rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
-                Активний
-              </span>
-            )}
+            </Badge>
+            {template.isActive && <Badge tone="brand">Активний</Badge>}
           </div>
           {!editable && (
             <p className="mt-0.5 text-sm text-foreground-soft">
@@ -157,7 +144,7 @@ export default async function RatingTemplatePage({
       </div>
 
       {noPositionsAtAll && (
-        <div className="rounded-xl border border-warning/40 bg-warning-surface px-5 py-4">
+        <Notice tone="warn">
           <p className="text-sm font-medium text-warning">
             Жоден показник цього року не пов’язаний з позиціями ліцензійних умов
           </p>
@@ -166,11 +153,11 @@ export default async function RatingTemplatePage({
             Кнпп кожної кафедри — нульовим. Відкрийте показник і відмітьте позиції, які він
             закриває.
           </p>
-        </div>
+        </Notice>
       )}
 
       {template.sections.map((section) => (
-        <div key={section.id} className="overflow-hidden rounded-xl border bg-card">
+        <Card padding="none" key={section.id} className="overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-5 py-2">
             <h2 className="text-sm font-semibold">
               Розділ {section.number}. {section.title}
@@ -235,7 +222,7 @@ export default async function RatingTemplatePage({
               </tbody>
             </table>
           )}
-        </div>
+        </Card>
       ))}
     </div>
   );

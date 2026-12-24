@@ -8,7 +8,7 @@ import { SELF_TYPEABLE_POSITIONS } from '@/lib/kharakterystyka/self-entry';
 import { NPP_RATING_OPEN } from '@/lib/rating/npp-access';
 import { KHARAKTERYSTYKA_FROZEN_NOTE } from '@/lib/kharakterystyka/freeze';
 import { freezeFor } from '@/lib/freeze/state';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { FrozenNote } from '@/components/kharakterystyka/frozen-note';
 import {
   KharakterystykaTable,

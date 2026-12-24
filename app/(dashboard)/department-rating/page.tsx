@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
+import { EmptyState } from '@/components/ui/card';
 import { DepartmentReportList } from '@/components/department-rating/report-list';
 import { auth } from '@/lib/auth';
 import { visibleDepartmentIds } from '@/lib/department-rating/access';
