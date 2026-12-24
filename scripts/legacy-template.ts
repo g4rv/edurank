@@ -9,7 +9,7 @@ import ExcelJS from 'exceljs';
 // who enters them — and then that person's scores against it. So the template
 // is already written down; it just has to be lifted out.
 //
-// **Nothing is mapped to 2026.** A year owns its structure (CLAUDE.md), so the
+// **Nothing is mapped to 2026.** A year owns its structure (.claude/rules/rating-indicators.md), so the
 // 2025 template gets 2025's own names and 2025's own coefficients, including
 // indicators 2026 dropped. That is what makes the 13 unmapped labels stop being
 // a problem: they are simply 2025 indicators.

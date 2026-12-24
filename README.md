@@ -62,9 +62,11 @@ pnpm lint:fix         # ESLint with auto-fix
 pnpm format           # Prettier
 pnpm type-check       # TypeScript check (no emit)
 pnpm test             # Vitest
+pnpm check            # lint, type-check and tests side by side
 
 pnpm db:migrate       # create + apply migration (prompts for name, or pass --name <x>)
-pnpm db:seed          # seed database with test data
+pnpm db:seed          # the catalogue and structure; safe on production, creates no accounts
+pnpm db:seed:test     # DESTRUCTIVE: wipes the database and builds a small test university
 pnpm db:reset         # wipe DB and reapply all migrations (dev only)
 pnpm db:generate      # regenerate Prisma client after schema change
 pnpm db:studio        # Prisma Studio GUI at localhost:5555
@@ -72,4 +74,6 @@ pnpm db:studio        # Prisma Studio GUI at localhost:5555
 
 ## Project structure
 
-See [CLAUDE.md](./CLAUDE.md) for full architecture documentation, conventions, and folder structure.
+The rules of each feature are in [.claude/rules/](./.claude/rules/), listed in
+[CLAUDE.md](./CLAUDE.md). Design is in [docs/aurora.md](./docs/aurora.md), and
+one-off scripts in [docs/scripts.md](./docs/scripts.md).

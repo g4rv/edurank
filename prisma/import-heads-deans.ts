@@ -14,7 +14,7 @@ import { byFullName, resolvePerson, tidy, text } from './rating-sheet-2025';
 //
 // `Department.headId` and `Faculty.deanId` were empty for all 31 кафедри and
 // all 8 факультети, so nobody could open their own кафедра's розподіл: headship
-// is not a Role, it is derived from these two columns (CLAUDE.md), and with
+// is not a Role, it is derived from these two columns (.claude/rules/stakes.md), and with
 // them unset only an ADMIN could do anything.
 //
 // Both lists live in `УГСП_Дані.xlsx`, and they are written differently:

@@ -59,7 +59,7 @@ function departmentOrderBy(
  *
  * **`primaryStaff` is the count, and it is the кафедра's OWN people.** A
  * сумісник is attached through `StaffDepartment` and paid by both кафедри, but
- * they are not this one's headcount — see the `Кнпп` rule in `CLAUDE.md`. The
+ * they are not this one's headcount — see the `Кнпп` rule in `.claude/rules/stakes.md`. The
  * column is headed «НПП» for that reason rather than «Співробітники».
  *
  * **The groups are always А→Я**, whatever `dir` says. `dir` belongs to the

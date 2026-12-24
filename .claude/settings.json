@@ -1,7 +1,37 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "enabledPlugins": {
-    "superpowers@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
-    "prisma@claude-plugins-official": true
+    "prisma@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
+    "code-review@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.production)",
+      "Bash(pnpm *db:reset*)",
+      "Bash(pnpm *db:seed:test*)",
+      "Bash(*prisma migrate reset*)",
+      "Bash(*seed.ts --test*)",
+      "Bash(git reset *--hard*)",
+      "Bash(git clean *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "PowerShell(pnpm *db:reset*)",
+      "PowerShell(pnpm *db:seed:test*)",
+      "PowerShell(*prisma migrate reset*)",
+      "PowerShell(*seed.ts --test*)",
+      "PowerShell(git reset *--hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)"
+    ]
   }
 }

@@ -34,7 +34,8 @@ const RATING_HEAD = (
 /**
  * Only REMOVED is ever drawn today. The pill is suppressed for APPROVED (which
  * is nearly every row, and said nothing), and PENDING is never written at all —
- * a submission counts on save; see «There is no approval queue» in CLAUDE.md.
+ * a submission counts on save; see «There is no approval queue» in
+ * .claude/rules/rating.md.
  *
  * The other two keep entries so the map stays total over the union, and they
  * are correct rather than stale: `--primary` is `oklch(0.205 0 0)`, so
