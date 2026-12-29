@@ -82,7 +82,12 @@ export function ListHeader({
           <div className={cn('text-sm text-foreground-soft', !inline && 'mt-0.5')}>{subtitle}</div>
         </div>
 
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {/* Wraps: on a phone `/staff`'s four buttons are wider than the screen,
+            and unwrapped they pushed the whole page sideways. `max-w-full`
+            lets the row shrink to the card and break onto a second line. */}
+        {actions && (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
       </div>
 
       {filters && <div className="border-t px-5 py-3">{filters}</div>}

@@ -57,9 +57,9 @@ const SORT_LABEL: Record<SortKey, string> = {
  * text on `title` rather than dragging every row a line taller.
  */
 const STUDENT_COLUMN = '19rem';
-const SPECIALITY_COLUMN = '11rem';
+const SPECIALITY_COLUMN = '10rem';
 /** «СТАВКА» is what sets this, not «+0,000» — the heading is the wider of the two. */
-const VALUE_COLUMN = '6rem';
+const VALUE_COLUMN = '5.5rem';
 /**
  * Wide enough for «подано першим» to have AIR, not merely to fit.
  *
@@ -67,25 +67,26 @@ const VALUE_COLUMN = '6rem';
  * wider than the cell and hung out to the right; at 8rem it measured 95px in a
  * 96px content box — technically centred, and it still read as misaligned
  * (owner, 2026-09-21), because a line touching both padding edges next to a
- * date that does not looks like two different alignments. 10rem leaves 64px
- * around it.
+ * date that does not looks like two different alignments. 10rem left 64px
+ * around it; 9rem (2026-12-29, so the table fits a 1280px screen) leaves 17px,
+ * still clear of both edges.
  *
  * The rem it costs comes from «Спеціальність» and the claimant floor, not from
  * «Здобувач», which needs all 19 to keep a ПІБ on one line.
  */
-const DATE_COLUMN = '10rem';
+const DATE_COLUMN = '9rem';
 /**
  * **The two buttons STACK, and the column is sized for that.** Side by side they
  * need 16rem, which put the six columns at 70rem (1120px) against the 1109px a
  * 1366px window leaves — so the card scrolled sideways on every screen. Stacked
- * they fit 11rem, and the rows are already two or three lines tall because of
+ * they fit 10rem, and the rows are already two or three lines tall because of
  * the кафедра and the ступінь lines, so the height costs nothing.
  *
  * A reader with no buttons gets one word, and needs far less.
  */
-const DECISION_COLUMN = { decide: '11rem', read: '7rem' } as const;
+const DECISION_COLUMN = { decide: '10rem', read: '7rem' } as const;
 /** The floor the flexible claimant column may shrink to before the card scrolls. */
-const CLAIMANT_FLOOR = '11rem';
+const CLAIMANT_FLOOR = '9rem';
 
 /**
  * Rows on one page. A row here is two to four lines tall, so 25 is roughly three

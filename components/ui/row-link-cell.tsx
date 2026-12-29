@@ -32,6 +32,7 @@ export function RowLinkCell({
   href,
   children,
   after,
+  below,
   label,
   className,
 }: {
@@ -51,6 +52,11 @@ export function RowLinkCell({
    * it is not covered by anything and is selectable like any other value.
    */
   after?: React.ReactNode;
+  /**
+   * A second line under the name, in regular weight — a fact about the person
+   * that has no column of its own, such as the email on `/staff`.
+   */
+  below?: React.ReactNode;
   /** Accessible name, when the visible text alone would not identify the target */
   label?: string;
   className?: string;
@@ -74,6 +80,7 @@ export function RowLinkCell({
       ) : (
         link
       )}
+      {below && <div className="mt-0.5 font-normal">{below}</div>}
     </td>
   );
 }

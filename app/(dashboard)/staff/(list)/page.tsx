@@ -143,6 +143,8 @@ export default async function StaffPage({
   // the person, so it is a badge on their name now.
   const sortHeader = (
     <TableRow>
+      {/* The email sits under the name (2026-12-29), so the name heading
+          covers both; `sort=email` in an old link still works. */}
       <SortHead
         label="ПІБ"
         href={buildHref({
@@ -150,15 +152,6 @@ export default async function StaffPage({
           dir: effectiveSortField === 'lastName' && sortDir === 'asc' ? 'desc' : 'asc',
         })}
         active={effectiveSortField === 'lastName'}
-        dir={sortDir}
-      />
-      <SortHead
-        label="Email"
-        href={buildHref({
-          sort: 'email',
-          dir: effectiveSortField === 'email' && sortDir === 'asc' ? 'desc' : 'asc',
-        })}
-        active={effectiveSortField === 'email'}
         dir={sortDir}
       />
       <SortHead

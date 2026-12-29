@@ -12,21 +12,23 @@ import { Badge } from '@/components/ui/badge';
  * `/staff` and the claims table both landed on. The ПІБ is a declared width so
  * it stays on one line and every name starts at the same x.
  *
- * Nine columns is the most in the app, so the budget is tight: 4 + 19 + 25 + 7
- * = 55rem declared, plus a 12rem floor for the кафедра = 67rem (1072px), inside
- * the ~1109px a 1366px window leaves beside the sidebar. §12 of
+ * Nine columns is the most in the app, so the budget is tight: 3.5 + 19 + 22.5
+ * + 6.5 = 51.5rem declared, plus an 11rem floor for the кафедра = 62.5rem
+ * (1000px), inside the ~1007px a 1280px window leaves beside the sidebar
+ * (2026-12-29; it was sized for 1366, and at 1280 «Разом» — the column the
+ * page exists for — was cut off). §12 of
  * `docs/aurora.md`: the declared widths have to ADD UP, or the card scrolls
  * sideways on every screen with its last column off the edge.
  *
  * Even numbers throughout — §4.
  */
-const RANK_COLUMN = '4rem';
+const RANK_COLUMN = '3.5rem';
 const NAME_COLUMN = '19rem';
 /** Five of these. A section score is at most four digits; «Р1» sets nothing. */
-const SECTION_COLUMN = '5rem';
+const SECTION_COLUMN = '4.5rem';
 /** «РАЗОМ» is what sets this, not the figure. */
-const TOTAL_COLUMN = '7rem';
-const DEPARTMENT_FLOOR = '12rem';
+const TOTAL_COLUMN = '6.5rem';
+const DEPARTMENT_FLOOR = '11rem';
 
 const SECTIONS = [1, 2, 3, 4, 5] as const;
 

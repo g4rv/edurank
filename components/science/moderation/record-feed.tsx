@@ -126,12 +126,18 @@ export function RecordFeed({
                         is not a check — and `fileUrl` has always entitled ННВ
                         and ADMIN to a signed GET. */}
                     {row.files.map((file) => (
-                      <span key={file.id} className="inline-flex items-center gap-1">
+                      // Wraps, and the count never does: «Переглянути» and «582
+                      // стор.» are wider than the cell, and squeezed side by side
+                      // the count broke into «1» / «стор.» against the button.
+                      // Under it, on one line, it reads as the button's caption.
+                      <span key={file.id} className="inline-flex flex-wrap items-center gap-x-1">
                         <FileViewButton fileId={file.id} fileName={file.fileName} />
                         {/* Item 4 pays 50 год per page, so the page count is
                             the number worth putting in front of a reviewer. */}
                         {file.pageCount !== null && (
-                          <span className="text-foreground-soft">{file.pageCount} стор.</span>
+                          <span className="whitespace-nowrap text-foreground-soft">
+                            {file.pageCount} стор.
+                          </span>
                         )}
                       </span>
                     ))}
