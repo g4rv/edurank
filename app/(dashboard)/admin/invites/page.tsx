@@ -200,7 +200,8 @@ export default async function InvitesPage({
 
       {people.length > 0 && (
         <Table
-          columns={['18rem', null, '16rem', '13rem']}
+          columns={['16rem', null, '14rem', '12rem']}
+          minWidth="56rem"
           head={
             <TableRow>
               <TableHead>НПП</TableHead>

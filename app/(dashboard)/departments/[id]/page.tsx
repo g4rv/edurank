@@ -214,6 +214,7 @@ export default async function DepartmentDetailPage({
           // not cap its own height and open a second scrollbar inside it.
           containerClassName="max-h-none"
           columns={[null, '20rem', '9rem']}
+          minWidth="44rem"
           head={
             <TableRow>
               <TableHead>ПІБ</TableHead>

@@ -210,6 +210,7 @@ export function DivisionSettingsForm({
         // not cap its own height and open a second scrollbar inside it.
         containerClassName="max-h-none"
         columns={[null, ...ENTITY_ACTIONS.map(() => '9rem')]}
+        minWidth="40rem"
         head={
           <TableRow>
             <TableHead>Сутність</TableHead>

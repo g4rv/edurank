@@ -68,8 +68,8 @@ export default async function RatingAdminPage() {
         <EmptyState>Ще немає жодного рейтингового року</EmptyState>
       ) : (
         <Table
-          columns={['6rem', null, '9rem', '9rem', '13rem', '14rem']}
-          minWidth="52rem"
+          columns={['5rem', null, '8rem', '8rem', '9rem', '20rem']}
+          minWidth="62rem"
           head={
             <TableRow>
               <TableHead>Рік</TableHead>

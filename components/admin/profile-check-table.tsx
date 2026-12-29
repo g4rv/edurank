@@ -33,7 +33,9 @@ export function ProfileCheckTable({ rows }: { rows: ProfileCheckRow[] }) {
   return (
     <>
       <Table
-        columns={['12rem', '11rem', ...PLATFORMS.map(() => null)]}
+        // Platform columns are as wide as their widest pill; name and кафедра
+        // share the rest equally.
+        columns={[null, null, ...PLATFORMS.map(() => '9.5rem')]}
         minWidth="60rem"
         // The page scrolls; a capped table would open a second scrollbar inside it.
         containerClassName="max-h-none"
