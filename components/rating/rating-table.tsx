@@ -3,9 +3,10 @@ import { allGating, GateMark, rowDone } from '@/components/rating/gate-mark';
 import { sumScores } from '@/lib/round';
 import type { AchievementGroup } from '@/components/rating/achievements-list';
 import { EmptyRowsScope } from '@/components/rating/rating-view';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MultiplierControl } from '@/components/rating/multiplier-control';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
 
 /**
  * Declared once and shared by the header, the rows and the footer — see the note
@@ -41,11 +42,11 @@ const RATING_HEAD = (
  * are correct rather than stale: `--primary` is `oklch(0.205 0 0)`, so
  * `bg-brand/10` was a GREY tint, which §3 rules out.
  */
-const STATUS_STYLES = {
-  APPROVED: 'bg-brand/10 text-brand-strong',
-  PENDING: 'bg-warning-surface text-warning',
-  REMOVED: 'bg-error/10 text-error-strong',
-} as const;
+const STATUS_TONES = {
+  APPROVED: 'brand',
+  PENDING: 'warn',
+  REMOVED: 'destructive',
+} as const satisfies Record<string, BadgeTone>;
 
 /**
  * Who fills an indicator in.
@@ -266,14 +267,9 @@ function SectionRows({
                   «Відхилено» among identical pills. /moderation keeps the full
                   set — filtering by state is that page's job. */}
               {item.status !== 'APPROVED' && (
-                <span
-                  className={cn(
-                    'mb-0.5 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-                    STATUS_STYLES[item.status]
-                  )}
-                >
+                <Badge tone={STATUS_TONES[item.status]} className="mb-0.5">
                   {item.statusLabel}
-                </span>
+                </Badge>
               )}
               {/* Wraps. It used to be `whitespace-nowrap`, which forced a
                   publication title or a тема's full name onto one line and

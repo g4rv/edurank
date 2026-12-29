@@ -6,6 +6,7 @@ import {
   DepartmentCombobox,
   type DepartmentComboboxOption,
 } from '@/components/department-combobox';
+import { withParams } from '@/lib/url-params';
 
 export type DepartmentOption = DepartmentComboboxOption;
 
@@ -60,11 +61,15 @@ export function DepartmentSelect({
         disabled={pending}
         onChange={(next) => {
           if (next === value) return;
-          const params = new URLSearchParams(extraParams);
-          if (next) params.set(param, next);
-          const query = params.toString();
           startTransition(() => {
-            router.push(query ? `${basePath}?${query}` : basePath);
+            router.push(
+              withParams(
+                basePath,
+                new URLSearchParams(extraParams),
+                { [param]: next },
+                { keepPage: true }
+              )
+            );
           });
         }}
       />

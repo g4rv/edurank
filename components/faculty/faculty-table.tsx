@@ -1,5 +1,5 @@
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { CellLink } from '@/components/ui/cell-link';
 import { personHref, type PageAccess } from '@/lib/divisions/page-access';

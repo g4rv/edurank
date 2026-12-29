@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Controller, useFieldArray, type Control } from 'react-hook-form';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
   Dialog,
   DialogBody,
@@ -13,15 +13,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Textarea } from '@/components/aurora/ui/textarea';
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { FormField } from '@/components/ui/form-field';
 import { type ReportCounts } from '@/lib/department-rating/form-values';
 import {

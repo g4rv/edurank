@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 
 /**
  * «Add badge» — pick from a list and it becomes a badge; ✕ takes it off

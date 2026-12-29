@@ -1,6 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { ListHeader } from '@/components/aurora/ui/list-header';
+import { ListHeader } from '@/components/ui/list-header';
 import { ListTableSkeleton } from '@/components/ui/list-table-skeleton';
+import { Card } from '@/components/ui/card';
 
 /**
  * «Перегляд рейтингу» while it loads — the same header card, the same list
@@ -42,7 +43,7 @@ export default function RatingInspectionLoading() {
           rows={ROWS}
           headWidths={['w-4', 'w-10', 'w-12', 'w-8']}
         />
-        <div className="space-y-4 rounded-xl border bg-card p-5 shadow-card">
+        <Card className="space-y-4">
           <Skeleton className="h-6 w-80" />
           <Skeleton className="h-4 w-full max-w-xl" />
           <div className="grid grid-cols-3 gap-4">
@@ -51,7 +52,7 @@ export default function RatingInspectionLoading() {
             <Skeleton className="h-12" />
           </div>
           <Skeleton className="h-64 w-full" />
-        </div>
+        </Card>
       </div>
     </div>
   );

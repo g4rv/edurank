@@ -1,14 +1,37 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { fieldSurface, type FieldSize } from './field-surface';
 
-function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
+/**
+ * «Аврора»'s text field — a drop-in replacement for `components/ui/input`.
+ *
+ * Same props, same `data-slot`, same default height, so swapping the import
+ * changes nothing about layout. What changes is the surface:
+ *
+ * - **Filled, not transparent.** The shadcn field is `bg-transparent` with a
+ *   border. On a translucent panel that leaves the input and its card the same
+ *   colour, and the boundary alone has to do all the work. A lighter fill with
+ *   a soft inner shadow reads as cut *into* the surface instead.
+ * - **The focus ring is the brand**, not a neutral grey.
+ *
+ * Everything visual comes from `fieldSurface()` so that all fourteen controls
+ * share one definition — see the note there.
+ */
+function Input({
+  className,
+  type,
+  size = 'default',
+  ...props
+}: Omit<React.ComponentProps<'input'>, 'size'> & { size?: FieldSize }) {
   return (
     <input
       type={type}
       data-slot="input"
       className={cn(
-        'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40',
+        fieldSurface(size),
+        // `file:` styling has nowhere else to live — it applies to this element
+        'file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
         className
       )}
       {...props}

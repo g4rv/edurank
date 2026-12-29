@@ -3,7 +3,7 @@
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 import { ExternalLink } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { qualificationFileUrl } from '@/app/(dashboard)/qualifications/file-actions';
 
 /**

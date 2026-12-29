@@ -12,22 +12,22 @@ import {
 import { TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { doiHint } from '@/lib/doi';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { decimalText, limitDecimals } from '@/lib/decimal-input';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { FormField } from '@/components/ui/form-field';
-import { DateInput } from '@/components/aurora/ui/date-input';
-import { DateRangeInput } from '@/components/aurora/ui/date-range-input';
-import { Input } from '@/components/aurora/ui/input';
-import { DoiInput } from '@/components/aurora/ui/doi-input';
-import { IsbnInput } from '@/components/aurora/ui/isbn-input';
-import { IssnInput } from '@/components/aurora/ui/issn-input';
+import { DateInput } from '@/components/ui/date-input';
+import { DateRangeInput } from '@/components/ui/date-range-input';
+import { Input } from '@/components/ui/input';
+import { DoiInput } from '@/components/ui/doi-input';
+import { IsbnInput } from '@/components/ui/isbn-input';
+import { IssnInput } from '@/components/ui/issn-input';
 import { issnState } from '@/lib/issn';
 import { PersonPick } from '@/components/rating/person-pick';
 import type { PersonOption } from '@/lib/aspirants/pick';
 import { usePickLists } from '@/components/rating/pick-lists';
-import { Textarea } from '@/components/aurora/ui/textarea';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import {
   Combobox,
   ComboboxContent,
@@ -35,7 +35,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import { useEffect } from 'react';
 import {
   Select,
@@ -43,7 +43,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { conditionMet, fieldShown, type EvidenceField } from '@/lib/rating/evidence-fields';
 import {
   EvidenceFileField,

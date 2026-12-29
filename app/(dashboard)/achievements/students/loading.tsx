@@ -1,11 +1,11 @@
 import { ChevronDown } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
-import { fieldSurface } from '@/components/aurora/ui/field-surface';
-import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/aurora/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { fieldSurface } from '@/components/ui/field-surface';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { Figure } from '@/components/stake/my-claims';
 import { SecondStageNote } from '@/components/stake/second-stage-note';
 import { StudentsHeader } from '@/components/stake/students-header';

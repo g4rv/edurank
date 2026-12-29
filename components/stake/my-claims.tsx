@@ -1,4 +1,4 @@
-import { Card, EmptyState } from '@/components/aurora/ui/card';
+import { Card, EmptyState } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { formatBonus } from '@/lib/stake/units';

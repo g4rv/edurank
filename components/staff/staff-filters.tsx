@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useRef, useTransition } from 'react';
-import { Loader2, Search, X } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -12,9 +12,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Input } from '@/components/aurora/ui/input';
-import { Switch } from '@/components/aurora/ui/switch';
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import type { AcademicTitle, AdminPosition, StaffPosition } from '@/lib/generated/prisma/client';
 import { ACADEMIC_TITLE_LABELS, ADMIN_POSITION_LABELS, STAFF_POSITION_LABELS } from '@/lib/labels';
@@ -26,6 +25,8 @@ import {
   optionLabel,
 } from '@/lib/staff/academic-options';
 import { DepartmentCombobox } from '@/components/department-combobox';
+import { SearchInput } from '@/components/ui/search-input';
+import { withParams } from '@/lib/url-params';
 
 // Staff type for the ?type= param, keyed on isNpp — not Role. A vice-rector or
 // the rector can hold role ADMIN while still being isNpp:true, so filtering by
@@ -150,23 +151,12 @@ export function StaffFilters({
     startTransition(() => router.push(href));
   }
 
-  function buildParams(overrides: Record<string, string | undefined>) {
-    const sp = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(overrides)) {
-      if (value) {
-        sp.set(key, value);
-      } else {
-        sp.delete(key);
-      }
-    }
-    // Any change to what's listed starts again at page 1 — page 5 of the old
-    // result set is meaningless once the filter narrows it.
-    sp.delete('page');
-    return sp.toString();
+  function hrefWith(overrides: Record<string, string | undefined>) {
+    return withParams(pathname, searchParams, overrides);
   }
 
   function setParam(key: string, value: string | undefined) {
-    navigate(`${pathname}?${buildParams({ [key]: value })}`);
+    navigate(hrefWith({ [key]: value }));
   }
 
   function setType(value: TypeValue) {
@@ -182,8 +172,7 @@ export function StaffFilters({
   }
 
   function handleFacultyChange(value: string) {
-    const qs = buildParams({ faculty: value || undefined, dept: undefined });
-    navigate(`${pathname}?${qs}`);
+    navigate(hrefWith({ faculty: value || undefined, dept: undefined }));
   }
 
   const visibleDepts = facultyId
@@ -231,7 +220,7 @@ export function StaffFilters({
     if (key === 'faculty') overrides['dept'] = undefined;
     // The посада may still be in the URL under its old name
     if (key === 'position') overrides['rank'] = undefined;
-    navigate(`${pathname}?${buildParams(overrides)}`);
+    navigate(hrefWith(overrides));
   }
 
   function clearAll() {
@@ -273,19 +262,13 @@ export function StaffFilters({
             No height and no `text-sm`: both come from `fieldSurface()`, and a
             `text-sm` here would undo the `text-base md:text-sm` that stops iOS
             zooming a focused field. */}
-        <div className="relative max-w-88 min-w-40 flex-1">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            placeholder="Пошук за ПІБ, email, ORCID..."
-            defaultValue={q}
-            onChange={(e) => handleSearch(e.target.value)}
-            aria-label="Пошук"
-            className="pl-9"
-          />
-        </div>
+        <SearchInput
+          className="max-w-88 min-w-40 flex-1"
+          placeholder="Пошук за ПІБ, email, ORCID..."
+          defaultValue={q}
+          onChange={(e) => handleSearch(e.target.value)}
+          aria-label="Пошук"
+        />
 
         {/* **Every select below carries a width, and it is the width of its OWN
             longest row** — placeholder, «всі …» and every option measured, then
@@ -300,9 +283,7 @@ export function StaffFilters({
           value={position || undefined}
           onValueChange={(v) => {
             // Written under its new name, the old one dropped with it
-            navigate(
-              `${pathname}?${buildParams({ position: v === '__all__' ? undefined : v, rank: undefined })}`
-            );
+            navigate(hrefWith({ position: v === '__all__' ? undefined : v, rank: undefined }));
           }}
         >
           <SelectTrigger className="w-44">

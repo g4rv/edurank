@@ -589,7 +589,7 @@
    Kept here rather than inline in the components for the same reason `.glass`
    is: these are surface definitions, and the dark variant of each has to sit
    next to the light one or the two drift apart. The components in
-   `components/aurora/` compose these and own only layout and behaviour.
+   `components/ui/` compose these and own only layout and behaviour.
    ══════════════════════════════════════════════════════════════════════════ */
 
 @layer components {

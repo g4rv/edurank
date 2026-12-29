@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { cancelSaving, savePhase, subscribeSaving } from '@/lib/files/pending-upload';
 
 /**

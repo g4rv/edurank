@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { RATING_CRUMBS } from '@/components/rating/section-header';
 

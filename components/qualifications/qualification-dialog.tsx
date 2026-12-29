@@ -15,8 +15,8 @@ import {
   discardQualificationUpload,
   presignQualificationUpload,
 } from '@/app/(dashboard)/qualifications/file-actions';
-import { Button } from '@/components/aurora/ui/button';
-import { DateInput } from '@/components/aurora/ui/date-input';
+import { Button } from '@/components/ui/button';
+import { DateInput } from '@/components/ui/date-input';
 import {
   Dialog,
   DialogBody,
@@ -26,16 +26,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
-import { Input } from '@/components/aurora/ui/input';
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { SegmentedControl } from '@/components/aurora/ui/segmented-control';
+} from '@/components/ui/select';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { FormField } from '@/components/ui/form-field';
 import { RequiredFields } from '@/components/ui/required-fields';
 import { DialogProblem } from '@/components/science/dialog-problem';

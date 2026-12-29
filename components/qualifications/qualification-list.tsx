@@ -1,6 +1,6 @@
 import { ExternalLink, FileText } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Card, EmptyState } from '@/components/aurora/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Card, EmptyState } from '@/components/ui/card';
 import { DeleteQualificationButton } from '@/components/qualifications/delete-qualification-button';
 import { QualificationDialog } from '@/components/qualifications/qualification-dialog';
 import { QualificationFileButton } from '@/components/qualifications/qualification-file-button';

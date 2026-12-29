@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 
 export default function ModerationLoading() {
   return (
@@ -14,14 +15,14 @@ export default function ModerationLoading() {
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-8 w-80" />
       </div>
-      <div className="divide-y rounded-xl border bg-card">
+      <Card padding="none" className="divide-y">
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="space-y-2 px-5 py-3">
             <Skeleton className="h-4 w-64" />
             <Skeleton className="h-4 w-full" />
           </div>
         ))}
-      </div>
+      </Card>
     </div>
   );
 }

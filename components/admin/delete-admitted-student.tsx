@@ -13,8 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { STUDENT_FUNDING_LABELS, STUDY_FORM_LABELS } from '@/lib/labels';
 import { formatBonus } from '@/lib/stake/units';
 import type { AdmittedStudentRow } from '@/lib/queries/list-admitted-students';
@@ -23,6 +23,7 @@ import {
   deleteAdmittedStudent,
   type Claimant,
 } from '@/app/(dashboard)/admin/students/actions';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * Removing one здобувач, and every claim that names them.
@@ -104,7 +105,7 @@ export function DeleteAdmittedStudent({ student }: { student: AdmittedStudentRow
                 // Amber is the project's «needs attention», and this is a status
                 // indicator rather than decoration — the one place off the chart
                 // palette where a hue is allowed.
-                <div className="rounded-lg border border-warning/40 bg-warning-surface p-3 text-warning">
+                <Notice tone="warn">
                   <p className="font-medium">
                     Цього здобувача вже заявили. Їхні заявки буде видалено разом із ним.
                   </p>
@@ -118,7 +119,7 @@ export function DeleteAdmittedStudent({ student }: { student: AdmittedStudentRow
                       </li>
                     ))}
                   </ul>
-                </div>
+                </Notice>
               )}
             </div>
           </AlertDialogDescription>

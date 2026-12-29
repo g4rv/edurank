@@ -8,8 +8,8 @@ import { useForm, Controller, useWatch } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
 import {
   Select,
@@ -17,7 +17,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import {
   Combobox,
   ComboboxContent,
@@ -25,7 +25,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import { normaliseDepartmentName } from '@/lib/specialities/departments';
 import { departmentSchema, type DepartmentSchema } from '@/validations/department';
 import type { DepartmentActionState } from '@/app/(dashboard)/departments/actions';
@@ -144,7 +144,7 @@ export function DepartmentForm({
   return (
     <RequiredFields schema={departmentSchema}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className={cn('space-y-4', !flat && 'rounded-xl border bg-card p-5')}>
+        <div className={cn('space-y-4', !flat && 'rounded-xl border bg-card p-5 shadow-card')}>
           <FormField htmlFor="name" label="Назва" error={errors.name}>
             <Input id="name" disabled={isPending} {...register('name')} />
             {unknownName && !errors.name && (

@@ -7,11 +7,11 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { toast } from 'sonner';
 import { FieldGroup } from '@/components/ui/field';
 import { FormField } from '@/components/ui/form-field';
-import { Button } from '@/components/aurora/ui/button';
-import { EmailInput } from '@/components/aurora/ui/email-input';
+import { Button } from '@/components/ui/button';
+import { EmailInput } from '@/components/ui/email-input';
 import { forgotPasswordSchema, type ForgotPasswordSchema } from '@/validations/account';
 import { RequiredFields } from '@/components/ui/required-fields';
-import { Logo } from '@/components/aurora/logo';
+import { Logo } from '@/components/logo';
 import { requestPasswordReset } from './actions';
 
 export default function ForgotPasswordPage() {

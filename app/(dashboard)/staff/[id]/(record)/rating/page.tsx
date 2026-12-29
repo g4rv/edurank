@@ -18,7 +18,7 @@ import {
 } from '@/lib/rating/achievement-rows';
 import { adminFreezeNote } from '@/lib/kharakterystyka/freeze';
 import { isFreezeExempt, loadFreezeSettings } from '@/lib/freeze/state';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { FrozenNote } from '@/components/kharakterystyka/frozen-note';
 import { RatingTable } from '@/components/rating/rating-table';
 import { EmptyRowsSwitch } from '@/components/rating/rating-view';

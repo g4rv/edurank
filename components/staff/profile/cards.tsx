@@ -12,7 +12,7 @@ import { degreesOf } from '@/lib/staff/academic';
 import { SCAN_MISSING_MESSAGE } from '@/components/staff/academic-form-values';
 import { formatStake } from '@/lib/stake/units';
 import { OrcidField } from '@/components/profile/orcid-field';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { Fields, Field, MaybeField, PositionEntry, ProfileLink } from './primitives';
 import { CertificateView } from './certificate-view';
 import { DiplomaFileButton } from './diploma-file-button';

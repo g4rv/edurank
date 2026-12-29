@@ -3,9 +3,10 @@ import { auth } from '@/lib/auth';
 import { activeYear } from '@/lib/queries/get-active-template';
 import { listYearCheck } from '@/lib/queries/list-kharakterystyka-year-check';
 import { windowFor } from '@/lib/kharakterystyka/positions';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { LinkTabs } from '@/components/aurora/ui/link-tabs';
+import { EmptyState } from '@/components/ui/card';
+import { LinkTabs } from '@/components/ui/link-tabs';
 import { YearCheckList } from '@/components/admin/kharakterystyka-year-check';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * «Перевірка років публікацій» (owner, 2026-11-12) — the Характеристика lists
@@ -39,7 +40,7 @@ export default async function KharakterystykaCheckPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Перевірка років публікацій</h1>
+        <PageTitle>Перевірка років публікацій</PageTitle>
         <p className="mt-0.5 max-w-3xl text-sm text-foreground-soft">
           Характеристика враховує лише п’ять років: {window.from}–{window.to}, і кожну роботу один
           раз. «Підозрілі» — записи, у бібліографічному описі яких названо рік публікації до{' '}

@@ -36,27 +36,23 @@ import { cn } from '@/lib/utils';
  * caller — §11: «one caller means it is not shared yet». The claims table on
  * «Мої залучені здобувачі» is the second, so it moves, and the first caller is
  * repointed in the same commit. Moving it alone is how three `Card`s happened.
- *
- * **Seven more pills are still hand-written** — `staff-table`, `rating-table`,
- * `kharakterystyka-table`, `account-card`, `moderation-list`,
- * `achievements-list`, `distribution-grid`, `department-pools`. They are not
- * converted here on purpose: rewriting nine screens is a different job from
- * redesigning one, and each is easiest to check while that screen is being
- * redrawn. This is where they land as that happens.
  */
+export type BadgeTone = 'brand' | 'muted' | 'warn' | 'ok' | 'destructive';
+
 export function Badge({
   tone,
   className,
   children,
-}: {
-  tone: 'brand' | 'muted' | 'warn' | 'ok' | 'destructive';
-  className?: string;
-  children: React.ReactNode;
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement> & {
+  tone: BadgeTone;
 }) {
   return (
     <span
+      {...props}
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+        // `gap-1` for the badges that carry an icon before the word.
+        'inline-flex w-fit shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
         tone === 'brand' && 'bg-brand/10 text-brand-strong',
         tone === 'muted' && 'bg-muted text-muted-foreground',
         tone === 'warn' && 'bg-warning-surface text-warning',

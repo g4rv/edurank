@@ -12,16 +12,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
-import { FileInput } from '@/components/aurora/ui/file-input';
-import { Input } from '@/components/aurora/ui/input';
+import { FileInput } from '@/components/ui/file-input';
+import { Input } from '@/components/ui/input';
 import { UK } from '@/lib/plural';
 import {
   importAdmittedStudents,
   type ImportReport,
 } from '@/app/(dashboard)/admin/students/actions';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * «Імпортувати наказ» — the деканат's spreadsheet, in two steps.
@@ -156,7 +157,7 @@ export function ImportAdmittedStudents({ defaultYear }: { defaultYear: number })
           )}
 
           {failed && (
-            <div className="max-h-56 overflow-y-auto rounded-lg border border-error/40 bg-error/5 p-3 text-sm">
+            <Notice tone="error" className="max-h-56 overflow-y-auto">
               <p className="font-medium text-error">
                 Нічого не імпортовано. Виправте файл і спробуйте ще раз.
               </p>
@@ -168,7 +169,7 @@ export function ImportAdmittedStudents({ defaultYear }: { defaultYear: number })
               {report.problems.length > 25 && (
                 <p className="mt-2 text-muted-foreground">…і ще {report.problems.length - 25}</p>
               )}
-            </div>
+            </Notice>
           )}
         </div>
 

@@ -2,14 +2,14 @@
 
 import { CopyButton } from '@/components/ui/copy-button';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
-import { cn } from '@/lib/utils';
 import { ROLE_LABELS, STAFF_POSITION_LABELS } from '@/lib/labels';
 import { degreeName } from '@/lib/staff/academic-options';
 import type { AcademicTitle } from '@/lib/generated/prisma/client';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import type { StaffListItem } from '@/lib/queries/list-staff';
 import { formatStakeValue } from '@/lib/stake/units';
+import { Badge } from '@/components/ui/badge';
 
 function fullName(s: Pick<TableStaffItem, 'lastName' | 'firstName' | 'patronymic'>) {
   return `${s.lastName} ${s.firstName} ${s.patronymic}`;
@@ -30,10 +30,18 @@ function fullName(s: Pick<TableStaffItem, 'lastName' | 'firstName' | 'patronymic
  *
  * Every width is an even number of pixels — §4 of `docs/aurora.md`.
  */
-const NAME_COLUMN = '24rem'; // 384px — a long ПІБ plus its НПП badge
-const EMAIL_COLUMN = '21rem'; // 336px — every real @uhsp.edu.ua address, unwrapped
-const RANK_COLUMN = '10rem';
-const ROLE_COLUMN = '9rem';
+/**
+ * The name, with the email on a line under it (2026-12-29). The email had a
+ * 21rem column of its own, and the table needed 86rem — a 1280px screen showed
+ * a third of «Посада» and hid «Роль» and «Ставка» behind a sideways scroll.
+ * The address belongs to the person, so it sits with the name; 22rem fits the
+ * longest ПІБ with its badge and every real @uhsp.edu.ua address unwrapped.
+ */
+const NAME_COLUMN = '22rem';
+// «Вчене звання доцента» on one line, so the посада stack is three short lines
+// rather than five wrapped ones; «Роль» gives the room — «Користувач» is 75px.
+const RANK_COLUMN = '13rem';
+const ROLE_COLUMN = '7rem';
 const STAKE_COLUMN = '6rem'; // «СТАВКА» is what sets this, not «0,00»
 
 /**
@@ -44,11 +52,11 @@ const STAKE_COLUMN = '6rem'; // «СТАВКА» is what sets this, not «0,00»
  * its text paints over the column beside it. `minWidth` on the `Table` is what
  * stops that; this is the floor it is built from.
  */
-const DEPARTMENT_FLOOR = '16rem';
+const DEPARTMENT_FLOOR = '14rem';
 
 const MIN_WIDTH = {
-  admin: `calc(${NAME_COLUMN} + ${EMAIL_COLUMN} + ${DEPARTMENT_FLOOR} + ${RANK_COLUMN} + ${ROLE_COLUMN} + ${STAKE_COLUMN})`,
-  editor: `calc(${NAME_COLUMN} + ${EMAIL_COLUMN} + ${DEPARTMENT_FLOOR} + ${RANK_COLUMN})`,
+  admin: `calc(${NAME_COLUMN} + ${DEPARTMENT_FLOOR} + ${RANK_COLUMN} + ${ROLE_COLUMN} + ${STAKE_COLUMN})`,
+  editor: `calc(${NAME_COLUMN} + ${DEPARTMENT_FLOOR} + ${RANK_COLUMN})`,
 } as const;
 
 type TableStaffItem = Omit<StaffListItem, 'employmentRate'> & { employmentRate?: number | null };
@@ -84,8 +92,8 @@ type Props = {
 
 export function StaffTable({ staff, head, isAdmin, footer, fill }: Props) {
   const columns = isAdmin
-    ? [NAME_COLUMN, EMAIL_COLUMN, null, RANK_COLUMN, ROLE_COLUMN, STAKE_COLUMN]
-    : [NAME_COLUMN, EMAIL_COLUMN, null, RANK_COLUMN];
+    ? [NAME_COLUMN, null, RANK_COLUMN, ROLE_COLUMN, STAKE_COLUMN]
+    : [NAME_COLUMN, null, RANK_COLUMN];
 
   if (staff.length === 0) {
     return <EmptyState>Записів не знайдено</EmptyState>;
@@ -137,58 +145,34 @@ export function StaffTable({ staff, head, isAdmin, footer, fill }: Props) {
                         same three letters down every row (owner, 2026-09-21).
                         On the name it is an attribute of the person, which is
                         what it always was. */}
-                    <span
-                      className={cn(
-                        'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                        member.isNpp
-                          ? 'bg-brand/10 text-brand-strong'
-                          : 'bg-muted text-muted-foreground'
-                      )}
-                    >
+                    <Badge tone={member.isNpp ? 'brand' : 'muted'}>
                       {member.isNpp ? 'НПП' : 'Адм.'}
-                    </span>
-                    {member.isExternalPartTimer && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                        Зовнішній сумісник
-                      </span>
-                    )}
+                    </Badge>
+                    {member.isExternalPartTimer && <Badge tone="warn">Зовнішній сумісник</Badge>}
                     {/* Only ever shown in the archive view, where every row
                         carries it — but the name is where a reader looks first,
                         and «архів» is the one thing that changes how the rest
                         of the row reads. */}
-                    {member.archivedAt && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        Архів
-                      </span>
-                    )}
+                    {member.archivedAt && <Badge tone="muted">Архів</Badge>}
                     {/* Shown to every viewer (owner, 2026-10-12): who has not
                         come in yet is something an editor or a head can act on
                         by asking, not just ADMIN by inviting. */}
-                    {member.isActivated === false && (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                        Не активований
-                      </span>
-                    )}
+                    {member.isActivated === false && <Badge tone="warn">Не активований</Badge>}
                   </>
+                }
+                below={
+                  // Ink, like every other cell: §4 of `docs/aurora.md` gives
+                  // `--muted-foreground` to meta that is glanced at, and an
+                  // address is data somebody reads and copies. `items-center`
+                  // because the copy button is taller than the line.
+                  <span className="inline-flex items-center gap-0.5">
+                    <span className="break-all">{member.email}</span>
+                    <CopyButton value={member.email} what="email" />
+                  </span>
                 }
               >
                 {fullName(member)}
               </RowLinkCell>
-
-              <TableCell>
-                {/* `items-center`, not `items-start`. The copy button is taller
-                    than the line it sits beside, so top-aligned the two shared
-                    an upper edge and the icon rode above the address (owner,
-                    2026-09-21) — the eye lines up centres, not tops.
-
-                    Ink, like every other cell: §4 of `docs/aurora.md` gives
-                    `--muted-foreground` to meta that is glanced at, and an
-                    address is data somebody reads and copies. */}
-                <span className="inline-flex items-center gap-0.5">
-                  <span className="break-all">{member.email}</span>
-                  <CopyButton value={member.email} what="email" />
-                </span>
-              </TableCell>
 
               <TableCell>
                 {/* **Both lines are the same size**, and that is the point

@@ -6,14 +6,14 @@ import { listMyDepartments } from '@/lib/queries/list-my-department';
 import { deanOf } from '@/lib/queries/scope';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { getDepartmentsKnpp } from '@/lib/queries/get-department-knpp';
-import { ACADEMIC_RANK_LABELS, SCIENTIFIC_DEGREE_LABELS } from '@/lib/labels';
+import { rankAndDegree } from '@/lib/labels';
 import { KnppSummary } from '@/components/kharakterystyka/knpp-summary';
 import { Scale, UserPlus } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { DownloadButton } from '@/components/ui/download-button';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { cn } from '@/lib/utils';
@@ -270,14 +270,7 @@ function StaffTable({
             >
               {person.name}
             </RowLinkCell>
-            <TableCell>
-              {[
-                person.academicRank && ACADEMIC_RANK_LABELS[person.academicRank],
-                person.scientificDegree && SCIENTIFIC_DEGREE_LABELS[person.scientificDegree],
-              ]
-                .filter(Boolean)
-                .join(', ') || '—'}
-            </TableCell>
+            <TableCell>{rankAndDegree(person)}</TableCell>
             <TableCell numeric align="center" className="font-semibold">
               {person.total}
             </TableCell>

@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Search, X } from 'lucide-react';
-import { Input } from '@/components/aurora/ui/input';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { DepartmentSelect } from '@/components/department-select';
 import { planListHref, type PlanListParams } from '@/lib/science/list-params';
 import { PLAN_STATES, PLAN_STATE_LABELS } from '@/lib/science/plan-rows';

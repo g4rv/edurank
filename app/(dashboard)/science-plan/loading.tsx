@@ -1,7 +1,8 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { ToolbarGroup, ToolbarRow } from '@/components/staff/record-toolbar';
+import { PageTitle } from '@/components/ui/page-title';
 
 const CRUMBS = [{ label: 'Особисте' }, { label: 'Планування наукової роботи' }];
 
@@ -27,7 +28,7 @@ export default function SciencePlanLoading() {
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+            <PageTitle>Наукова робота</PageTitle>
             <Skeleton className="mt-1.5 h-4 w-72" />
           </div>
           {/* «Заплановано» and «Виконано» at their `text-lg` line height, and

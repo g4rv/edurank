@@ -2,11 +2,12 @@ import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Badge } from '@/components/aurora/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { WorkTypeList, type WorkTypeRow } from '@/components/science/admin/work-type-list';
 import { parseTypeSpecs } from '@/validations/activity-type-spec';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
 import type { ScoringSpec } from '@/lib/specs/scoring';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * ADMIN's Додаток III catalogue for one навчальний рік — the editor Task 13
@@ -108,9 +109,7 @@ export default async function ScienceWorkTypesPage({
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">
-          Додаток III · {template.academicYear}
-        </h1>
+        <PageTitle>Додаток III · {template.academicYear}</PageTitle>
         <Badge tone={template.status === 'OPEN' ? 'ok' : 'muted'}>
           {template.status === 'OPEN' ? 'Відкритий' : 'Закритий'}
         </Badge>

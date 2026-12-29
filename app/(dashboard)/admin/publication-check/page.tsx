@@ -2,10 +2,11 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { activeYear } from '@/lib/queries/get-active-template';
 import { listPublicationCheck } from '@/lib/queries/list-publication-check';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { LinkTabs } from '@/components/aurora/ui/link-tabs';
+import { EmptyState } from '@/components/ui/card';
+import { LinkTabs } from '@/components/ui/link-tabs';
 import { PublicationCheckList, type Mode } from '@/components/admin/publication-check-list';
 import { KYIV } from '@/lib/kyiv-time';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * «Роки публікацій у рейтингу» (owner, 2026-12-03; rebuilt on the check of
@@ -57,7 +58,7 @@ export default async function PublicationCheckPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Роки публікацій у рейтингу {year}</h1>
+        <PageTitle>Роки публікацій у рейтингу {year}</PageTitle>
         <div className="mt-0.5 max-w-3xl space-y-1.5 text-sm text-foreground-soft">
           <p>
             Рейтинг {year} враховує праці {year} року. Кожен бібліографічний опис розділу 3

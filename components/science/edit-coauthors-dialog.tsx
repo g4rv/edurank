@@ -6,7 +6,7 @@ import { Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateCoauthors } from '@/app/(dashboard)/science-plan/record-actions';
 import { attempt } from '@/lib/science/attempt';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogBody,
@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { CoauthorsField } from '@/components/science/coauthors-field';
 import { DialogProblem } from '@/components/science/dialog-problem';
 import { formatHours } from '@/lib/science/hours';

@@ -12,8 +12,8 @@ import {
 import { parseSortDir } from '@/lib/queries/sort';
 import { getEditorEntityPermissions } from '@/lib/queries/get-editor-permissions';
 import { getSpecialityOwnerNames } from '@/lib/queries/get-speciality-departments';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { ListHeader } from '@/components/ui/list-header';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { DepartmentTable } from '@/components/department/department-table';
 import { CreateDepartmentDialog } from '@/components/department/create-department-dialog';
 import { UK } from '@/lib/plural';

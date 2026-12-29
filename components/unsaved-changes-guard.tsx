@@ -11,7 +11,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import { leavingTo } from '@/lib/forms/leave-guard';
 
 /**

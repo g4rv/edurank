@@ -8,10 +8,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Switch } from '@/components/ui/switch';
 import { divisionSchema, type DivisionSchema } from '@/validations/division';
 import type { DivisionActionState } from '@/app/(dashboard)/divisions/actions';
 import { RequiredFields } from '@/components/ui/required-fields';
@@ -87,7 +87,7 @@ export function DivisionForm({
   return (
     <RequiredFields schema={divisionSchema}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className={cn('space-y-5', !flat && 'rounded-xl border bg-card p-5')}>
+        <div className={cn('space-y-5', !flat && 'rounded-xl border bg-card p-5 shadow-card')}>
           <FormField htmlFor="name" label="Назва" error={errors.name}>
             <Input id="name" disabled={isPending} {...register('name')} />
           </FormField>

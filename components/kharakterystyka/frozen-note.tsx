@@ -1,4 +1,5 @@
 import { Lock } from 'lucide-react';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * The strip above a read-only Характеристика or a rating section with closed
@@ -8,11 +9,11 @@ import { Lock } from 'lucide-react';
  */
 export function FrozenNote({ children }: { children: React.ReactNode }) {
   return (
-    <div role="note" className="rounded-lg border bg-warning-surface px-4 py-3">
+    <Notice role="note" tone="warn">
       <p className="text-warning-strong flex items-start gap-2 font-medium">
         <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
         {children}
       </p>
-    </div>
+    </Notice>
   );
 }

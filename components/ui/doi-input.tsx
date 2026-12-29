@@ -4,25 +4,33 @@ import { forwardRef, useState } from 'react';
 import { Check, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { doiState, doiUrl, normalizeDoi } from '@/lib/doi';
+import { fieldSurface, type FieldSize } from './field-surface';
 
 /**
- * DOI field. Uncontrolled like IsbnInput and PassInput so `{...register(name)}`
- * keeps working; the mirrored state only drives the hint.
+ * «Аврора»'s DOI field — a drop-in replacement for `components/ui/doi-input`.
  *
- * A pasted doi.org link is accepted as-is — normalizeDoi strips the resolver
- * prefix when the value is read, so the user never has to edit what they
- * copied out of the publisher's page.
+ * Uncontrolled like `IsbnInput`, so `{...register(name)}` keeps working.
+ * A pasted doi.org link is accepted as-is: `normalizeDoi` strips the resolver
+ * prefix when the value is read, so nobody has to edit what they copied out of
+ * the publisher's page.
  *
- * Because a DOI has no check digit, a valid shape proves very little. The one
+ * Because a DOI has no check digit, a valid SHAPE proves very little. The one
  * useful thing the form can offer is a link that opens the paper, so the person
  * entering it — or the ННВ moderator reading it later — can confirm in a click.
+ * That link is the reason this control is a stack and not just an input, and it
+ * takes `--brand` here: `docs/aurora.md` §3 puts a link in the accent, and this
+ * one is an invitation to leave the form, which is worth marking.
  */
 const DoiInput = forwardRef<
   HTMLInputElement,
-  Omit<React.ComponentProps<'input'>, 'type'> & { defaultValue?: string }
->(({ className, onChange, defaultValue, ...props }, ref) => {
+  Omit<React.ComponentProps<'input'>, 'type' | 'size'> & {
+    defaultValue?: string;
+    size?: FieldSize;
+  }
+>(({ className, onChange, defaultValue, size = 'default', ...props }, ref) => {
   const [value, setValue] = useState(typeof defaultValue === 'string' ? defaultValue : '');
   const state = doiState(value);
+  const lg = size === 'lg';
 
   return (
     <div className="space-y-1">
@@ -42,12 +50,18 @@ const DoiInput = forwardRef<
             onChange?.(e);
           }}
           className={cn(
-            'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 pr-9 font-mono text-base transition-colors outline-none placeholder:font-sans focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80',
+            fieldSurface(size, 'font-mono placeholder:font-sans'),
+            lg ? 'pr-11' : 'pr-9',
             className
           )}
         />
         {state === 'valid' && (
-          <span className="absolute inset-y-0 right-0 flex items-center px-2.5 text-success">
+          <span
+            className={cn(
+              'absolute inset-y-0 right-0 flex items-center text-success',
+              lg ? 'px-3.5' : 'px-2.5'
+            )}
+          >
             <Check className="size-4" />
           </span>
         )}
@@ -58,7 +72,7 @@ const DoiInput = forwardRef<
           href={doiUrl(value)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+          className="inline-flex items-center gap-1 text-xs text-brand underline-offset-4 transition-colors hover:text-brand-strong hover:underline"
         >
           Відкрити {normalizeDoi(value)}
           <ExternalLink className="size-3" />

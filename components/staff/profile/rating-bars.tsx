@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { SECTION_TITLES } from '@/lib/rating/activity-types';
+import { Card, CardTitle } from '@/components/ui/card';
 
 /**
  * The year's score, section by section, as bars rather than tiles.
@@ -36,11 +37,9 @@ export function RatingBars({
   const peak = Math.max(...sections, 1);
 
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-card">
+    <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">
-          Рейтинг — {year} рік
-        </h2>
+        <CardTitle>Рейтинг — {year} рік</CardTitle>
         {href && linkLabel && (
           <Link
             href={href}
@@ -82,6 +81,6 @@ export function RatingBars({
           {total.toLocaleString('uk-UA')}
         </span>
       </div>
-    </div>
+    </Card>
   );
 }

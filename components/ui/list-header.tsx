@@ -1,5 +1,6 @@
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * A list screen's header — the title, the count, the actions and, when there
@@ -77,15 +78,16 @@ export function ListHeader({
             inline && 'flex flex-wrap items-baseline gap-x-3 gap-y-1'
           )}
         >
-          {typeof title === 'string' ? (
-            <h1 className="text-2xl font-semibold tracking-[-0.01em]">{title}</h1>
-          ) : (
-            title
-          )}
+          {typeof title === 'string' ? <PageTitle>{title}</PageTitle> : title}
           <div className={cn('text-sm text-foreground-soft', !inline && 'mt-0.5')}>{subtitle}</div>
         </div>
 
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {/* Wraps: on a phone `/staff`'s four buttons are wider than the screen,
+            and unwrapped they pushed the whole page sideways. `max-w-full`
+            lets the row shrink to the card and break onto a second line. */}
+        {actions && (
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
       </div>
 
       {filters && <div className="border-t px-5 py-3">{filters}</div>}

@@ -8,7 +8,7 @@ import {
   type UseFormRegister,
   type UseFormSetValue,
 } from 'react-hook-form';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { CARD_TITLES } from '@/components/staff/profile/cards';
 import { FormField } from '@/components/ui/form-field';
 import { WorkplacesField } from '@/components/staff/workplaces-field';
@@ -18,18 +18,18 @@ import { FieldGroup } from '@/components/ui/field';
 // `OrcidInput` hardcoded `h-9`, and the select had its own — so «Телефон» stood
 // 4px taller than «Тип» beside it and the rows never lined up (owner,
 // 2026-09-07). All of these take their size from `fieldSurface()`.
-import { Input } from '@/components/aurora/ui/input';
-import { TelInput } from '@/components/aurora/ui/tel-input';
-import { OrcidInput } from '@/components/aurora/ui/orcid-input';
-import { EmailInput } from '@/components/aurora/ui/email-input';
+import { Input } from '@/components/ui/input';
+import { TelInput } from '@/components/ui/tel-input';
+import { OrcidInput } from '@/components/ui/orcid-input';
+import { EmailInput } from '@/components/ui/email-input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Switch } from '@/components/aurora/ui/switch';
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { RatingFieldHint } from '@/components/staff/rating-field-hint';
 import { CitationNoLinkNote } from '@/components/staff/citation-note';
 import { AcademicCard, EducationCard, FIELD_ROW } from '@/components/staff/academic-fields';

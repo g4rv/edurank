@@ -12,15 +12,15 @@ import {
 } from '@/app/(dashboard)/achievements/file-actions';
 import { hashFile, type FileUploader } from '@/components/science/evidence-file-field';
 import { saveWithUploads, withPlaceholders } from '@/lib/files/pending-upload';
-import { Button } from '@/components/aurora/ui/button';
-import { Label } from '@/components/aurora/ui/label';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogBody,
@@ -30,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import { evidenceDefaults, type EvidenceField } from '@/lib/rating/evidence-fields';
 import type { ScoringSpec } from '@/lib/rating/scoring';

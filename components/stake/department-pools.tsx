@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Input } from '@/components/aurora/ui/input';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { formatStake } from '@/lib/stake/units';
-import { DataTable } from '@/components/ui/data-table';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { CellLink } from '@/components/ui/cell-link';
 import { StakeTermHint } from '@/components/stake/stake-term-hint';
 import { setBonusPool, setDepartmentStake } from '@/app/(dashboard)/admin/stakes/actions';
@@ -36,50 +37,49 @@ export function DepartmentPools({
   canEdit: boolean;
 }) {
   return (
-    // `DataTable fill` — the pattern every other list in this app already uses,
-    // and which this table should have used from the start. It keeps the
-    // headings in place while the rows scroll, and it does it without the
-    // hairline that a hand-rolled sticky `<thead>` leaves: the shared component
-    // draws column rules with `border-r` per cell instead of `border` on every
-    // cell, so there is no collapsed border for a row to show through.
+    // The shared `Table` with `fill`: the headings stay in place while the rows
+    // scroll inside the card.
     //
     // Ten rows tall. Thirty-five кафедри ran the page past two screens and
     // buried the position settings underneath it — an ADMIN had no way of
     // knowing they were there (owner, 2026-08-17).
-    <div className="flex h-[567px] min-h-0 flex-col">
-      <DataTable fill className="table-fixed">
-        <thead>
-          <tr className="text-left">
-            <th className="px-3 py-2 font-medium text-muted-foreground">Кафедра</th>
-            <th className="w-20 px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground">
+    <div className="flex h-[568px] min-h-0 flex-col">
+      <Table
+        columns={[null, '5rem', '10rem', '10rem', '9rem']}
+        fill
+        head={
+          <TableRow>
+            <TableHead>Кафедра</TableHead>
+            <TableHead numeric className="whitespace-nowrap">
               НПП
-            </th>
-            <th className="w-40 px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground">
+            </TableHead>
+            <TableHead numeric className="whitespace-nowrap">
               <span className="inline-flex items-center gap-1">
                 Основний фонд
                 <StakeTermHint term="kst" />
               </span>
-            </th>
-            <th className="w-40 px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground">
+            </TableHead>
+            <TableHead numeric className="whitespace-nowrap">
               <span className="inline-flex items-center gap-1">
                 Бонусний фонд
                 <StakeTermHint term="bonusPool" />
               </span>
-            </th>
-            <th className="w-36 px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground">
+            </TableHead>
+            <TableHead numeric className="whitespace-nowrap">
               <span className="inline-flex items-center gap-1">
                 Залишок
                 <StakeTermHint term="remaining" />
               </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        }
+      >
+        <TableBody>
           {rows.map((row) => (
             <PoolRow key={row.id} row={row} year={year} canEdit={canEdit} />
           ))}
-        </tbody>
-      </DataTable>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -153,7 +153,7 @@ function PoolRow({
 
   return (
     <>
-      <tr className="transition-colors hover:bg-muted/20">
+      <TableRow hoverable>
         {/* The same treatment every other list in the app gives a row link —
             `CellLink`, the arrow saying which text opens something without
             having to be hunted for. A separate chevron column stood here and
@@ -163,7 +163,7 @@ function PoolRow({
             copy of the absolute-overlay trick `RowLinkCell` used to use, with
             the same two costs: the кафедра name could not be selected, and the
             empty half of the cell navigated. See `row-link-cell.tsx`. */}
-        <td className="px-3 py-2">
+        <TableCell>
           <CellLink href={`/stakes/${row.id}`} className="font-medium">
             {row.name}
           </CellLink>
@@ -179,9 +179,9 @@ function PoolRow({
               Outside the link on purpose — inside it, the pill picked up the
               hover underline as if it were a second destination. */}
           {overspent && (
-            <span className="ml-2 inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
+            <Badge tone="warn" className="ml-2">
               Перевитрачено
-            </span>
+            </Badge>
           )}
           {/* How much of this кафедра is a DECISION and how much is still the
               формула's proposal.
@@ -203,16 +203,16 @@ function PoolRow({
               «Залишок» and can mislead nobody, and badging all 28 of them would
               bury the ones that matter. */}
           {row.kstHundredths !== null && row.unsavedCount > 0 && (
-            <span className="ml-2 inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning">
+            <Badge tone="warn" className="ml-2 whitespace-nowrap">
               Збережено: {Math.max(0, row.headcount - row.unsavedCount)} з {row.headcount} НПП
-            </span>
+            </Badge>
           )}
           <span className="block text-xs text-muted-foreground">{row.faculty}</span>
-        </td>
+        </TableCell>
 
-        <td className="px-3 py-2 text-right tabular-nums">{row.headcount}</td>
+        <TableCell numeric>{row.headcount}</TableCell>
 
-        <td className="px-3 py-2 text-right">
+        <TableCell align="right">
           {canEdit ? (
             <Input
               value={kst}
@@ -237,9 +237,9 @@ function PoolRow({
               {row.kstHundredths === null ? '—' : formatStake(row.kstHundredths)}
             </span>
           )}
-        </td>
+        </TableCell>
 
-        <td className="px-3 py-2 text-right">
+        <TableCell align="right">
           {canEdit ? (
             <Input
               value={bonus}
@@ -265,16 +265,14 @@ function PoolRow({
               {row.bonusPoolHundredths === null ? '—' : formatStake(row.bonusPoolHundredths)}
             </span>
           )}
-        </td>
+        </TableCell>
 
         {/* One number, both pools. The split is on hover: a проректор scanning
             thirty-one rows wants «скільки лишилось», and only stops on the ones
             where the answer is surprising. */}
-        <td
-          className={cn(
-            'border border-border px-3 py-2 text-right font-medium tabular-nums',
-            overspent && 'text-error'
-          )}
+        <TableCell
+          numeric
+          className={cn('font-medium', overspent && 'text-error')}
           /* The breakdown, plus WHAT IT LEAVES OUT. This cell carries the
              explanation rather than the «Незбережено» pill, because the name
              cell above is covered by a row-wide link overlay and a `title`
@@ -294,15 +292,15 @@ function PoolRow({
           ) : (
             formatStake(row.remainingHundredths)
           )}
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
 
       {error && (
-        <tr>
-          <td colSpan={5} className="bg-error/5 px-3 py-1.5 text-xs text-error-strong">
+        <TableRow>
+          <TableCell colSpan={5} className="bg-error-surface py-1.5 text-xs text-error-strong">
             {row.name}: {error}
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       )}
     </>
   );

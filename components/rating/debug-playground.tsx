@@ -3,15 +3,15 @@
 import { useState } from 'react';
 import { useForm, type FieldValues, type Resolver } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Button } from '@/components/aurora/ui/button';
-import { Label } from '@/components/aurora/ui/label';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import { SECTION_TITLES } from '@/lib/rating/activity-types';
 import {
@@ -24,6 +24,7 @@ import { schemaForFields } from '@/validations/activity-evidence';
 import { computeScore, type ScoringSpec } from '@/lib/rating/scoring';
 import type { InputSource } from '@/lib/generated/prisma/client';
 import { RequiredFields } from '@/components/ui/required-fields';
+import { EmptyState, Card } from '@/components/ui/card';
 
 // One activity type as this service page needs it. Read from the DB row, so the
 // page always shows the forms the app is really using — including whatever an
@@ -59,16 +60,12 @@ export function RatingDebugPlayground({ types }: { types: DebugType[] }) {
   }
 
   if (types.length === 0) {
-    return (
-      <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-        Активний рейтинговий рік ще не налаштовано.
-      </div>
-    );
+    return <EmptyState>Активний рейтинговий рік ще не налаштовано.</EmptyState>;
   }
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="rounded-xl border bg-card p-5">
+      <Card>
         <div className="grid gap-4 sm:grid-cols-[2fr_3fr]">
           <div className="space-y-2">
             <Label htmlFor="debug-section">Розділ</Label>
@@ -104,7 +101,7 @@ export function RatingDebugPlayground({ types }: { types: DebugType[] }) {
             </Select>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* key remounts the form when the type changes */}
       {selected && <DebugForm key={selected.id} type={selected} />}
@@ -156,7 +153,7 @@ function DebugForm({ type }: { type: DebugType }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border bg-card p-5">
+      <Card>
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-foreground px-2.5 py-0.5 font-semibold text-background">
             {type.itemNumber}
@@ -180,13 +177,13 @@ function DebugForm({ type }: { type: DebugType }) {
           </p>
         )}
         <p className="mt-1 text-sm text-foreground-soft">Коефіцієнт: {type.coefficient}</p>
-      </div>
+      </Card>
 
       <RequiredFields schema={schema}>
         <form
           noValidate
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-xl border bg-card p-5"
+          className="rounded-xl border bg-card p-5 shadow-card"
         >
           <EvidenceFields
             fields={type.fields}
@@ -201,13 +198,11 @@ function DebugForm({ type }: { type: DebugType }) {
       </RequiredFields>
 
       {scoreError && (
-        <div className="rounded-xl border-2 border-error/30 bg-card p-5 text-sm text-error">
-          {scoreError}
-        </div>
+        <Card className="border-2 border-error/30 text-sm text-error">{scoreError}</Card>
       )}
 
       {result && (
-        <div className="rounded-xl border-2 border-brand/30 bg-card p-5 text-sm">
+        <Card className="border-2 border-brand/30 text-sm">
           <p>
             Обчислене значення: <span className="font-medium">{result.computedValue}</span>
           </p>
@@ -215,7 +210,7 @@ function DebugForm({ type }: { type: DebugType }) {
             Бали: <span className="text-base font-semibold">{result.score}</span>
           </p>
           {result.summary && <p className="mt-1 text-muted-foreground">{result.summary}</p>}
-        </div>
+        </Card>
       )}
     </div>
   );

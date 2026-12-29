@@ -1,6 +1,6 @@
-import { LinkTabs } from '@/components/aurora/ui/link-tabs';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { summarizeEvidence } from '@/lib/rating/evidence-fields';
 import { formatHours } from '@/lib/science/hours';

@@ -1,4 +1,5 @@
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * The page's title and what it is for, on a card.
@@ -21,7 +22,7 @@ import { Card } from '@/components/aurora/ui/card';
 export function StudentsHeader({ year }: { year?: number }) {
   return (
     <Card padding="compact">
-      <h1 className="text-2xl font-semibold tracking-[-0.01em]">Мої залучені здобувачі</h1>
+      <PageTitle>Мої залучені здобувачі</PageTitle>
       <p className="mt-1 max-w-3xl text-sm text-foreground-soft">
         {/* The year holds its own width while it loads, so the sentence does
             not reflow around it when the template answers. */}

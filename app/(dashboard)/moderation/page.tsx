@@ -14,6 +14,8 @@ import { summarizeEvidence, type EvidenceField } from '@/lib/rating/evidence-fie
 import { evidenceFieldsSpecSchema } from '@/validations/activity-type-spec';
 import { UK } from '@/lib/plural';
 import { KYIV } from '@/lib/kyiv-time';
+import { EmptyState } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 function fieldsOf(activityType: { evidenceFields: unknown }): readonly EvidenceField[] {
   const parsed = evidenceFieldsSpecSchema.safeParse(activityType.evidenceFields);
@@ -84,10 +86,8 @@ async function RatingSection({
   if (!selectedYear) {
     return (
       <section className={sectionClass(solo)}>
-        <h1 className="text-2xl font-semibold">Модерація рейтингу</h1>
-        <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-          Рейтинговий рік ще не налаштовано.
-        </div>
+        <PageTitle>Модерація рейтингу</PageTitle>
+        <EmptyState>Рейтинговий рік ще не налаштовано.</EmptyState>
       </section>
     );
   }
@@ -124,7 +124,7 @@ async function RatingSection({
     <section className={sectionClass(solo)}>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Модерація рейтингу</h1>
+          <PageTitle>Модерація рейтингу</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             Самозвіти НПП за {selectedYear} рік — {UK.submission(rows.length)}
           </p>

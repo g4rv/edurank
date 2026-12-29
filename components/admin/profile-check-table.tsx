@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge } from '@/components/aurora/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { ProfileCheckDetails } from '@/components/admin/profile-check-details';
 import {
   PLATFORM_LABELS,
@@ -11,6 +11,7 @@ import {
 } from '@/lib/profile-check/labels';
 import { PLATFORMS, type PlatformStatus } from '@/lib/profile-check/types';
 import type { ProfileCheckRow } from '@/lib/queries/list-profile-checks';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 
 const TONE: Record<PlatformStatus, 'ok' | 'warn' | 'destructive' | 'muted'> = {
   ok: 'ok',
@@ -31,56 +32,61 @@ export function ProfileCheckTable({ rows }: { rows: ProfileCheckRow[] }) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground uppercase">
-              <th className="px-4 py-2.5 font-medium">НПП</th>
-              <th className="px-4 py-2.5 font-medium">Кафедра</th>
-              {PLATFORMS.map((p) => (
-                <th key={p} className="px-4 py-2.5 font-medium">
-                  {PLATFORM_LABELS[p]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.staffId}
-                className="cursor-pointer border-b last:border-0 hover:bg-muted/50"
-                onClick={() => setOpenId(row.staffId)}
-              >
-                <td className="px-4 py-2.5 font-medium">{row.name}</td>
-                <td className="px-4 py-2.5 text-muted-foreground">{row.department ?? '—'}</td>
-                {PLATFORMS.map((p) => {
-                  const cell = row.cells[p];
-                  return (
-                    <td key={p} className="px-4 py-2.5">
-                      {cell ? (
-                        <span className="inline-flex items-center gap-2">
-                          <Badge tone={TONE[cell.status]} className="whitespace-nowrap">
-                            {PLATFORM_STATUS_LABELS[cell.status]}
-                          </Badge>
-                          {metricAll(cell.checks.find((c) => c.field === 'h_index')) !== null && (
-                            <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                              h {metricAll(cell.checks.find((c) => c.field === 'h_index'))}
-                            </span>
-                          )}
-                        </span>
-                      ) : (
-                        <Badge tone="muted" className="whitespace-nowrap">
-                          {emptyCellText(row.links[p])}
-                        </Badge>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
+      <Table
+        // Platform columns are as wide as their widest pill; name and кафедра
+        // share the rest equally.
+        columns={[null, null, ...PLATFORMS.map(() => '9.5rem')]}
+        minWidth="60rem"
+        // The page scrolls; a capped table would open a second scrollbar inside it.
+        containerClassName="max-h-none"
+        head={
+          <TableRow>
+            <TableHead>НПП</TableHead>
+            <TableHead>Кафедра</TableHead>
+            {PLATFORMS.map((p) => (
+              <TableHead key={p} className="px-3">
+                {PLATFORM_LABELS[p]}
+              </TableHead>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableRow>
+        }
+      >
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow
+              key={row.staffId}
+              hoverable
+              className="cursor-pointer"
+              onClick={() => setOpenId(row.staffId)}
+            >
+              <TableCell className="font-medium">{row.name}</TableCell>
+              <TableCell muted>{row.department ?? '—'}</TableCell>
+              {PLATFORMS.map((p) => {
+                const cell = row.cells[p];
+                const h = metricAll(cell?.checks.find((c) => c.field === 'h_index'));
+                return (
+                  <TableCell key={p} className="px-3">
+                    {cell ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Badge tone={TONE[cell.status]}>
+                          {PLATFORM_STATUS_LABELS[cell.status]}
+                        </Badge>
+                        {h !== null && (
+                          <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                            h {h}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <Badge tone="muted">{emptyCellText(row.links[p])}</Badge>
+                    )}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
 
       {/* Keyed by person, so it always opens on the first platform */}
       {open && (

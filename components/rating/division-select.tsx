@@ -7,7 +7,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
+import { withParams } from '@/lib/url-params';
 
 // ADMIN-only picker on the division data page: editors always see their own division
 export function DivisionSelect({
@@ -22,9 +23,7 @@ export function DivisionSelect({
   const searchParams = useSearchParams();
 
   function onChange(next: string) {
-    const params = new URLSearchParams(searchParams);
-    params.set('division', next);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(withParams(pathname, searchParams, { division: next }, { keepPage: true }));
   }
 
   return (

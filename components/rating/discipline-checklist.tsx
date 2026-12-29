@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Circle, TriangleAlert } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogBody,
@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { progressText } from '@/lib/disciplines/assigned';
 import { cn } from '@/lib/utils';
 import type { DisciplineItem } from '@/lib/rating/rating-gate';

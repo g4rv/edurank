@@ -13,12 +13,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/aurora/ui/input';
-import { Textarea } from '@/components/aurora/ui/textarea';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { LicencePositionPicker } from '@/components/admin/licence-position-picker';
 import type { LicencePositionLink } from '@/lib/kharakterystyka/positions';
 import {
@@ -27,7 +27,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { createActivityType, updateActivityType } from '@/app/(dashboard)/admin/rating/actions';
 import { AddFieldSelect, EvidenceFieldBuilder } from '@/components/admin/evidence-field-builder';
 import { EvidencePreview } from '@/components/admin/evidence-preview';

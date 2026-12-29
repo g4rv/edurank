@@ -11,9 +11,9 @@ import {
 } from '@/lib/labels';
 import { formatStake } from '@/lib/stake/units';
 import { AUDIT_ACTIONS, AUDIT_ENTITIES } from '@/lib/audit/describe';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { Pagination } from '@/components/aurora/ui/pagination';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { ListHeader } from '@/components/ui/list-header';
+import { Pagination } from '@/components/ui/pagination';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { AuditFilters } from '@/components/admin/audit-filters';
 import { AuditLogTable } from '@/components/admin/audit-log-table';
 import { UK } from '@/lib/plural';

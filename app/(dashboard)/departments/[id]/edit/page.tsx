@@ -1,12 +1,12 @@
 import { notFound, redirect } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronLeft } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { ON_ROSTER } from '@/lib/queries/roster';
 import { getSpecialityOwnerNames } from '@/lib/queries/get-speciality-departments';
 import { DepartmentForm } from '@/components/department/department-form';
 import { updateDepartment } from '@/app/(dashboard)/departments/actions';
+import { PageTitle } from '@/components/ui/page-title';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 
 export default async function EditDepartmentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -75,15 +75,15 @@ export default async function EditDepartmentPage({ params }: { params: Promise<{
 
   return (
     <div className="max-w-lg space-y-6">
-      <Link
-        href={`/departments/${id}`}
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ChevronLeft className="size-4" />
-        {department.name}
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: 'Кафедри', href: '/departments' },
+          { label: department.name, href: `/departments/${id}` },
+          { label: 'Редагування' },
+        ]}
+      />
 
-      <h1 className="text-2xl font-semibold">Редагувати: {department.name}</h1>
+      <PageTitle>Редагувати: {department.name}</PageTitle>
 
       <DepartmentForm
         faculties={faculties}

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { Manrope } from 'next/font/google';
 import { auth } from '@/lib/auth';
 import { ConceptAurora } from '@/components/admin/concepts-glass';
+import { PageTitle } from '@/components/ui/page-title';
 
 // Service page: the «Аврора» concept the app's visual identity was chosen from.
 // ADMIN-only, no nav link — same treatment as /admin/rating-debug. Changes
@@ -27,7 +28,7 @@ export default async function DesignPreviewPage() {
   return (
     <div className={`space-y-6 ${manrope.variable}`}>
       <div>
-        <h1 className="text-2xl font-semibold">Обличчя застосунку — «Аврора»</h1>
+        <PageTitle>Обличчя застосунку — «Аврора»</PageTitle>
         <p className="mt-1 max-w-3xl text-sm text-foreground-soft">
           Скло на градієнті Stripe: три кольорові плями внизу, дрібне зерно поверх них, а на цьому
           матові панелі з розмиттям і світлою волосінню по верхньому краю. Показано на екрані

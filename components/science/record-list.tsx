@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { ExternalLink, FileText, Users } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Card, EmptyState } from '@/components/aurora/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Card, EmptyState } from '@/components/ui/card';
 import { formatHours } from '@/lib/science/hours';
 import type { DeferredShareDetail, SciencePlanRecordDetail } from '@/lib/queries/get-science-plan';
 import { ShareYearButton } from '@/components/science/share-year-button';

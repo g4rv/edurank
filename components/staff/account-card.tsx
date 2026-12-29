@@ -25,10 +25,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
-import { PassInput } from '@/components/aurora/ui/pass-input';
+import { PassInput } from '@/components/ui/pass-input';
 import { PasswordRules } from '@/components/ui/password-rules';
 import {
   Select,
@@ -36,7 +36,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { RatingInspectDialog } from '@/components/staff/rating-inspect-dialog';
 import { ROLE_LABELS } from '@/lib/labels';
 import { setPasswordSchema, type SetPasswordSchema } from '@/validations/account';
@@ -47,6 +47,9 @@ import type { AccountGrants } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { RequiredFields } from '@/components/ui/required-fields';
 import { KYIV } from '@/lib/kyiv-time';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardTitle } from '@/components/ui/card';
+import { Notice } from '@/components/ui/notice';
 
 interface AccountCardProps {
   staffId: string;
@@ -77,14 +80,9 @@ interface AccountCardProps {
  */
 export function AccountBadge({ account }: { account: StaffAccount }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
-        account.isActivated ? 'bg-success-surface text-success' : 'bg-warning-surface text-warning'
-      )}
-    >
+    <Badge tone={account.isActivated ? 'ok' : 'warn'}>
       {account.isActivated ? 'Активовано' : 'Не активовано'}
-    </span>
+    </Badge>
   );
 }
 
@@ -265,7 +263,7 @@ export function AccountControls({
           {/* Only while it is actually locked. A permanent «не заблоковано» line
               would be noise on 300 pages to serve the rare one. */}
           {!archived && isAdmin && account.lockedUntil && (
-            <p className="rounded-lg border border-warning/40 bg-warning-surface px-3 py-2 text-xs text-warning">
+            <Notice tone="warn">
               Вхід заблоковано після невдалих спроб — до{' '}
               {account.lockedUntil.toLocaleTimeString('uk-UA', {
                 ...KYIV,
@@ -273,7 +271,7 @@ export function AccountControls({
                 minute: '2-digit',
               })}
               . Людина може зачекати або ви знімаєте блокування зараз.
-            </p>
+            </Notice>
           )}
         </div>
       )}
@@ -287,15 +285,13 @@ export function AccountControls({
  */
 export function AccountCard(props: AccountCardProps) {
   return (
-    <div className="rounded-xl border bg-card p-5">
+    <Card>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold tracking-wide text-foreground uppercase">
-          Обліковий запис
-        </h2>
+        <CardTitle>Обліковий запис</CardTitle>
         <AccountBadge account={props.account} />
       </div>
       <AccountControls {...props} />
-    </div>
+    </Card>
   );
 }
 

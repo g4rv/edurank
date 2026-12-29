@@ -3,10 +3,10 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@/components/aurora/ui/button';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
-import { Input } from '@/components/aurora/ui/input';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { updateDivisionSettings } from '@/app/(dashboard)/divisions/actions';
 import { ENTITY_ACTIONS, ENTITY_ROWS, FIELD_GROUPS, entityKey } from '@/lib/divisions/field-grants';
 import {
@@ -16,6 +16,8 @@ import {
 } from '@/lib/divisions/settings';
 import { PAGE_COLUMNS, type ForceReason, type PageKey } from '@/lib/divisions/page-access';
 import { ENTITY_TYPE_LABELS, FIELD_LABELS } from '@/lib/labels';
+import { Card, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 
 /** Column headings of the entity table — verbs, unlike the audit wording. */
 const ACTION_HEADINGS = { CREATE: 'Створювати', UPDATE: 'Редагувати', DELETE: 'Видаляти' } as const;
@@ -128,7 +130,7 @@ export function DivisionSettingsForm({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-5 rounded-xl border bg-card p-5">
+      <Card as="section" className="space-y-5">
         <div className="space-y-2">
           <label htmlFor="division-name" className="text-sm font-medium">
             Назва *
@@ -142,10 +144,10 @@ export function DivisionSettingsForm({
           />
           {nameMissing && <p className="text-sm text-error">Обов&apos;язкове поле</p>}
         </div>
-      </section>
+      </Card>
 
-      <section className="space-y-5 rounded-xl border bg-card p-5">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">Сторінки</h2>
+      <Card as="section" className="space-y-5">
+        <CardTitle>Сторінки</CardTitle>
         <p className="text-xs text-muted-foreground">
           Які сторінки відкриваються редакторам цього відділу. Якщо відділ може щось змінювати на
           сторінці, вона відкривається сама.
@@ -179,10 +181,10 @@ export function DivisionSettingsForm({
         <p className="text-xs text-muted-foreground">
           «Дані відділу» відкриваються самі, якщо відділ вносить показники рейтингу.
         </p>
-      </section>
+      </Card>
 
-      <section className="space-y-5 rounded-xl border bg-card p-5">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">Права відділу</h2>
+      <Card as="section" className="space-y-5">
+        <CardTitle>Права відділу</CardTitle>
         {SWITCHES.map((s) => (
           <label key={s.key} className="flex cursor-pointer items-start gap-3">
             <Switch
@@ -200,58 +202,60 @@ export function DivisionSettingsForm({
           Керування обліковими записами — лише для звичайних співробітників. Облікові записи
           адміністраторів і редакторів змінює тільки адміністратор.
         </p>
-      </section>
+      </Card>
 
-      <section className="rounded-xl border bg-card">
-        <div className="border-b px-5 py-3">
-          <h2 className="text-sm font-semibold tracking-wide uppercase">Дії з сутностями</h2>
-        </div>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b bg-muted/40">
-              <th className="px-5 py-3 text-left font-medium text-muted-foreground">Сутність</th>
-              {ENTITY_ACTIONS.map((a) => (
-                <th key={a} className="px-4 py-3 text-center font-medium text-muted-foreground">
-                  {ACTION_HEADINGS[a]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {ENTITY_ROWS.map((entity) => (
-              <tr key={entity} className="border-b last:border-0">
-                <td className="px-5 py-3 font-medium">{ENTITY_TYPE_LABELS[entity]}</td>
-                {ENTITY_ACTIONS.map((action) => {
-                  const key = entityKey(entity, action);
-                  return (
-                    <td key={action} className="px-4 py-3 text-center">
-                      <Checkbox
-                        aria-label={`${ENTITY_TYPE_LABELS[entity]}: ${ACTION_HEADINGS[action]}`}
-                        checked={value.entityPermissions.includes(key)}
-                        disabled={isPending}
-                        onCheckedChange={(on) =>
-                          setValue({
-                            ...value,
-                            entityPermissions: toggle(value.entityPermissions, key, on === true),
-                          })
-                        }
-                      />
-                    </td>
-                  );
-                })}
-              </tr>
+      <Table
+        title="Дії з сутностями"
+        // One table under other content: the page scrolls, so the table does
+        // not cap its own height and open a second scrollbar inside it.
+        containerClassName="max-h-none"
+        columns={[null, ...ENTITY_ACTIONS.map(() => '9rem')]}
+        minWidth="40rem"
+        head={
+          <TableRow>
+            <TableHead>Сутність</TableHead>
+            {ENTITY_ACTIONS.map((a) => (
+              <TableHead key={a} align="center">
+                {ACTION_HEADINGS[a]}
+              </TableHead>
             ))}
-          </tbody>
-        </table>
-      </section>
+          </TableRow>
+        }
+      >
+        <TableBody>
+          {ENTITY_ROWS.map((entity) => (
+            <TableRow key={entity}>
+              <TableCell className="font-medium">{ENTITY_TYPE_LABELS[entity]}</TableCell>
+              {ENTITY_ACTIONS.map((action) => {
+                const key = entityKey(entity, action);
+                return (
+                  <TableCell key={action} align="center">
+                    <Checkbox
+                      aria-label={`${ENTITY_TYPE_LABELS[entity]}: ${ACTION_HEADINGS[action]}`}
+                      checked={value.entityPermissions.includes(key)}
+                      disabled={isPending}
+                      onCheckedChange={(on) =>
+                        setValue({
+                          ...value,
+                          entityPermissions: toggle(value.entityPermissions, key, on === true),
+                        })
+                      }
+                    />
+                  </TableCell>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">Доступ до полів</h2>
+        <CardTitle>Доступ до полів</CardTitle>
         <p className="text-sm text-foreground-soft">
           Які поля працівників редактори цього відділу можуть змінювати
         </p>
         {FIELD_GROUPS.map((group) => (
-          <div key={group.label} className="rounded-xl border bg-card">
+          <Card padding="none" key={group.label}>
             <div className="border-b px-5 py-3">
               <p className="text-sm font-medium">{group.label}</p>
             </div>
@@ -275,7 +279,7 @@ export function DivisionSettingsForm({
                 </label>
               ))}
             </div>
-          </div>
+          </Card>
         ))}
       </section>
 

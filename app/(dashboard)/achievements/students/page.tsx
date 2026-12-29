@@ -7,7 +7,7 @@ import { getSpecialityOwnerNames } from '@/lib/queries/get-speciality-department
 import { registerRows } from '@/lib/queries/list-admitted-students';
 import { registerOptions } from '@/lib/students/accepted';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { MyClaims } from '@/components/stake/my-claims';
 import { StudentsHeader } from '@/components/stake/students-header';
 

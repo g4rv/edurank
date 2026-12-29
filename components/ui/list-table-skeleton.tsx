@@ -20,6 +20,7 @@ export function ListTableSkeleton({
   columns,
   rows,
   headWidths,
+  titled = false,
 }: {
   /** One flex basis per column, in order — `flex-1` for the flexible one. */
   columns: readonly string[];
@@ -34,9 +35,16 @@ export function ListTableSkeleton({
   rows: readonly (readonly string[] | 'group')[];
   /** One width class per column heading — they are short words, not values. */
   headWidths: readonly string[];
+  /** Draw the heading strip of a `Table` given a `title`. */
+  titled?: boolean;
 }) {
   return (
     <div className="flex max-h-fit min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-card">
+      {titled && (
+        <div className="shrink-0 border-b px-4 py-3">
+          <Skeleton className="h-4 w-32" />
+        </div>
+      )}
       <div className="flex shrink-0 items-center gap-4 border-b px-4 py-3">
         {columns.map((basis, i) => (
           <div key={i} className={basis}>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/card';
 import { PLAN_GATE_DETAIL, type UnsavedDepartment } from '@/lib/science/plan-gate';
 
 /**

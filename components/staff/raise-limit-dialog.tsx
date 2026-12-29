@@ -9,7 +9,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import { formatStake } from '@/lib/stake/units';
 import type { LimitRaise } from '@/lib/stake/seed-allocation';
 

@@ -2,20 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ChevronUp, ChevronDown, ChevronsUpDown, Eye, Search } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GateMark } from '@/components/rating/gate-mark';
-import { Input } from '@/components/aurora/ui/input';
-import { Button } from '@/components/aurora/ui/button';
-import { DataTable } from '@/components/ui/data-table';
-import { Pagination } from '@/components/aurora/ui/pagination';
+import { Button } from '@/components/ui/button';
+import { SortHead, Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { DiscardActivityButton } from '@/components/rating/discard-activity-button';
 import { VerifyActivityButton } from '@/components/rating/verify-activity-button';
 import { RestoreActivityButton } from '@/components/rating/restore-activity-button';
@@ -24,6 +23,10 @@ import { compareItemNumbers } from '@/lib/rating/achievement-rows';
 import { sumScores } from '@/lib/round';
 import { DepartmentCombobox } from '@/components/department-combobox';
 import { UK } from '@/lib/plural';
+import { EmptyState, Card } from '@/components/ui/card';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { SearchInput } from '@/components/ui/search-input';
+import { withParams } from '@/lib/url-params';
 
 export interface ModerationRow {
   id: string;
@@ -51,10 +54,10 @@ export interface ModerationRow {
   canVerify: boolean;
 }
 
-const STATUS_STYLES: Record<ModerationRow['status'], string> = {
-  APPROVED: 'bg-brand/10 text-brand',
-  PENDING: 'bg-muted text-muted-foreground',
-  REMOVED: 'bg-error/10 text-error-strong',
+const STATUS_TONES: Record<ModerationRow['status'], BadgeTone> = {
+  APPROVED: 'brand',
+  PENDING: 'muted',
+  REMOVED: 'destructive',
 };
 
 const SECTIONS = [1, 2, 3, 4, 5];
@@ -107,16 +110,7 @@ export function ModerationList({ rows }: { rows: ModerationRow[] }) {
 
   // A falsy value drops the key, so the default state leaves no trace in the URL.
   function setParams(overrides: Record<string, string | undefined>) {
-    const sp = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(overrides)) {
-      if (value) sp.set(key, value);
-      else sp.delete(key);
-    }
-    // Narrowing the list invalidates the page number, so it resets unless the
-    // change *is* a page change.
-    if (!('page' in overrides)) sp.delete('page');
-    const qs = sp.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    router.push(withParams(pathname, searchParams, overrides), { scroll: false });
   }
 
   // The input stays local so typing is instant; the URL catches up on a pause.
@@ -260,9 +254,7 @@ export function ModerationList({ rows }: { rows: ModerationRow[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-          Подань не знайдено.
-        </div>
+        <EmptyState>Подань не знайдено.</EmptyState>
       ) : grouped ? (
         <GroupedView rows={filtered} page={page} onPage={onPage} />
       ) : (
@@ -331,15 +323,12 @@ function Filters({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Пошук за ПІБ..."
-            className="w-56 pl-8"
-          />
-        </div>
+        <SearchInput
+          className="w-56"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Пошук за ПІБ..."
+        />
 
         <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
           <SelectTrigger className="w-56">
@@ -452,6 +441,12 @@ function TableView({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const openRow = openIndex === null ? null : (slice[openIndex] ?? null);
 
+  const sortProps = (key: SortKey) => ({
+    active: sort.key === key,
+    dir: sort.key === key ? sort.dir : ('asc' as const),
+    onClick: () => toggleSort(key),
+  });
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {/* `table-fixed` is what stops the overflow. On auto layout the widest
@@ -470,44 +465,38 @@ function TableView({
           about one character wide and the label wraps a letter per line. Below
           this width the wrapper scrolls sideways instead — a scrollbar is a far
           smaller price than an unreadable column. */}
-      <DataTable fill className="min-w-[48rem] table-fixed">
-        <thead>
-          <tr className="border-b bg-muted/40">
+      <Table
+        columns={['11rem', '9rem', '5rem', null, '5rem', '7rem']}
+        minWidth="48rem"
+        fill
+        head={
+          <TableRow>
             {/* Holds «Прізвище І. П.» on one line. The full name is the cell's
                 tooltip — see the note on the cell itself. */}
-            <Th label="ПІБ" k="name" sort={sort} onSort={toggleSort} className="w-44" />
-            <Th label="Кафедра" k="department" sort={sort} onSort={toggleSort} className="w-36" />
+            <SortHead {...sortProps('name')} label="ПІБ" />
+            <SortHead {...sortProps('department')} label="Кафедра" />
             {/* The heading is the only thing needing width here — the values are
-                single digits — so it is abbreviated, with the word on hover.
-                «Розд.» plus its sort arrow measures 59px, which is why the
-                padding drops to px-2: at px-3 the column would have to be w-24
-                to avoid clipping, and that is visibly too much for one digit. */}
-            <Th
+                single digits — so it is abbreviated, with the word on hover,
+                and the padding drops to px-2 so the column can stay narrow. */}
+            <SortHead
+              {...sortProps('section')}
               label="Розд."
               title="Розділ"
-              k="section"
-              sort={sort}
-              onSort={toggleSort}
-              align="right"
-              className="w-20 px-2"
+              numeric
+              className="px-2"
             />
-            <Th label="Показник" k="item" sort={sort} onSort={toggleSort} />
-            <Th
-              label="Бали"
-              k="score"
-              sort={sort}
-              onSort={toggleSort}
-              align="right"
-              className="w-20"
-            />
-            <th className="w-28 px-3 py-2.5 text-left font-medium text-muted-foreground">Статус</th>
-          </tr>
-        </thead>
-        <tbody>
+            <SortHead {...sortProps('item')} label="Показник" />
+            <SortHead {...sortProps('score')} label="Бали" numeric />
+            <TableHead>Статус</TableHead>
+          </TableRow>
+        }
+      >
+        <TableBody>
           {slice.map((row, i) => (
-            <tr
+            <TableRow
               key={row.id}
-              className="cursor-pointer align-top transition-colors"
+              hoverable
+              className="cursor-pointer"
               onClick={(e) => {
                 // The action cell has its own controls, and a dialog opened from
                 // one of them must not also open the panel behind it.
@@ -518,22 +507,21 @@ function TableView({
               {/* Short form so a full Ukrainian ПІБ stops wrapping onto two and
                   three lines. The full name is one hover away, and is still
                   what search, sorting and the discard dialog use. */}
-              <td className="truncate px-3 py-2.5 font-medium" title={row.staffName}>
+              <TableCell className="truncate font-medium" title={row.staffName}>
                 {row.staffShortName}
-              </td>
-              <td className="px-3 py-2.5 break-words text-muted-foreground">
+              </TableCell>
+              <TableCell muted className="break-words">
                 {row.department || '—'}
-              </td>
+              </TableCell>
               {/* px-2 to match its header, or the digit and the heading above it
                   would sit on two different right edges */}
-              <td className="px-2 py-2.5 text-right text-muted-foreground tabular-nums">
+              <TableCell numeric muted className="px-2">
                 {row.section}
-              </td>
-              <td className="px-3 py-2.5 break-words">
+              </TableCell>
+              <TableCell className="break-words">
                 <span className="mr-1.5 text-muted-foreground tabular-nums">{row.itemNumber}</span>
                 {row.label}
-                {/* Truncation needs a bounded width to mean anything — under the
-                    old auto layout this line simply widened the whole table. */}
+                {/* Truncation needs a bounded width to mean anything. */}
                 {row.summary && (
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {row.summary}
@@ -544,10 +532,11 @@ function TableView({
                     Причина: {row.removeReason}
                   </span>
                 )}
-              </td>
-              <td
+              </TableCell>
+              <TableCell
+                numeric
                 className={cn(
-                  'px-3 py-2.5 text-right font-semibold tabular-nums',
+                  'font-semibold',
                   row.status === 'REMOVED' && 'text-muted-foreground line-through'
                 )}
               >
@@ -560,14 +549,14 @@ function TableView({
                 ) : (
                   row.score
                 )}
-              </td>
-              <td className="px-3 py-2.5">
+              </TableCell>
+              <TableCell>
                 <StatusPill row={row} />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </DataTable>
+        </TableBody>
+      </Table>
 
       <Pager
         current={current}
@@ -623,7 +612,7 @@ function GroupedView({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="min-h-64 flex-1 space-y-2 overflow-y-auto">
         {slice.map((person) => (
-          <details key={person.name} className="rounded-xl border bg-card">
+          <Card as="details" padding="none" key={person.name}>
             <summary className="flex cursor-pointer items-center gap-3 px-4 py-3 select-none">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{person.name}</p>
@@ -668,7 +657,7 @@ function GroupedView({
                 </li>
               ))}
             </ul>
-          </details>
+          </Card>
         ))}
       </div>
 
@@ -683,68 +672,8 @@ function GroupedView({
   );
 }
 
-function Th({
-  label,
-  title,
-  k,
-  sort,
-  onSort,
-  align = 'left',
-  className,
-}: {
-  label: string;
-  /** Spelled out on hover where `label` had to be abbreviated to fit */
-  title?: string;
-  k: SortKey;
-  sort: { key: SortKey; dir: 'asc' | 'desc' };
-  onSort: (key: SortKey) => void;
-  align?: 'left' | 'right';
-  className?: string;
-}) {
-  const active = sort.key === k;
-  return (
-    <th
-      className={cn(
-        'px-3 py-2.5 font-medium text-muted-foreground',
-        align === 'right' ? 'text-right' : 'text-left',
-        className
-      )}
-    >
-      <button
-        type="button"
-        title={title}
-        onClick={() => onSort(k)}
-        className={cn(
-          'inline-flex items-center gap-1 transition-colors hover:text-foreground',
-          align === 'right' && 'flex-row-reverse'
-        )}
-      >
-        {label}
-        {active ? (
-          sort.dir === 'asc' ? (
-            <ChevronUp className="size-3.5" />
-          ) : (
-            <ChevronDown className="size-3.5" />
-          )
-        ) : (
-          <ChevronsUpDown className="size-3.5 opacity-40" />
-        )}
-      </button>
-    </th>
-  );
-}
-
 function StatusPill({ row }: { row: ModerationRow }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        STATUS_STYLES[row.status]
-      )}
-    >
-      {row.statusLabel}
-    </span>
-  );
+  return <Badge tone={STATUS_TONES[row.status]}>{row.statusLabel}</Badge>;
 }
 
 function RowActions({ row }: { row: ModerationRow }) {
@@ -755,10 +684,10 @@ function RowActions({ row }: { row: ModerationRow }) {
       ) : (
         // Read-only (closed year): state only, no toggle.
         row.verified && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-xs font-medium text-success">
+          <Badge tone="ok">
             <Eye className="size-3.5" />
             Перевірено
-          </span>
+          </Badge>
         )
       )}
       {row.canDiscard && (

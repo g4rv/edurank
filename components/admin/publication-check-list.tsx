@@ -4,20 +4,19 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ExternalLink, Search, X } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Input } from '@/components/aurora/ui/input';
-import { Textarea } from '@/components/aurora/ui/textarea';
+import { ExternalLink, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState, Card } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,7 +26,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import {
   acceptPublications,
   applyBibliographyFix,
@@ -36,6 +35,8 @@ import {
 import type { CheckedRow, DstuCheck, SourceFind, Work } from '@/lib/rating/publication-check';
 import { declineReason } from '@/lib/rating/publication-year-audit';
 import { KYIV } from '@/lib/kyiv-time';
+import { SearchInput } from '@/components/ui/search-input';
+import { Notice } from '@/components/ui/notice';
 
 export type Mode = 'old' | 'p3' | 'p2' | 'p1' | 'accepted';
 
@@ -350,13 +351,13 @@ function WorkCard({
         )}
 
         {work.notes.length > 0 && (
-          <div className="rounded-lg bg-warning-surface p-3 text-sm">
+          <Notice tone="warn">
             <ul className="list-disc space-y-0.5 pl-5">
               {work.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         )}
 
         <FoundBox
@@ -501,18 +502,15 @@ export function PublicationCheckList({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3 rounded-xl border bg-card p-4 shadow-card">
+      <Card padding="none" className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-soft" />
-            <Input
-              value={q}
-              onChange={(e) => narrow(() => setQ(e.target.value))}
-              placeholder="Пошук за ПІБ або словами з опису…"
-              aria-label="Пошук"
-              className="pl-9"
-            />
-          </div>
+          <SearchInput
+            className="w-full sm:w-80"
+            value={q}
+            onChange={(e) => narrow(() => setQ(e.target.value))}
+            placeholder="Пошук за ПІБ або словами з опису…"
+            aria-label="Пошук"
+          />
           <FilterSelect
             label="Кафедра"
             value={department}
@@ -558,9 +556,12 @@ export function PublicationCheckList({
             </Button>
           )}
         </div>
-      </div>
+      </Card>
 
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-card">
+      <Card
+        padding="none"
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3"
+      >
         <label className="flex cursor-pointer items-center gap-2 text-sm">
           <Checkbox
             checked={everything}
@@ -606,11 +607,11 @@ export function PublicationCheckList({
             </>
           )}
         </div>
-      </div>
+      </Card>
 
       {visible.length === 0 && <EmptyState>Нічого не знайдено за цими умовами.</EmptyState>}
 
-      <ul className="divide-y rounded-xl border bg-card shadow-card">
+      <Card as="ul" padding="none" className="divide-y">
         {visible.slice(0, shown).map((w) => (
           <WorkCard
             key={w.key}
@@ -627,7 +628,7 @@ export function PublicationCheckList({
             }
           />
         ))}
-      </ul>
+      </Card>
 
       {visible.length > shown && (
         <div className="flex justify-center">

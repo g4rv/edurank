@@ -11,7 +11,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from '@/components/aurora/ui/sheet';
+} from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { DiscardActivityButton } from '@/components/rating/discard-activity-button';
@@ -20,6 +20,7 @@ import { VerifyActivityButton } from '@/components/rating/verify-activity-button
 import { getSubmissionDetail, type SubmissionDetail } from '@/app/(dashboard)/moderation/actions';
 import type { ModerationRow } from '@/components/rating/moderation-list';
 import { RatingFileButton } from '@/components/rating/rating-file-button';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * One submission, in full, beside the list it came from.
@@ -134,9 +135,7 @@ export function SubmissionPanel({
               </div>
 
               {row.status === 'REMOVED' && row.removeReason && (
-                <p className="rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-sm text-error-strong">
-                  Відхилено: {row.removeReason}
-                </p>
+                <Notice tone="error">Відхилено: {row.removeReason}</Notice>
               )}
 
               <div>

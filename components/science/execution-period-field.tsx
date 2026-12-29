@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { DateRangeInput } from '@/components/aurora/ui/date-range-input';
+import { DateRangeInput } from '@/components/ui/date-range-input';
 import { FormField } from '@/components/ui/form-field';
 import { executionWindow } from '@/lib/science/execution-month';
 

@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { setActivityMultiplier } from '@/app/(dashboard)/moderation/actions';
 import { MAX_MULTIPLIER, multiplied, multiplierProblem } from '@/lib/rating/multiplier';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
-import { Label } from '@/components/aurora/ui/label';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogBody,
@@ -17,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/aurora/ui/dialog';
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 /**

@@ -1,7 +1,8 @@
 import { Pencil, ArchiveX } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { AcademicCard, EducationCard, ResearchProfilesCard, WorkplacesCard } from './cards';
+import { Card } from '@/components/ui/card';
 
 /**
  * The record's loading shapes.
@@ -39,7 +40,7 @@ export function BreadcrumbSkeleton() {
  */
 export function IdentityBandSkeleton({ actions = 2 }: { actions?: 1 | 2 }) {
   return (
-    <div className="flex flex-wrap items-center gap-5 rounded-xl border bg-card p-5 shadow-card">
+    <Card className="flex flex-wrap items-center gap-5">
       <Skeleton className="size-16 shrink-0 rounded-full" />
 
       {/* 32 + 12 + 24 = 68, which is what the real column measures. */}
@@ -75,7 +76,7 @@ export function IdentityBandSkeleton({ actions = 2 }: { actions?: 1 | 2 }) {
           </Button>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
 

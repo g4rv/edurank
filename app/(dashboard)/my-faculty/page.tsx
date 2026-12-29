@@ -10,18 +10,11 @@ import {
   parseStaffListParams,
   toStaffFilters,
 } from '@/lib/staff/list-params';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { LinkTabs } from '@/components/aurora/ui/link-tabs';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { Pagination } from '@/components/aurora/ui/pagination';
-import {
-  SortHead,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-} from '@/components/aurora/ui/table';
+import { EmptyState, Card } from '@/components/ui/card';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { ListHeader } from '@/components/ui/list-header';
+import { Pagination } from '@/components/ui/pagination';
+import { SortHead, Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { DownloadButton } from '@/components/ui/download-button';
 import { RowLinkCell } from '@/components/ui/row-link-cell';
 import { StaffFilters } from '@/components/staff/staff-filters';
@@ -332,7 +325,7 @@ async function StaffTab({
     <>
       {/* The filter band in a card of its own, the way `/staff` carries it in
           its header — here the header belongs to the whole page. */}
-      <div className="shrink-0 rounded-xl border bg-card px-5 py-3 shadow-card">
+      <Card padding="none" className="shrink-0 px-5 py-3">
         <StaffFilters
           faculties={[]}
           departments={departments}
@@ -340,7 +333,7 @@ async function StaffTab({
           showFaculty={false}
           count={`${staff.length} НПП`}
         />
-      </div>
+      </Card>
       <StaffTable staff={pageStaff} head={head} isAdmin={false} footer={pager || undefined} fill />
     </>
   );

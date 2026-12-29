@@ -10,7 +10,7 @@ import { pageAccessFor } from '@/lib/divisions/page-access-state';
 import { startPageOf } from '@/lib/divisions/start-page-state';
 import { canMutateStaffRecord } from '@/lib/permissions';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   ArchiveStaffButton,
   DeleteStaffButton,

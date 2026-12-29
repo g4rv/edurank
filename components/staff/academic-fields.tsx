@@ -17,16 +17,16 @@ import {
   diplomaProblems,
   type DegreeFormRow,
 } from '@/components/staff/academic-form-values';
-import { Card } from '@/components/aurora/ui/card';
+import { Card } from '@/components/ui/card';
 import { CertificateFields } from '@/components/staff/certificate-fields';
 import type {
   CertificateScans,
   CertificatesFormValues,
 } from '@/components/staff/certificate-form-values';
-import { DateInput } from '@/components/aurora/ui/date-input';
+import { DateInput } from '@/components/ui/date-input';
 import { todayInKyiv } from '@/validations/qualification';
-import { Input } from '@/components/aurora/ui/input';
-import { Button } from '@/components/aurora/ui/button';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogBody,
@@ -35,8 +35,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/aurora/ui/dialog';
-import { Checkbox } from '@/components/aurora/ui/checkbox';
+} from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -45,7 +45,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { FieldGroup } from '@/components/ui/field';
 import { FormField } from '@/components/ui/form-field';
 import { RatingFieldHint } from '@/components/staff/rating-field-hint';

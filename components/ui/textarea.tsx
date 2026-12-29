@@ -1,15 +1,22 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { fieldSurface } from './field-surface';
 
+/**
+ * «Аврора»'s multi-line field — a drop-in replacement for
+ * `components/ui/textarea`.
+ *
+ * Takes the shared surface, then overrides the two things a textarea cannot
+ * inherit from a single-line control: it has no fixed height, and its padding
+ * is symmetrical because text starts at the top rather than sitting on a
+ * centre line.
+ */
 function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(
-        'min-h-16 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40',
-        className
-      )}
+      className={cn(fieldSurface('default'), 'h-auto min-h-16 px-2.5 py-1.5', className)}
       {...props}
     />
   );

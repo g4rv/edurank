@@ -8,7 +8,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
+import { withParams } from '@/lib/url-params';
 
 /** Stands for «any domain». Not `''` — Radix reserves that for «no selection». */
 const ALL = '__all__';
@@ -55,10 +56,16 @@ export function DomainFilter({
       disabled={pending}
       onValueChange={(next) => {
         if (next === value) return;
-        const params = new URLSearchParams(extraParams);
-        if (next !== ALL) params.set('domain', next);
-        const query = params.toString();
-        startTransition(() => router.push(query ? `${basePath}?${query}` : basePath));
+        startTransition(() =>
+          router.push(
+            withParams(
+              basePath,
+              new URLSearchParams(extraParams),
+              { domain: next === ALL ? undefined : next },
+              { keepPage: true }
+            )
+          )
+        );
       }}
     >
       <SelectTrigger className={className ?? 'w-full sm:w-56'} aria-label="Домен пошти">

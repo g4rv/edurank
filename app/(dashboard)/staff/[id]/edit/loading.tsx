@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card } from '@/components/aurora/ui/card';
-import { Button } from '@/components/aurora/ui/button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { BreadcrumbSkeleton } from '@/components/staff/profile/profile-skeleton';
 import { CARD_TITLES } from '@/components/staff/profile/cards';
 

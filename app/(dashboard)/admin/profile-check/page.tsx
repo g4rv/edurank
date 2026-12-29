@@ -14,6 +14,7 @@ import { CHECKERS } from '@/lib/profile-check/platforms';
 import { plural } from '@/lib/profile-check/tally';
 import { PLATFORMS, type Platform } from '@/lib/profile-check/types';
 import { getRunStates } from './actions';
+import { PageTitle } from '@/components/ui/page-title';
 
 /**
  * «Перевірка профілів» — ORCID, Web of Science, Scopus and Google Scholar of
@@ -92,7 +93,7 @@ export default async function ProfileCheckPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Перевірка профілів</h1>
+        <PageTitle>Перевірка профілів</PageTitle>
         <p className="mt-0.5 max-w-3xl text-sm text-foreground-soft">
           Профілі НПП в ORCID, Web of Science, Scopus та Google Scholar.
           {process.env.SCOPUS_API_KEY

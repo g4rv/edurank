@@ -1,33 +1,33 @@
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Table, TableBody, TableCell, TableRow } from '@/components/aurora/ui/table';
-import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { ENTITY_FIELD_LABELS, FIELD_LABELS } from '@/lib/labels';
 import { AUDIT_ENTITY_LABELS, describeAudit, type AuditChanges } from '@/lib/audit/describe';
 import { KYIV } from '@/lib/kyiv-time';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
 
 /**
  * One CSS width per column. **`null` is «Зміни»**, the only column whose
  * content has no bound — a diff can be one field or eight.
  *
- * 12 + 11 + 15 + 14rem declared = 52rem, plus an 18rem floor for the diff =
- * 70rem (1120px). That is over the ~1109px a 1366px window leaves, so this one
- * table is allowed to scroll sideways below that: an audit row is a paragraph
- * of evidence, and squeezing the diff to fit would be the wrong trade — §12
- * asks for the widths to add up so nothing is silently cut, not that every
- * table fit every laptop.
+ * 10.5 + 8 + 15 + 13rem declared = 46.5rem, plus a 16rem floor for the diff =
+ * 62.5rem (1000px), inside the ~1007px a 1280px window leaves (2026-12-29).
+ * The fixed columns were wider than what they hold — «Дія» is a badge of at
+ * most 68px in 176 — so they gave the room back rather than the diff losing
+ * any: at 1280 it gets about the 270px it had, and the table no longer scrolls
+ * sideways. Measured: the time 134px, the object 206, the user 175.
  */
-const TIME_COLUMN = '12rem';
-const ACTION_COLUMN = '11rem';
+const TIME_COLUMN = '10.5rem';
+const ACTION_COLUMN = '8rem';
 const OBJECT_COLUMN = '15rem';
-const USER_COLUMN = '14rem';
-const CHANGES_FLOOR = '18rem';
+const USER_COLUMN = '13rem';
+const CHANGES_FLOOR = '16rem';
 
 /** §3's status trio. «delete» is the one the old page never showed. */
-const TONE_CLASSES = {
-  create: 'bg-success-surface text-success',
-  update: 'bg-brand/10 text-brand-strong',
-  delete: 'bg-error-surface text-error-strong',
-} as const;
+const TONES = {
+  create: 'ok',
+  update: 'brand',
+  delete: 'destructive',
+} as const satisfies Record<string, BadgeTone>;
 
 export type AuditEntry = {
   id: string;
@@ -98,14 +98,7 @@ export function AuditLogTable({
               </TableCell>
 
               <TableCell>
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                    TONE_CLASSES[tone]
-                  )}
-                >
-                  {actionLabel}
-                </span>
+                <Badge tone={TONES[tone]}>{actionLabel}</Badge>
               </TableCell>
 
               <TableCell>
@@ -179,7 +172,10 @@ function ChangesDisplay({
           <dt className="text-muted-foreground">
             {ENTITY_FIELD_LABELS[entity]?.[key] ?? FIELD_LABELS[key] ?? key}:
           </dt>
-          <dd className="flex items-baseline gap-1.5">
+          {/* Wraps, and breaks inside a word if it must: a bibliography line
+              is one long value with no column to give it, and unwrapped it ran
+              past the cell into the next one. */}
+          <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 [overflow-wrap:anywhere]">
             {from !== null && from !== undefined && <span>{resolve(key, from)}</span>}
             {from !== null && from !== undefined && to !== null && to !== undefined && (
               <span className="text-muted-foreground">→</span>

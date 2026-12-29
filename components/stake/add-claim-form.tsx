@@ -2,8 +2,8 @@
 
 import { Plus } from 'lucide-react';
 import { useActionState, useId, useState, useTransition } from 'react';
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
   Combobox,
   ComboboxContent,
@@ -11,14 +11,14 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import {
   EMPTY_SELECTION,
   branchesOf,

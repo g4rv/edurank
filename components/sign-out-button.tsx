@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 import { LogOut } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
+} from '@/components/ui/alert-dialog';
 import { signOutAction } from '@/app/(dashboard)/actions';
 
 // Signing out is one click away from every page, and an accidental one costs

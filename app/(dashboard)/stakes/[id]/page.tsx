@@ -1,8 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { Wallet } from 'lucide-react';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Card } from '@/components/aurora/ui/card';
-import { ListHeader } from '@/components/aurora/ui/list-header';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { ListHeader } from '@/components/ui/list-header';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { auth } from '@/lib/auth';
 import { getActiveTemplate } from '@/lib/queries/get-active-template';
@@ -14,6 +14,7 @@ import { PRICED_POSITIONS } from '@/lib/stake/status-bonus';
 import { DistributionGrid } from '@/components/stake/distribution-grid';
 import { StakeTermHint } from '@/components/stake/stake-term-hint';
 import type { AdminPosition } from '@/lib/generated/prisma/client';
+import { Notice } from '@/components/ui/notice';
 
 /**
  * One кафедра's распределение — the завідувач's working screen.
@@ -142,10 +143,10 @@ export default async function DepartmentStakesPage({
       />
 
       {selected?.belowMinimum && (
-        <p className="shrink-0 rounded-lg border border-error/30 bg-error-surface px-4 py-2 text-xs text-error-strong">
+        <Notice tone="error" className="shrink-0">
           Основний фонд нижче мінімуму: на кафедрі {selected.headcount} НПП, потрібно щонайменше{' '}
           {formatStake(selected.minimumHundredths)}
-        </p>
+        </Notice>
       )}
 
       {noPool && !isAdmin ? (

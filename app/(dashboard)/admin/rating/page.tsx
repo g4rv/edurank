@@ -1,12 +1,15 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { RatingYearActions } from '@/components/admin/rating-year-actions';
 import { RatingPartLocks, type LockPart } from '@/components/admin/rating-part-locks';
 import { RATING_YEAR_STATUS_LABELS } from '@/lib/rating/labels';
-import { cn } from '@/lib/utils';
 import { KYIV } from '@/lib/kyiv-time';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
+import { RowLinkCell } from '@/components/ui/row-link-cell';
 
 export default async function RatingAdminPage() {
   const session = await auth();
@@ -55,61 +58,48 @@ export default async function RatingAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Рейтингові роки</h1>
+        <PageTitle>Рейтингові роки</PageTitle>
         <p className="mt-0.5 text-sm text-foreground-soft">
           Шаблони показників за роками: клонування, редагування, закриття року
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b bg-muted/40 text-left">
-              <th className="px-4 py-3 font-medium text-muted-foreground">Рік</th>
-              <th className="px-4 py-3 font-medium text-muted-foreground">Назва</th>
-              <th className="px-4 py-3 font-medium text-muted-foreground">Показників</th>
-              <th className="px-4 py-3 font-medium text-muted-foreground">Статус</th>
-              <th className="px-4 py-3 font-medium text-muted-foreground">Закрито</th>
-              <th className="px-4 py-3 text-right font-medium text-muted-foreground">Дії</th>
-            </tr>
-          </thead>
-          <tbody>
+      {templates.length === 0 ? (
+        <EmptyState>Ще немає жодного рейтингового року</EmptyState>
+      ) : (
+        <Table
+          columns={['5rem', null, '8rem', '8rem', '9rem', '20rem']}
+          minWidth="62rem"
+          head={
+            <TableRow>
+              <TableHead>Рік</TableHead>
+              <TableHead>Назва</TableHead>
+              <TableHead numeric>Показників</TableHead>
+              <TableHead>Статус</TableHead>
+              <TableHead>Закрито</TableHead>
+              <TableHead align="right">Дії</TableHead>
+            </TableRow>
+          }
+        >
+          <TableBody>
             {templates.map((t) => (
-              <tr key={t.id} className="border-b transition-colors last:border-0 hover:bg-muted/30">
-                <td className="px-4 py-3 font-medium">
-                  <Link
-                    href={`/admin/rating/${t.year}`}
-                    className="text-brand underline-offset-4 hover:underline"
-                  >
-                    {t.year}
-                  </Link>
-                </td>
-                <td className="px-4 py-3">
+              <TableRow key={t.id} hoverable>
+                <RowLinkCell href={`/admin/rating/${t.year}`}>{t.year}</RowLinkCell>
+                <TableCell>
                   <span className="flex items-center gap-2">
                     {t.name}
-                    {t.isActive && (
-                      <span className="inline-flex items-center rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
-                        Активний
-                      </span>
-                    )}
+                    {t.isActive && <Badge tone="brand">Активний</Badge>}
                   </span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground tabular-nums">
+                </TableCell>
+                <TableCell numeric muted>
                   {t._count.activityTypes}
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={cn(
-                      'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-                      t.status === 'OPEN'
-                        ? 'bg-success-surface text-success'
-                        : 'bg-muted text-muted-foreground'
-                    )}
-                  >
+                </TableCell>
+                <TableCell>
+                  <Badge tone={t.status === 'OPEN' ? 'ok' : 'muted'}>
                     {RATING_YEAR_STATUS_LABELS[t.status]}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
+                  </Badge>
+                </TableCell>
+                <TableCell muted>
                   {t.closedAt
                     ? `${t.closedAt.toLocaleDateString('uk-UA', KYIV)}${
                         t.closedBy
@@ -117,27 +107,20 @@ export default async function RatingAdminPage() {
                           : ''
                       }`
                     : '—'}
-                </td>
-                <td className="px-4 py-3">
+                </TableCell>
+                <TableCell align="right">
                   <RatingYearActions
                     year={t.year}
                     status={t.status}
                     isActive={t.isActive}
                     isLatest={t.year === latestYear}
                   />
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-            {templates.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                  Ще немає жодного рейтингового року
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      )}
 
       {current && <RatingPartLocks year={current.year} parts={parts} />}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 
 /**

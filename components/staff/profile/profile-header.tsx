@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react';
 import { auth } from '@/lib/auth';
 import { getStaff } from '@/lib/queries/get-staff';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { IdentityBand } from '@/components/staff/profile/identity-band';
 import { profileCrumbs } from '@/components/staff/profile/profile-crumbs';
 import { pageAccessFor } from '@/lib/divisions/page-access-state';

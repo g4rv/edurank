@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useForm, type FieldValues, type Resolver } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
-import { Plus, Search, Trash2, Users } from 'lucide-react';
+import { Plus, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   upsertDivisionActivity,
@@ -17,7 +17,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -27,17 +27,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
-import { Pagination } from '@/components/aurora/ui/pagination';
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { EvidenceFields } from '@/components/rating/evidence-fields';
 import {
   evidenceDefaults,
@@ -49,6 +48,8 @@ import { schemaForFields } from '@/validations/activity-evidence';
 import { cn } from '@/lib/utils';
 import { sumScores } from '@/lib/round';
 import { RequiredFields } from '@/components/ui/required-fields';
+import { Card } from '@/components/ui/card';
+import { SearchInput } from '@/components/ui/search-input';
 
 export interface EntryGridType {
   id: string;
@@ -184,16 +185,13 @@ export function DivisionEntryGrid({ types, staff, entries, readOnly }: DivisionE
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-64 flex-1 sm:max-w-sm">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => change(setQuery)(e.target.value)}
-            placeholder="Пошук НПП або кафедри…"
-            className="pl-9"
-            aria-label="Пошук НПП"
-          />
-        </div>
+        <SearchInput
+          className="min-w-64 flex-1 sm:max-w-sm"
+          value={query}
+          onChange={(e) => change(setQuery)(e.target.value)}
+          placeholder="Пошук НПП або кафедри…"
+          aria-label="Пошук НПП"
+        />
 
         <Select value={sort} onValueChange={(v) => change(setSort)(v as SortKey)}>
           <SelectTrigger className="w-44" aria-label="Сортування">
@@ -231,10 +229,7 @@ export function DivisionEntryGrid({ types, staff, entries, readOnly }: DivisionE
           a grid this wide you then cannot tell which indicator a cell belongs
           to. Sticky only resolves against a scrollport, so the height cap is
           what makes the header stick at all — not decoration. */}
-      <div
-        ref={scrollBox}
-        className="max-h-[calc(100vh-16rem)] overflow-auto rounded-xl border bg-card"
-      >
+      <Card padding="none" ref={scrollBox} className="max-h-[calc(100vh-16rem)] overflow-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left">
@@ -288,7 +283,7 @@ export function DivisionEntryGrid({ types, staff, entries, readOnly }: DivisionE
             )}
           </tbody>
         </table>
-      </div>
+      </Card>
 
       {/* The shared pager is 1-based; `page` here is a 0-based slice index */}
       <Pagination page={current + 1} totalPages={pageCount} onPageChange={(p) => show(p - 1)} />

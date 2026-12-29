@@ -3,10 +3,11 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@/components/aurora/ui/button';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { updateFreezeSettings } from '@/app/(dashboard)/admin/freeze/actions';
 import type { FreezeSettings } from '@/lib/freeze/rules';
+import { Card } from '@/components/ui/card';
 
 /**
  * The four switches (owner, 2026-11-11). Nothing is written until «Зберегти»:
@@ -62,7 +63,7 @@ export function FreezeSettingsForm({ initial }: { initial: FreezeSettings }) {
   }
 
   return (
-    <section className="space-y-5 rounded-xl border bg-card p-5">
+    <Card as="section" className="space-y-5">
       <label className="flex cursor-pointer items-start gap-3">
         <Switch
           checked={value.allFrozen}
@@ -111,6 +112,6 @@ export function FreezeSettingsForm({ initial }: { initial: FreezeSettings }) {
           Скасувати зміни
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }

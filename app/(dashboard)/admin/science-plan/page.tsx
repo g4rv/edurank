@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { YearList } from '@/components/science/admin/year-list';
+import { PageTitle } from '@/components/ui/page-title';
 
 const CRUMBS = [{ label: 'Адміністрування' }, { label: 'Планування наукової роботи' }];
 
@@ -38,9 +39,7 @@ export default async function ScienceYearsPage() {
     <div className="space-y-5">
       <Breadcrumbs items={CRUMBS} />
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">
-          Роки планування наукової роботи
-        </h1>
+        <PageTitle>Роки планування наукової роботи</PageTitle>
         <p className="mt-0.5 text-sm text-foreground-soft">
           Каталоги Додатка III за навчальними роками: створення, клонування, відкриття та закриття
         </p>

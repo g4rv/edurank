@@ -6,10 +6,11 @@ import { uk } from 'date-fns/locale';
 import { CalendarIcon, X } from 'lucide-react';
 import { type DateRange } from 'react-day-picker';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button } from '@/components/aurora/ui/button';
-import { Calendar } from '@/components/aurora/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/aurora/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { withParams } from '@/lib/url-params';
 
 type Props = {
   from: string;
@@ -94,15 +95,7 @@ export function AuditDateFilter({ from, to }: Props) {
   const [picks, setPicks] = React.useState(0);
 
   function push(next: { from?: string; to?: string }) {
-    const sp = new URLSearchParams(params.toString());
-    sp.delete('page');
-    for (const key of ['from', 'to'] as const) {
-      const value = next[key];
-      if (value) sp.set(key, value);
-      else sp.delete(key);
-    }
-    const qs = sp.toString();
-    router.push(qs ? `/admin/audit-log?${qs}` : '/admin/audit-log');
+    router.push(withParams('/admin/audit-log', params, { from: next.from, to: next.to }));
   }
 
   function handleSelect(range: DateRange | undefined) {

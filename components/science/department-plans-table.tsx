@@ -1,12 +1,5 @@
-import { Badge } from '@/components/aurora/ui/badge';
-import {
-  SortHead,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-} from '@/components/aurora/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { SortHead, Table, TableBody, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { formatStake } from '@/lib/stake/units';
 import { formatHours } from '@/lib/science/hours';
 import { planListHref, type PlanListParams } from '@/lib/science/list-params';
@@ -28,7 +21,7 @@ const ACTION_COLUMN = '8rem';
 /**
  * This list's sort heading — `href`, and nothing else.
  *
- * The drawing moved into `components/aurora/ui/table.tsx` when `/staff` wanted
+ * The drawing moved into `components/ui/table.tsx` when `/staff` wanted
  * the same thing, which is exactly what the note that used to stand here said
  * would happen: «the second screen that wants this is what moves it». What is
  * left is this screen's URL, which is its own — `planListHref` and `nextDir`
@@ -109,7 +102,7 @@ export function DepartmentPlansTable({
     // furniture above the table, and above this one there is a crumb, a title,
     // a filter bar, a stat strip and a pager — four rems more than the estimate
     // allows, which left the PAGE scrolling as well as the rows. See the note
-    // on `fill` in `components/aurora/ui/table.tsx`.
+    // on `fill` in `components/ui/table.tsx`.
     <Table
       fill
       // The floor is for the phone, where the header, four stacked filters and

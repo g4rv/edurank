@@ -2,16 +2,17 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Search } from 'lucide-react';
-import { Input } from '@/components/aurora/ui/input';
+
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import { DepartmentCombobox } from '@/components/department-combobox';
+import { SearchInput } from '@/components/ui/search-input';
+import { withParams } from '@/lib/url-params';
 
 type Props = {
   faculties: { id: string; name: string }[];
@@ -60,14 +61,9 @@ export function RatingFilters({ faculties, departments }: Props) {
   }
 
   function push(overrides: Record<string, string | undefined>) {
-    const sp = new URLSearchParams(searchParams.toString());
     const typed = takeWaiting();
     if (typed !== null) overrides = { q: typed || undefined, ...overrides };
-    for (const [key, value] of Object.entries(overrides)) {
-      if (value) sp.set(key, value);
-      else sp.delete(key);
-    }
-    router.push(`${pathname}?${sp.toString()}`);
+    router.push(withParams(pathname, searchParams, overrides, { keepPage: true }));
   }
 
   function handleSearch(value: string) {
@@ -121,19 +117,13 @@ export function RatingFilters({ faculties, departments }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative max-w-72 min-w-40 flex-1">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          placeholder="Пошук за ПІБ…"
-          defaultValue={q}
-          onChange={(e) => handleSearch(e.target.value)}
-          aria-label="Пошук за ПІБ"
-          className="pl-9"
-        />
-      </div>
+      <SearchInput
+        className="max-w-72 min-w-40 flex-1"
+        placeholder="Пошук за ПІБ…"
+        defaultValue={q}
+        onChange={(e) => handleSearch(e.target.value)}
+        aria-label="Пошук за ПІБ"
+      />
 
       {/* **`flex-1`, the same as the кафедра beside it** (owner, 2026-09-21). It
           was a fixed `w-56` while the кафедра flexed, so on a wide screen one

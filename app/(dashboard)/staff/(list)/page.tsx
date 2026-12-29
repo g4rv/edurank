@@ -16,13 +16,13 @@ import { getEditorEntityPermissions } from '@/lib/queries/get-editor-permissions
 import { editorHasFieldGrant } from '@/lib/permissions';
 import { canViewAnyQualifications } from '@/lib/qualifications/access';
 import { countQualifications } from '@/lib/queries/count-qualifications';
-import { Button } from '@/components/aurora/ui/button';
+import { Button } from '@/components/ui/button';
 import { DownloadButton } from '@/components/ui/download-button';
-import { Pagination } from '@/components/aurora/ui/pagination';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { Pagination } from '@/components/ui/pagination';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { CreateStaffDialog } from '@/components/staff/create-staff-dialog';
 import { StaffFilters } from '@/components/staff/staff-filters';
-import { ListHeader } from '@/components/aurora/ui/list-header';
+import { ListHeader } from '@/components/ui/list-header';
 import { StaffTable } from '@/components/staff/staff-table';
 
 // The list is a few hundred people; sending them all is cheap, rendering them
@@ -143,6 +143,8 @@ export default async function StaffPage({
   // the person, so it is a badge on their name now.
   const sortHeader = (
     <TableRow>
+      {/* The email sits under the name (2026-12-29), so the name heading
+          covers both; `sort=email` in an old link still works. */}
       <SortHead
         label="ПІБ"
         href={buildHref({
@@ -150,15 +152,6 @@ export default async function StaffPage({
           dir: effectiveSortField === 'lastName' && sortDir === 'asc' ? 'desc' : 'asc',
         })}
         active={effectiveSortField === 'lastName'}
-        dir={sortDir}
-      />
-      <SortHead
-        label="Email"
-        href={buildHref({
-          sort: 'email',
-          dir: effectiveSortField === 'email' && sortDir === 'asc' ? 'desc' : 'asc',
-        })}
-        active={effectiveSortField === 'email'}
         dir={sortDir}
       />
       <SortHead

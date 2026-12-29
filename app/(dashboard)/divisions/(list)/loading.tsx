@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { ListHeader } from '@/components/aurora/ui/list-header';
+import { ListHeader } from '@/components/ui/list-header';
 import { ListTableSkeleton } from '@/components/ui/list-table-skeleton';
 
 /** «Відділи» while it loads — see `faculties/(list)/loading.tsx` for the shape

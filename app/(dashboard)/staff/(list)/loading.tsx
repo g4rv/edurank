@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { ListHeader } from '@/components/aurora/ui/list-header';
+import { ListHeader } from '@/components/ui/list-header';
 import { StaffTableSkeleton } from '@/components/staff/staff-table-skeleton';
 
 /**

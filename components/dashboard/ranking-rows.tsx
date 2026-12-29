@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import { barPercent, type RankRow } from '@/lib/dashboard/ranking';
+import { Badge } from '@/components/ui/badge';
 
 const full = new Intl.NumberFormat('uk-UA');
 
@@ -57,9 +58,7 @@ export function RankingRows({
             <div className="text-right sm:col-start-4 sm:row-start-1">
               {row.empty ? (
                 // «Pending» is --warning's job (docs/aurora.md §3): a pill, never a tinted row
-                <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs whitespace-nowrap text-warning">
-                  {row.note}
-                </span>
+                <Badge tone="warn">{row.note}</Badge>
               ) : (
                 // Paired, the numbers stack in the bars' order — total over розділ, as in the PDF
                 <>

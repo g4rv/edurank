@@ -9,9 +9,10 @@ import { listCoauthorCandidates } from '@/lib/queries/list-coauthor-candidates';
 import { pickPlanDepartment } from '@/lib/science/plan-department';
 import { toPlanWorkType } from '@/lib/science/to-plan-work-type';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { EmptyState } from '@/components/aurora/ui/card';
+import { EmptyState } from '@/components/ui/card';
 import { PlanView } from '@/components/science/plan-view';
 import type { PlanTab } from '@/components/science/record-tabs';
+import { PageTitle } from '@/components/ui/page-title';
 
 const CRUMBS = [{ label: 'Особисте' }, { label: 'Планування наукової роботи' }];
 
@@ -48,7 +49,7 @@ export default async function SciencePlanPage({
     return (
       <div className="space-y-5">
         <Breadcrumbs items={CRUMBS} />
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+        <PageTitle>Наукова робота</PageTitle>
         <EmptyState>Ви не належите до жодної кафедри. Зверніться до відділу кадрів.</EmptyState>
       </div>
     );
@@ -60,7 +61,7 @@ export default async function SciencePlanPage({
     return (
       <div className="space-y-5">
         <Breadcrumbs items={CRUMBS} />
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+        <PageTitle>Наукова робота</PageTitle>
         <EmptyState>Планування наукової роботи на цей рік ще не відкрито.</EmptyState>
       </div>
     );

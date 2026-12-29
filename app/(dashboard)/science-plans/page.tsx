@@ -8,11 +8,12 @@ import { listFaculties } from '@/lib/queries/list-faculties';
 import { parsePlanListParams, planListHref, PLAN_PAGE_SIZE } from '@/lib/science/list-params';
 import { isShort, matchesState, sortPlanRows } from '@/lib/science/plan-rows';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { EmptyState } from '@/components/aurora/ui/card';
-import { Pagination } from '@/components/aurora/ui/pagination';
+import { EmptyState } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
 import { StatStrip, type Stat } from '@/components/dashboard/stat-strip';
 import { DepartmentPlansTable } from '@/components/science/department-plans-table';
 import { PlanFilters } from '@/components/science/plan-filters';
+import { PageTitle } from '@/components/ui/page-title';
 
 const CRUMBS = [{ label: 'Управління' }, { label: 'Наукова робота' }];
 const BASE = '/science-plans';
@@ -46,7 +47,7 @@ export default async function AllSciencePlansPage({
     return (
       <div className="space-y-5">
         <Breadcrumbs items={CRUMBS} />
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+        <PageTitle>Наукова робота</PageTitle>
         <EmptyState>Планування наукової роботи на цей рік ще не відкрито.</EmptyState>
       </div>
     );
@@ -147,7 +148,7 @@ export default async function AllSciencePlansPage({
     <div className="flex h-full min-h-0 flex-col gap-5">
       <Breadcrumbs items={CRUMBS} />
       <div>
-        <h1 className="text-2xl font-semibold tracking-[-0.01em]">Наукова робота</h1>
+        <PageTitle>Наукова робота</PageTitle>
         <p className="mt-0.5 text-sm text-foreground-soft">
           {template.academicYear} навчальний рік · {full.format(rows.length)} позицій
         </p>

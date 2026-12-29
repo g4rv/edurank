@@ -8,15 +8,15 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '@/components/aurora/ui/combobox';
+} from '@/components/ui/combobox';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
-import { Label } from '@/components/aurora/ui/label';
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import type { PlanWorkType } from '@/components/science/add-plan-row-dialog';
 
 /**

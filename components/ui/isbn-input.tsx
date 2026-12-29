@@ -1,29 +1,45 @@
 'use client';
 
-import { forwardRef, useState } from 'react';
+import { forwardRef } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isbnState, normalizeIsbn } from '@/lib/isbn';
+import { formatIsbn, isbnState, normalizeIsbn } from '@/lib/isbn';
+import { fieldSurface, type FieldSize } from './field-surface';
+import { ISBN_MASK, MaskGhost } from './mask-ghost';
 
 /**
- * ISBN field with a live check-digit hint.
+ * «Аврора»'s ISBN field — a drop-in replacement for
+ * `components/ui/isbn-input`.
  *
- * Uncontrolled, like PassInput, so `{...register(name)}` keeps working — the
- * mirrored state exists only to drive the hint. Nothing is rewritten as the
- * user types: hyphenation styles differ between publishers, so the entered
- * form is kept and the checksum simply ignores separators.
+ * **The mask is enforced** (owner, 2026-10-07), the way `OrcidInput` and
+ * `TelInput` enforce theirs: digits only, thirteen at most, an `X` only where
+ * an ISBN-10 puts its check character, and the hyphens are the mask's —
+ * `formatIsbn` in `lib/isbn.ts` says why one fixed grouping loses nothing. It
+ * was a drawn hint before, and accepted 22 digits and any letter.
  *
- * The hint never shows an error while the number is still too short to judge;
- * being told you are wrong halfway through typing is noise. Zod reports the
+ * **Controlled, like `OrcidInput`** — a field that reformats as you type has
+ * to own its value, so it is wired through a `Controller`, not `register`.
+ *
+ * The hint never shows an error while the number is still too short to judge.
+ * Being told you are wrong halfway through typing is noise; Zod reports the
  * real failure on submit.
+ *
+ * The tick sits INSIDE the field rather than beside it, so the surface is
+ * `fieldSurface()` on the input itself — the wrapper helper is for controls
+ * like `TelInput` that print something to the left of the value.
  */
 const IsbnInput = forwardRef<
   HTMLInputElement,
-  Omit<React.ComponentProps<'input'>, 'type'> & { defaultValue?: string }
->(({ className, onChange, defaultValue, ...props }, ref) => {
-  const [value, setValue] = useState(typeof defaultValue === 'string' ? defaultValue : '');
+  Omit<React.ComponentProps<'input'>, 'type' | 'size' | 'value' | 'onChange' | 'defaultValue'> & {
+    value: string | null | undefined;
+    onChange: (next: string) => void;
+    size?: FieldSize;
+  }
+>(({ className, onChange, value: raw, size = 'default', ...props }, ref) => {
+  const value = formatIsbn(raw ?? '');
   const state = isbnState(value);
   const count = normalizeIsbn(value).length;
+  const lg = size === 'lg';
 
   return (
     <div className="space-y-1">
@@ -31,25 +47,37 @@ const IsbnInput = forwardRef<
         <input
           {...props}
           ref={ref}
-          defaultValue={defaultValue}
+          value={value}
           type="text"
           inputMode="numeric"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Наприклад: 978-3-16-148410-0"
+          placeholder={ISBN_MASK}
           data-slot="input"
           aria-invalid={state === 'invalid' || props['aria-invalid']}
-          onChange={(e) => {
-            setValue(e.target.value);
-            onChange?.(e);
-          }}
+          onChange={(e) => onChange(formatIsbn(e.target.value))}
           className={cn(
-            'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 pr-9 font-mono text-base transition-colors outline-none placeholder:font-sans focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80',
+            fieldSurface(size, 'font-mono tabular-nums placeholder:text-transparent'),
+            lg ? 'pr-11' : 'pr-9',
             className
           )}
         />
+        {/* AFTER the input, not before it. This field carries its own fill from
+            `.aurora-field`, so a ghost underneath would be painted over; the
+            typed prefix is re-rendered invisibly, so nothing of the real value
+            is covered and `pointer-events-none` keeps the caret reachable. */}
+        <MaskGhost
+          template={ISBN_MASK}
+          typed={value}
+          className={lg ? 'px-3.5 text-base' : 'px-2.5 text-base md:text-sm'}
+        />
         {state === 'valid' && (
-          <span className="absolute inset-y-0 right-0 flex items-center px-2.5 text-success">
+          <span
+            className={cn(
+              'absolute inset-y-0 right-0 flex items-center text-success',
+              lg ? 'px-3.5' : 'px-2.5'
+            )}
+          >
             <Check className="size-4" />
           </span>
         )}
@@ -57,7 +85,7 @@ const IsbnInput = forwardRef<
 
       {state === 'partial' && (
         <p className="text-xs text-muted-foreground">
-          {count} з 10 або 13 цифр — дефіси та пробіли не враховуються
+          {count} з 10 або 13 цифр — дефіси ставляться самі
         </p>
       )}
       {state === 'invalid' && (

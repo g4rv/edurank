@@ -1,21 +1,22 @@
 'use client';
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/aurora/ui/button';
-import { Input } from '@/components/aurora/ui/input';
-import { Switch } from '@/components/aurora/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/aurora/ui/select';
+} from '@/components/ui/select';
 import type { EvidenceField } from '@/lib/rating/evidence-fields';
 import type { ScoringSpec } from '@/lib/rating/scoring';
 import { scoringFieldNames } from '@/validations/activity-type-spec';
 import { SCOPUS_OR_WOS_HOSTS } from '@/lib/link-hosts';
 import { cn } from '@/lib/utils';
+import { Notice } from '@/components/ui/notice';
 
 // The form definition editor. Field kinds are a fixed menu — each one is
 // something the renderer and the Zod generator already understand — but which
@@ -170,12 +171,9 @@ export function EvidenceFieldBuilder({
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-error/40 bg-error/5 px-3 py-2 text-sm text-error-strong"
-        >
+        <Notice role="alert" tone="error">
           {error}
-        </p>
+        </Notice>
       )}
     </div>
   );

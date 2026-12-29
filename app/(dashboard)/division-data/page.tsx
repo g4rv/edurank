@@ -16,6 +16,8 @@ import { evidenceFieldsSpecSchema, scoringSpecSchema } from '@/validations/activ
 import type { ScoringSpec } from '@/lib/rating/scoring';
 import { hasProgrammeField, withProgrammes } from '@/lib/educational-programmes/fields';
 import { listActiveProgrammes } from '@/lib/queries/list-educational-programmes';
+import { EmptyState } from '@/components/ui/card';
+import { PageTitle } from '@/components/ui/page-title';
 
 /** Field specs off the row's JSON; a malformed row degrades to an empty form */
 function fieldsOf(activityType: { evidenceFields: unknown }): EvidenceField[] {
@@ -30,13 +32,11 @@ function scoringOf(activityType: { scoring: unknown }): ScoringSpec {
   return parsed.success ? parsed.data : { kind: 'FIXED' };
 }
 
-function EmptyState({ message }: { message: string }) {
+function EmptyPage({ message }: { message: string }) {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Дані відділу</h1>
-      <div className="rounded-xl border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
-        {message}
-      </div>
+      <PageTitle>Дані відділу</PageTitle>
+      <EmptyState>{message}</EmptyState>
     </div>
   );
 }
@@ -61,14 +61,14 @@ export default async function DivisionDataPage({
   } else {
     const own = await getEditorDivisionId(session.user.staffId);
     if (!own || !divisions.some((d) => d.id === own)) {
-      return <EmptyState message="Ваш відділ не веде показників рейтингу." />;
+      return <EmptyPage message="Ваш відділ не веде показників рейтингу." />;
     }
     divisionId = own;
   }
 
   const template = await getActiveTemplate();
   if (!template || !divisionId) {
-    return <EmptyState message="Рейтинговий рік ще не налаштовано." />;
+    return <EmptyPage message="Рейтинговий рік ще не налаштовано." />;
   }
 
   const division = divisions.find((d) => d.id === divisionId)!;
@@ -122,7 +122,7 @@ export default async function DivisionDataPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Дані відділу</h1>
+          <PageTitle>Дані відділу</PageTitle>
           <p className="mt-0.5 text-sm text-foreground-soft">
             {division.name} — {template.year} рік
             {!yearOpen && ' (рік закрито, лише перегляд)'}

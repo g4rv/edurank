@@ -1,6 +1,6 @@
 'use client';
 
-import { Logo } from '@/components/aurora/logo';
+import { Logo } from '@/components/logo';
 import { SignOutButton } from '@/components/sign-out-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import type { Role } from '@/lib/generated/prisma/client';

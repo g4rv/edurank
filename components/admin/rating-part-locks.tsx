@@ -19,10 +19,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/aurora/ui/alert-dialog';
-import { Badge } from '@/components/aurora/ui/badge';
-import { Button } from '@/components/aurora/ui/button';
-import { Card } from '@/components/aurora/ui/card';
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardTitle } from '@/components/ui/card';
 
 export interface LockPart {
   /** A section's number, or `department` for Рейтинг кафедри */
@@ -63,9 +63,7 @@ export function RatingPartLocks({ year, parts }: { year: number; parts: LockPart
   return (
     <Card padding="none">
       <div className="border-b px-5 py-4">
-        <h2 className="text-sm font-semibold tracking-wide uppercase">
-          Закрити частину {year} року раніше
-        </h2>
+        <CardTitle>Закрити частину {year} року раніше</CardTitle>
         <p className="mt-1 max-w-3xl text-sm text-foreground-soft">
           Закрита частина лишається видимою, але змінювати її може лише адміністратор: НПП не
           додають і не видаляють записів, відділи не вносять даних, модератори не відхиляють. Коли

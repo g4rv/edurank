@@ -6,8 +6,8 @@ import {
   type DivisionSort,
 } from '@/lib/queries/list-divisions';
 import { parseSortDir } from '@/lib/queries/sort';
-import { ListHeader } from '@/components/aurora/ui/list-header';
-import { SortHead, TableHead, TableRow } from '@/components/aurora/ui/table';
+import { ListHeader } from '@/components/ui/list-header';
+import { SortHead, TableHead, TableRow } from '@/components/ui/table';
 import { DivisionTable } from '@/components/division/division-table';
 import { CreateDivisionDialog } from '@/components/division/create-division-dialog';
 import { UK } from '@/lib/plural';

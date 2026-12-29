@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { RatingDebugPlayground, type DebugType } from '@/components/rating/debug-playground';
 import { parseTypeSpecs } from '@/validations/activity-type-spec';
+import { PageTitle } from '@/components/ui/page-title';
 
 // Dev/QA tool: renders every evidence form of the active year and computes the
 // score locally. Reads the DB rows, so it shows what an admin has actually
@@ -63,9 +64,7 @@ export default async function RatingDebugPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">
-          Рейтинг — тест форм{template ? ` (${template.year})` : ''}
-        </h1>
+        <PageTitle>Рейтинг — тест форм{template ? ` (${template.year})` : ''}</PageTitle>
         <p className="text-sm text-muted-foreground">
           Службова сторінка: перегляд форм доказів та перевірка обчислення балів для всіх типів
           показників.
